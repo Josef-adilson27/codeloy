@@ -1,0 +1,31 @@
+enum JoinRequestType {
+    JOIN_REQUEST // разработчик подал заявку тимлиду
+    INVITING_REQUEST // тимлид пригласил разработчика
+}
+
+model JoinRequest {
+    id                      String            @id @default(uuid())
+    projectName             String
+    projectId               String
+    message                 String?           @db.Text
+    status                  JoinRequestStatus @default(PENDING)
+    senderDeveloperPosition UserPosition
+    project                 Project           @relation(fields: [projectId], references: [id])
+
+    senderId   String // Кто отправил запрос
+    receiverId String // Кому пришел запрос
+    sender     User   @relation("SentJoinRequests", fields: [senderId], references: [id], onDelete: Cascade)
+    receiver   User   @relation("ReceivedJoinRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([receiverId])
+  @@index([senderId])
+  @@index([projectId])
+  @@map("join_request")
+}
+
+enum JoinRequestStatus {
+    PENDING
+    ACCEPTED
+    REJECTED
+    CANCELLED
+}

@@ -1,0 +1,19 @@
+model JoinInvitation {
+    id           String            @id @default(uuid())
+    receiverId   String
+    senderId     String
+    
+    userPosition UserPosition
+    projectId    String
+    message      String?           @db.Text
+    status       JoinRequestStatus @default(PENDING)
+    project      Project           @relation(fields: [projectId], references: [id])
+
+    sender       User              @relation("SentInvitations", fields: [senderId], references: [id], onDelete: Cascade)
+    receiver     User              @relation("ReceivedInvitations", fields: [receiverId], references: [id], onDelete: Cascade)
+    createdAt DateTime @default(now())
+   @@index([receiverId])
+    @@index([senderId])
+    @@index([projectId])
+    @@map("join_invitation")
+}

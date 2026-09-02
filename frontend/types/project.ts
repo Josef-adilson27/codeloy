@@ -1,0 +1,227 @@
+import { Level } from "@/components/project_create/RolesSelector";
+import {
+  DeveloperProjectsDetails,
+  MentorProjectsDetails,
+  TeamleadProjectsDetails,
+  User,
+  UserRole,
+} from "./user";
+import { TechStack } from "@/components/project_create/DeveloperRolesCreator";
+
+// export type Reviewer = {
+//   mark: number; // 1-5
+//   content: string;
+//   avatar: string;
+//   name: string;
+//   role: string;
+//   rating: number;
+// };
+
+// // Отзыв от разработчика
+// // export type Developer = {
+// //   id: string;
+// //   role: "developer";
+// //   rating: string;
+// //   name: string;
+// //   avatar: string;
+// //   review: string;
+// //   date?: Date;
+// // };
+
+// export type Project = {
+//   // Основная информация
+//   id: string; // Унифицированный ID (string/number)
+//   name: string; // Название проекта
+//   description: string; // Описание проекта
+//   // Участники и роли
+//   mentorId: number | null; // Ментор проекта (наблюдатель)
+//   teamleadCreatorId: string; // Тимлид проекта (управляет)
+//   teamId: number[]; // Участники-разработчики
+//   links: string[];
+//   area: TaskArea;
+//   maxTeamCount: number; // Максимум участников
+//   teamSize?: number; // Размер команды (для completed проектов)
+
+//   // Технический стек
+//   techStack: string[]; // ["React", "TypeScript", "Node.js"]
+
+//   requiredRoles: DeveloperRequirement[];
+
+//   // Статус и уровни
+//   status: ProjectStatus;
+//   pauseReason?: string;
+//   level: "junior" | "middle" | "senior";
+
+//   // Оценки и рейтинг
+//   rating: number; // Общий рейтинг проекта
+
+//   // GitHub и PR
+//   githubUrl: string; // Алиас для githubRepo
+//   liveUrl?: string; // Ссылка на деплой
+//   prsMerged: PullRequest[]; // после завершения проекта это поле должно удалиться
+
+//   // Прогресс и задачи
+//   tasksTotal: number; // Всего задач
+//   tasksCompleted: number; // Выполнено задач
+//   progress: number; // Прогресс в процентах
+//   tasks: Task[]; //  после завершения проекта это поле должно удалиться
+//   // Временные метки
+//   createdAt: string; // Дата создания
+//   updatedAt?: string; // Дата обновления
+//   completedAt?: string | Date; // Дата завершения
+//   participants:  ProjectParticipant [];
+// };
+
+// export type ProjectParticipant = {
+//   id: string;
+//   projectId: string;
+//   userId: string;
+//   role: UserRole;
+//   joinedAt: Date;
+//   leftAt: Date;
+//   status: "ACTIVE" | "LEFT" | "KICKEDOUT";
+//   user: User;
+// };
+
+// type RequiredRole = {
+//   role: string;
+//   count: number;
+//   skills: string[];
+//   experience: "JUNIOR" | "MIDDLE" | "SENIOR";
+// };
+
+// export type ProjectRequirement = {
+//   // Основные требования
+//   description: string;
+//   roles: RequiredRole[];
+
+//   userId: string;
+//   // Желательные навыки
+//   niceToHave: string[];
+
+//   // Условия работы
+//   timeCommitment: "FULL_TIME" | "PART_TIME" | "FLEXIBLE";
+//   minHoursPerWeek: number;
+//   duration: string; // "3 месяца", "6 месяцев", "1 год"
+
+//   // Ожидания от участников
+//   expectations: string[];
+
+//   // Что получит разработчик
+//   benefits: string[];
+// };
+
+// export type PullRequest = {
+//   id: string;
+//   title: string;
+//   url: string;
+//   author: string;
+//   status: "open" | "review" | "merged" | "closed";
+//   createdAt: string;
+// };
+
+// export type TaskStatus =
+//   | "backlog"
+//   | "todo"
+//   | "in_progress"
+//   | "review"
+//   | "completed"
+//   | "overdue"
+//   | "deferred";
+
+// export type TaskPriority = "low" | "medium" | "high" | "urgent";
+
+
+// export type Task = {
+//   id: string;
+//   title: string;
+//   description: string;
+//   dueDate:Date;
+//   technologies:string[];
+//   estimatedHours:number;
+//   commentsCount:number
+//   attachmentsCount:number
+//   links:string
+//   status: TaskStatus;
+//   area: TaskArea
+//   priority: "low" | "medium" | "high" | "urgent";
+//   assignee?:  Pick<User,"id"|"name"| "avatar">;
+//   type: "bug" | "task" | "epic" | "research";
+// };
+
+// export type ProjectLevel = "JUNIOR" | "MIDDLE" | "SENIOR";
+// export type ProjectStatus = "PAUSED" | "ACTIVE" | "COMPLETED";
+
+// export type ProjectSideLink = {
+//   id: string;
+//   projectId: string;
+//   name: string;
+//   link: string;
+// };
+
+// export interface GetFilteredProjects {
+//   id?: string | undefined;
+//   search?: string | undefined;
+//   rating?: number | undefined;
+//   tech?: string[];
+//   projectStatus?: ProjectStatus | undefined;
+//   page?: number;
+//   limit?: number;
+// }
+
+// export interface ProjectCreate {
+//   name: string;
+//   description: string;
+//   techStack: string;
+//   githubRepo?: string;
+//   liveUrl?: string;
+//   requiredRoles: {
+//     role: string;
+//     level: Level;
+//     techStack: TechStack[];
+//     count: number;
+//     requirements: string;
+//   }[];
+// }
+
+// export interface ProjectStatusChange {
+//   projectId: string;
+//   status: ProjectStatus;
+//   pauseReason: string;
+// }
+
+// export type TaskArea =
+//   | "Frontend"
+//   | "Mobile"
+//   | "Desktop"
+//   | "SPA"
+//   | "PWA"
+//   | "UI/UX"
+//   | "Backend"
+//   | "DevOps"
+//   | "Cloud"
+//   | "CI/CD"
+//   | "Security"
+//   | "AI"
+//   | "MachineLearning"
+//   | "DataScience"
+//   | "BigData"
+//   | "Analytics"
+//   | "GameDev"
+//   | "QA"
+//   | "Automation"
+//   | "Blockchain";
+
+// export type DetailedProject =
+//   | DeveloperProjectsDetails
+//   | TeamleadProjectsDetails
+//   | MentorProjectsDetails;
+
+// export type DeveloperRequirement = {
+//   id: string;
+//   role: string;
+//   level: Level;
+//   techStack: TechStack[];
+//   count: number;
+//   requirements: string;
+// };

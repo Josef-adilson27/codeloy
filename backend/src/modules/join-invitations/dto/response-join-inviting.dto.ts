@@ -1,0 +1,25 @@
+import { JoinRequestStatus } from '@prisma/client';
+
+export class JoinInvitationResponseDto {
+  senderId: string;
+  receiverId: string;
+  projectId: string;
+  message: string | null;
+  status: JoinRequestStatus;
+  sender: {
+    id: string;
+    avatar: string;
+    name: string;
+    role: string;
+  };
+  receiver: {
+    id: string;
+    avatar: string;
+    name: string;
+    role: string;
+  };
+  project: {
+    id: string;
+    name: string;
+  };
+}

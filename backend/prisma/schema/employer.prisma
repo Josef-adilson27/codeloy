@@ -1,0 +1,206 @@
+// ============================================
+// РАБОТОДАТЕЛЬ (EMPLOYER) - ПРОФИЛЬ И СТАТИСТИКА
+// ============================================
+
+model EmployerProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  // Информация о компании
+  companyName        String
+  companyDescription String? @db.Text
+  companyWebsite     String?
+  companyLogo        String?
+  companyIndustry    String? // IT, Fintech, EdTech, Healthcare, etc.
+  companySize        String? // "1-10", "11-50", "51-200", "201-1000", "1000+"
+  companyFounded     Int?
+  companyLocation    String?
+  companyEmail       String?
+  companyPhone       String?
+
+  // Статистика на платформе
+  totalHires          Int    @default(0) // Сколько разработчиков нанято через платформу
+  totalVacancies      Int    @default(0) // Всего создано вакансий
+  activeVacancies     Int    @default(0) // Активные вакансии
+  closedVacancies     Int    @default(0) // Закрытые/завершенные вакансии
+  totalInterviews     Int    @default(0) // Всего проведено собеседований
+  totalCandidates     Int    @default(0) // Всего кандидатов рассмотрено
+  responseRate        Float? // % ответов на отклики
+  averageResponseTime Float? // Среднее время ответа (в часах)
+
+  // Рейтинг работодателя
+  rating       Float  @default(0)
+  reviewsCount Int    @default(0)
+  reviews      Json[] @default([]) // Отзывы от кандидатов
+
+  // Статус
+  isVerified Boolean  @default(false)
+  isActive   Boolean  @default(true)
+  joinedAt   DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Связи
+  vacancies       Vacancy[]
+  projects        EmployerProject[]
+  savedCandidates String[]          @default([]) // ID сохраненных кандидатов
+
+  @@map("employer_profiles")
+}
+
+// ============================================
+// ВАКАНСИИ
+// ============================================
+
+model Vacancy {
+  id         String          @id @default(cuid())
+  employerId String
+  employer   EmployerProfile @relation(fields: [employerId], references: [userId])
+
+  title            String
+  description      String   @db.Text
+  requirements     String[] @default([])
+  responsibilities String[] @default([])
+  techStack        String[] @default([])
+  level            String // "JUNIOR", "MIDDLE", "SENIOR", "LEAD"
+  employmentType   String // "FULL", "PART", "PROJECT", "INTERNSHIP"
+  location         String
+  locationType     String // "REMOTE", "OFFICE", "HYBRID"
+  salaryMin        Int?
+  salaryMax        Int?
+  salaryCurrency   String   @default("RUB")
+  experience       Int? // Опыт работы (лет)
+  benefits         String[] @default([])
+
+  // Статус вакансии
+  status VacancyStatus @default(ACTIVE)
+
+  // Статистика вакансии
+  viewsCount      Int @default(0)
+  applicantsCount Int @default(0)
+  interviewsCount Int @default(0)
+  hiresCount      Int @default(0)
+
+  // Дедлайн
+  deadlineAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  closedAt   DateTime?
+
+  // Связи
+  applications VacancyApplication[]
+
+  @@index([employerId, status])
+  @@map("vacancies")
+}
+
+// ============================================
+// ПРОЕКТЫ РАБОТОДАТЕЛЯ (для найма)
+// ============================================
+
+model EmployerProject {
+  id         String          @id @default(cuid())
+  employerId String
+  employer   EmployerProfile @relation(fields: [employerId], references: [userId])
+
+  name        String
+  description String   @db.Text
+  techStack   String[] @default([])
+  level       String // "JUNIOR", "MIDDLE", "SENIOR"
+  teamSize    Int      @default(1)
+
+  // Статус проекта
+  status ProjectStatus @default(ACTIVE) // "DRAFT", "ACTIVE", "HIRING", "COMPLETED"
+
+  // Связь с вакансией
+  vacancyId String?
+
+  // Найм
+  positions       Int      @default(1) // Сколько нужно разработчиков
+  hiredCount      Int      @default(0) // Сколько уже нанято
+  hiredDevelopers String[] @default([]) // ID нанятых разработчиков
+
+  // Временные метки
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  @@map("employer_projects")
+}
+
+// ============================================
+// ОТКЛИКИ НА ВАКАНСИИ
+// ============================================
+
+model VacancyApplication {
+  id        String  @id @default(cuid())
+  vacancyId String
+  vacancy   Vacancy @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+
+  candidateId String
+  candidate   User   @relation(fields: [candidateId], references: [id])
+
+  // Информация о кандидате
+  candidateName       String
+  candidateEmail      String
+  candidateAvatar     String?
+  candidateTechStack  String[] @default([])
+  candidateExperience String? // "Junior", "Middle", "Senior"
+
+  // Сопроводительное письмо
+  coverLetter String? @db.Text
+  resumeUrl   String?
+
+  // Статус отклика
+  status ApplicationStatus @default(PENDING)
+
+  // Оценки
+  score          Float? // Общая оценка кандидата
+  technicalScore Float? // Техническая оценка
+  softScore      Float? // Soft skills
+
+  // Временные метки
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  reviewedAt DateTime?
+
+  @@index([vacancyId, status])
+  @@map("vacancy_applications")
+}
+
+// ============================================
+// ENUM'ы
+// ============================================
+
+
+enum VacancyStatus {
+  ACTIVE
+  PAUSED
+  CLOSED
+  ARCHIVED
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWING
+  SHORTLISTED
+  INTERVIEWED
+  OFFERED
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum InterviewType {
+  SCREENING
+  TECHNICAL
+  SYSTEM_DESIGN
+  HR
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  RESCHEDULED
+}

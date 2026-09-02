@@ -1,0 +1,111 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+} from '@nestjs/common';
+import { ProjectService } from './project.service';
+import { CreateProjectDto } from './dto/create-project.dto';
+import { UpdateProjectDto } from './dto/update-project.dto';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { FilterProjectsDto } from './dto/filter-projects.dto';
+import { ChangeProjectStatusDto } from './dto/change-project-status.dto';
+import { JwtAuthGuard } from '../auth/guards/jwtAuthGuard';
+import { type UserJwtType } from '../auth/user.types.ts/user.types';
+
+@UseGuards(JwtAuthGuard)
+@Controller('projects')
+export class ProjectController {
+  constructor(private readonly projectService: ProjectService) {}
+
+  @Post('create_project')
+  @HttpCode(HttpStatus.OK)
+  async createProject(
+    @CurrentUser()
+    user: UserJwtType,
+    @Body() data: CreateProjectDto,
+  ) {
+    return this.projectService.createProject(user.id, data);
+  }
+
+  @Get('get_user_projects')
+  async useGetCurrentUserProjects(
+    @CurrentUser()
+    user: UserJwtType,
+  ) {
+    return this.projectService.getCurrentUserProjects(user.id);
+  }
+
+  @Patch('update_project/:projectId')
+  @HttpCode(HttpStatus.OK)
+  async updateProject(
+    @Param('projectId') projectId: string,
+    @Body() data: UpdateProjectDto,
+  ) {
+    return this.projectService.updateProject(projectId, data);
+  }
+
+  @Patch('change_project_status')
+  @HttpCode(HttpStatus.OK)
+  async changeProjectsStatus(
+    @Body()
+    data: ChangeProjectStatusDto,
+    @CurrentUser()
+    user: UserJwtType,
+  ) {
+    return this.projectService.changeProjectsStatus(user.id, data);
+  }
+
+  @Post('get_projects_by_filters')
+  @HttpCode(HttpStatus.OK)
+  async getFilteredProjects(
+    @Body()
+    filters: FilterProjectsDto,
+  ) {
+    return this.projectService.getFilteredProjects(filters);
+  }
+
+  @Post('create_project_link')
+  async createProjectLink(
+    @Body() data: { projectId: string; name: string; link: string },
+  ) {
+    return this.projectService.createProjectLink(data);
+  }
+
+  @Delete('delete_project_link/:id')
+  async deleteProjectLink(@Param('id') id: string) {
+    return this.projectService.deleteProjectLink(id);
+  }
+
+  @Get('get_project_by_id/:id')
+  @HttpCode(HttpStatus.OK)
+  async findProjectById(@Param('id') id: string) {
+    return this.projectService.findById(id);
+  }
+
+  // удалить пользователя из проект
+  @HttpCode(HttpStatus.OK)
+  @Delete('kickout_user')
+  async kickOutUserFromProject(
+    @CurrentUser() user: UserJwtType,
+    @Body()
+    data: { projectId: string; developerId: string; kickOutReason: string },
+  ) {
+    return await this.projectService.kickOutUserFromProject(data, user.id);
+  }
+
+  @Delete('left')
+  @HttpCode(HttpStatus.OK)
+  async leftProject(
+    @Body() data: { leftReason: string; projectId: string },
+    @CurrentUser() user: UserJwtType,
+  ) {
+    return await this.projectService.leftProject(data, user);
+  }
+}

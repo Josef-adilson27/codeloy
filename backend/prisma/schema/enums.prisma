@@ -1,0 +1,179 @@
+enum UserRole {
+  DEVELOPER
+  TEAMLEAD
+  MENTOR
+  ADMIN
+
+}
+
+enum ProjectStatus {
+  ACTIVE
+  COMPLETED
+  PAUSED
+}
+
+enum UserLevel {
+  JUNIOR
+  MIDDLE
+  SENIOR
+  LEAD
+  ARCHTECT
+}
+
+enum ProjectLevel {
+  JUNIOR
+  MIDDLE
+  SENIOR
+}
+
+enum TaskStatus {
+  BACKLOG
+  TODO
+  IN_PROGRESS
+  REVIEW
+  COMPLETED
+  OVERDUE
+  DEFERRED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskType {
+  BUG
+  TASK
+  EPIC
+  RESEARCH
+}
+enum Developer_UserStatus {
+ ACTIVE
+ KICKED_OUT
+ LEFT
+}
+enum TaskArea {
+  BACKEND
+  FRONTEND
+  TESTING
+  DEVOPS
+  ANALYTICS
+  MANAGEMENT
+  DOCUMENTATION
+  SECURITY
+}
+
+enum PullRequestStatus {
+  OPEN
+  REVIEW
+  MERGED
+  CLOSED
+}
+
+enum ReviewTargetType {
+  USER
+  PROJECT
+}
+
+enum Userlevel {
+  JUNIOR
+  MIDDLE
+  SENIOR
+  LEAD
+  ARCHTECT
+}
+
+
+
+
+  enum Area {
+  WEB
+  MOBILE
+  DESKTOP
+  SPA
+  PWA
+  UI_UX
+  BACKEND
+  DEVOPS
+  CLOUD
+  CI_CD
+  SECURITY
+  AI
+  MACHINE_LEARNING
+  DATA_SCIENCE
+  BIG_DATA
+  ANALYTICS
+  GAME_DEV
+  QA
+  AUTOMATION
+  BLOCKCHAIN
+}
+
+
+enum UserPosition {
+  // ============================================
+  // РАЗРАБОТЧИКИ (технические роли)
+  // ============================================
+  FRONTEND_DEVELOPER 
+  BACKEND_DEVELOPER
+  FULLSTACK_DEVELOPER
+  MOBILE_DEVELOPER 
+  DEVOPS_ENGINEER
+  QA_ENGINEER 
+  SECURITY_ENGINEER 
+
+  // ============================================
+  // ДИЗАЙНЕРЫ
+  // ============================================
+  UI_UX_DESIGNER 
+  GRAPHIC_DESIGNER
+  PRODUCT_DESIGNER
+
+  // ============================================
+  // ДАННЫЕ И АНАЛИТИКА
+  // ============================================
+  DATA_ANALYST
+  DATA_SCIENTIST 
+  DATA_ENGINEER 
+
+  // ============================================
+  // УПРАВЛЕНИЕ
+  // ============================================
+  PROJECT_MANAGER
+  PRODUCT_OWNER
+  SCRUM_MASTER
+  TEAM_LEAD 
+  TECH_LEAD
+
+  // ============================================
+  // МЕНТОРСТВО
+  // ============================================
+  MENTOR 
+  TECH_MENTOR
+
+  // ============================================
+  // АНАЛИТИКА И ТРЕБОВАНИЯ
+  // ============================================
+  BUSINESS_ANALYST 
+  SYSTEMS_ANALYST 
+
+  // ============================================
+  // ДОКУМЕНТАЦИЯ И КОНТЕНТ
+  // ============================================
+  TECHNICAL_WRITER 
+  CONTENT_MANAGER 
+
+  // ============================================
+  // МАРКЕТИНГ
+  // ============================================
+  MARKETING_SPECIALIST
+  SEO_SPECIALIST 
+
+  // ============================================
+  // ПОДДЕРЖКА
+  // ============================================
+  SUPPORT_ENGINEER
+  CUSTOMER_SUCCESS 
+}

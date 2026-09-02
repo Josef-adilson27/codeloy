@@ -1,0 +1,45 @@
+// prisma/schema.prisma
+
+enum VoteStatus {
+  OPEN
+  PICKED
+  CLOSED
+}
+
+model VotingProject {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  techStack   String[]
+  votes       Int      @default(0)
+  status      VoteStatus @default(OPEN)
+  
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  
+  pickedProjectId String?
+
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  votesList   Votes[]
+  
+  @@index([status])
+  @@index([votes])
+  @@map("project_bounties")
+}
+
+
+model Votes {
+  id        String   @id @default(cuid())
+  bountyId  String
+  userId    String
+  createdAt DateTime @default(now())
+  
+  bounty    VotingProject @relation(fields: [bountyId], references: [id])
+  user      User          @relation(fields: [userId], references: [id])
+  
+  @@unique([bountyId, userId])
+  @@map("bounty_votes")
+}

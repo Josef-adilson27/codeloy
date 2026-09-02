@@ -1,0 +1,130 @@
+import {
+  DeveloperProjectsDetails,
+  MentorProjectsDetails,
+  TeamleadProjectsDetails,
+  User,
+} from "../auth/types";
+import { baseApi } from "../base_api/base_api";
+import { NotificationResponce } from "../notification/types";
+import {
+  GetFilteredProjects,
+  Link,
+  Project,
+  ProjectCreate,
+  ProjectStatusChange,
+} from "./types";
+
+class Project_api {
+  private readonly baseApi: typeof baseApi;
+
+  constructor() {
+    this.baseApi = baseApi;
+  }
+
+  createProject = async (data: ProjectCreate): Promise<Project> => {
+    return this.baseApi.request("/api/projects/create_project", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  };
+
+  updateProject = async (
+    data: Partial<ProjectCreate>,
+    projectId: string,
+  ): Promise<Project> => {
+    return this.baseApi.request(`/api/projects/update_project/${projectId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  };
+
+  changeProjectsStatus = async (
+    data: ProjectStatusChange,
+  ): Promise<Project> => {
+    return this.baseApi.request("/api/projects/change_project_status", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  };
+
+  getProjectsByFilters = async (
+    filters?: GetFilteredProjects,
+  ): Promise<{
+    projects: Project[];
+    users: User[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }> => {
+    return this.baseApi.request("/api/projects/get_projects_by_filters", {
+      method: "POST",
+      body: JSON.stringify(filters || {}),
+    });
+  };
+
+  getProjectById = async (id: string):Promise<Project> => {
+    return this.baseApi.request(`/api/projects/get_project_by_id/${id}`, {
+      method: "GET",
+    });
+  };
+
+  getProjectJoinRequestsForTeamlead = (): Promise<NotificationResponce[]> => {
+    return this.baseApi.request("/api/join_requests", {
+      method: "GET",
+    });
+  };
+
+  kickOutUserFromProject = async (data: {
+    projectId: string;
+    developerId: string;
+    kickOutReason: string;
+  }): Promise<{ projectId: string; kickOutReason: string }> => {
+    return this.baseApi.request("/api/projects/kickout_user", {
+      method: "DELETE",
+      body: JSON.stringify(data),
+    });
+  };
+
+  leftProject = async (data: {
+    projectId: string;
+    leftReason: string;
+  }): Promise<{ projectId: string; leftReason: string }> => {
+    return this.baseApi.request("/api/projects/left", {
+      method: "DELETE",
+      body: JSON.stringify(data),
+    });
+  };
+
+  getCurrentUserProjects = (): Promise<{
+    projects: Project[];
+    detailedProjects:
+      | DeveloperProjectsDetails
+      | TeamleadProjectsDetails
+      | MentorProjectsDetails;
+  }> => {
+    return this.baseApi.request("/api/projects/get_user_projects", {
+      method: "GET",
+    });
+  };
+
+  createLink = (data: {
+    projectId: string;
+    name: string;
+    link: string;
+  }): Promise<Link> => {
+    return this.baseApi.request("/api/projects/create_project_link", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  };
+
+  deleteLink = (id: string): Promise<{ message: string }> => {
+    return this.baseApi.request(`/api/projects/delete_project_link/${id}`, {
+      method: "DELETE",
+    });
+  };
+
+}
+
+export const projectsApi = new Project_api();

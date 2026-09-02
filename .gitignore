@@ -1,0 +1,37 @@
+# ============================================
+# БЭКЕНД (NestJS)
+# ============================================
+# Environment files
+./backend/.env
+./backend/.env.*
+
+
+# Node modules
+./backend/node_modules/
+./backend/dist/
+./backend/build/
+
+
+
+# ============================================
+# ФРОНТЕНД (Next.js)
+# ============================================
+# Environment files
+apps/frontend/.env
+apps/frontend/.env.*
+apps/frontend/.env.local
+apps/frontend/.env.production
+
+# Node modules
+apps/frontend/node_modules/
+apps/frontend/.next/
+apps/frontend/out/
+
+# ============================================
+# ОБЩЕЕ
+# ============================================
+.DS_Store
+*.log
+*.tmp
+.idea/
+.vscode/

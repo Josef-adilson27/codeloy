@@ -1,0 +1,25 @@
+// prisma/schema.prisma
+
+model ProjectParticipant {
+    id              String           @id @default(cuid())
+    projectId       String
+    userId          String
+    position        UserPosition
+    role            UserRole
+    level           UserLevel
+    joinedAt        DateTime         @default(now())
+    leftAt          DateTime?
+    status          String           @default("ACTIVE")
+
+   
+    // Связи
+    assignedTasks   Task[]
+    project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([projectId, userId])
+    // Уникальность: один пользователь, один проект, одна запись
+    @@index([userId])
+    @@index([projectId])
+    @@map("project_participants")
+}

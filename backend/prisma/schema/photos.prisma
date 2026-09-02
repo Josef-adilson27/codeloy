@@ -1,0 +1,40 @@
+
+model Photo {
+  id          String    @id @default(cuid())
+  url         String   
+  discription     String?   @db.Text
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  likes       PhotoLike[]
+  comments    PhotoComment[]
+
+  @@index([userId])
+  @@map("photos")
+}
+
+model PhotoLike {
+  id          String    @id @default(cuid())
+  photoId     String
+  userId      String
+  createdAt   DateTime  @default(now())
+  photo       Photo     @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([photoId, userId])
+  @@map("photo_likes")
+}
+
+model PhotoComment {
+  id          String    @id @default(cuid())
+  photoId     String
+  userId      String
+  content     String    @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  photo       Photo     @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([photoId])
+  @@map("photo_comments")
+}

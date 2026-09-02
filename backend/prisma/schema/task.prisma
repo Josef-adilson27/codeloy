@@ -1,0 +1,91 @@
+// prisma/schema.prisma
+
+model Task {
+    id String @id @default(cuid())
+
+    // Основная информация
+    title       String
+    description String @db.Text
+
+    // Временные метки
+    dueDate     DateTime?
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+    completedAt DateTime?
+
+    // Метрики
+    estimatedHours   Float? // Оценка времени в часах
+    commentsCount    Int    @default(0)
+    attachmentsCount Int    @default(0)
+
+    // Технологии и ссылки (храним как JSON массивы)
+    technologies String[] @default([])
+    links        String[] @default([])
+
+    // Статусы и типы
+    status   TaskStatus   @default(TODO)
+    priority TaskPriority @default(MEDIUM)
+    type     TaskType     @default(TASK)
+    area     TaskArea     @default(BACKEND)
+
+    // Связи
+    projectId String
+    project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+    assigneeId String?
+    assignee   ProjectParticipant? @relation(fields: [assigneeId], references: [id])
+    taskMessages  TaskMessage[]
+    // Дочерние связи
+    comments TaskComment[]
+
+    // Индексы
+    @@index([projectId])
+    @@index([assigneeId])
+    @@index([status])
+    @@index([priority])
+    @@index([area])
+    @@index([dueDate])
+    @@map("tasks")
+}
+
+// ============================================
+// КОММЕНТАРИИ К ЗАДАЧАМ
+// ============================================
+
+model TaskComment {
+    id        String   @id @default(cuid())
+    taskId    String
+    authorId  String
+    content   String   @db.Text
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+    author User @relation(fields: [authorId], references: [id])
+
+    @@index([taskId])
+    @@map("task_comments")
+}
+
+// ============================================
+// ВЛОЖЕНИЯ К ЗАДАЧАМ
+// ============================================
+
+// model TaskAttachment {
+//   id                String        @id @default(cuid())
+//   taskId            String
+//   fileName          String
+//   fileUrl           String
+//   fileSize          Int?          // Размер в байтах
+//   mimeType          String?
+//   uploadedById      String
+//   uploadedAt        DateTime      @default(now())
+
+//   task              Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+//   uploadedBy        User          @relation(fields: [uploadedById], references: [id])
+
+//   @@index([taskId])
+//   @@map("task_attachments")
+// }
+
+

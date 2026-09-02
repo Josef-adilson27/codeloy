@@ -1,0 +1,21 @@
+model Notification {
+    id String @id @default(uuid())
+
+    receiverId String // Кому пришло уведомление
+    senderId   String // Кто отправил уведомление
+
+    receiver User @relation("ReceivedNotifications", fields: [receiverId], references: [id], onDelete: Cascade)
+    sender   User @relation("SentNotifications", fields: [senderId], references: [id], onDelete: Cascade)
+
+    type     String
+    category String
+    priority String
+
+    message   String?  @db.Text
+    createdAt DateTime @default(now())
+
+    @@index([receiverId])
+    @@index([senderId])
+    @@index([receiverId, createdAt])
+    @@map("notifications")
+}

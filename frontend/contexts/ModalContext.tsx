@@ -1,0 +1,71 @@
+"use client"
+import { TeamleadProjectsDetails } from "@/api/auth/types";
+// modals/ModalContext.tsx
+
+import { createContext, useContext, useState, ReactNode, useCallback } from "react";
+
+
+export type ModalPropsMap = {
+  invite: { userId: string; teamleadProjects: TeamleadProjectsDetails[] };
+  complete: object;
+  voting:object;
+  pauseProject: object;
+  createLink: object;
+  leftProject: object;
+  kickOut: { memberId: string };
+  question: object;
+  createTask: object;
+};
+
+export type ModalKey = keyof ModalPropsMap;
+type OpenModalState = {
+  [K in ModalKey]?: ModalPropsMap[K];
+};
+
+interface ModalContextType {
+  openModals: OpenModalState;
+  openModal: <K extends ModalKey>(
+    key: K,
+    ...args: ModalPropsMap[K] extends Record<string, never> ? [] : [ModalPropsMap[K]]
+  ) => void;
+  closeModal: (key: ModalKey) => void;
+  isModalOpen: (key: ModalKey) => boolean;
+}
+
+const ModalContext = createContext<ModalContextType | undefined>(undefined);
+
+export const ModalProvider = ({ children }: { children: ReactNode }) => {
+  const [openModals, setOpenModals] = useState<OpenModalState>({});
+
+  const openModal = useCallback(
+    (key: ModalKey, props?: unknown) => {
+      setOpenModals((prev) => ({ ...prev, [key]: props ?? {} }));
+    },
+    [],
+  );
+
+  const closeModal = useCallback((key: ModalKey) => {
+    setOpenModals((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }, []);
+
+  const isModalOpen = useCallback(
+    (key: ModalKey) => key in openModals,
+    [openModals],
+  );
+
+  return (
+    <ModalContext.Provider value={{ openModals, openModal, closeModal, isModalOpen }}>
+      {children}
+    </ModalContext.Provider>
+  );
+};
+
+export const useModal = () => {
+  const ctx = useContext(ModalContext);
+  if (!ctx) throw new Error("useModal must be used within ModalProvider");
+  return ctx;
+};
