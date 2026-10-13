@@ -1,45 +1,67 @@
-// prisma/schema.prisma
-
 enum VoteStatus {
-  OPEN
-  PICKED
-  CLOSED
+  OPEN_FOR_TEAMLEAD
+  PICKED_BY_TEAMLEAD
+  LAUNCHED
+  ARCHIVED
 }
 
+// проект за которое голосуют
 model VotingProject {
-  id          String   @id @default(cuid())
-  title       String
-  description String   @db.Text
+  id          String     @id @default(cuid())
+  name        String
+  description String     @db.Text
   techStack   String[]
-  votes       Int      @default(0)
-  status      VoteStatus @default(OPEN)
-  
-  authorId    String
-  author      User     @relation(fields: [authorId], references: [id])
-  
-  pickedProjectId String?
+  votes       Int
+  status      VoteStatus @default(OPEN_FOR_TEAMLEAD)
+  archivedAt  DateTime?
+  // Автор голосования — неизменен, история "кто предложил идею"
+  initiatorId String?    @map("initiatorId")
+  initiator   User?      @relation("VotingProjectInitiator", fields: [initiatorId], references: [id])
 
+  // Текущий тимлид проекта. Заполняется, когда тимлид берёт проект
+  // (или сразу при создании, если создатель — тимлид). Обнуляется при resign.
+  // teamleadId String?
+  // teamlead   User?   @relation("VotingProjectTeamlead", fields: [teamleadId], references: [id])
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
-  votesList   Votes[]
-  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  unassignedSince DateTime?
+
+  votesList Votes[]
+  comments  VotingProjectComment[]
+
   @@index([status])
-  @@index([votes])
-  @@map("project_bounties")
+  @@map("voting_projects")
 }
 
-
+//голоса за проекты
 model Votes {
-  id        String   @id @default(cuid())
-  bountyId  String
-  userId    String
-  createdAt DateTime @default(now())
-  
-  bounty    VotingProject @relation(fields: [bountyId], references: [id])
-  user      User          @relation(fields: [userId], references: [id])
-  
-  @@unique([bountyId, userId])
-  @@map("bounty_votes")
+  id              String        @id @default(cuid())
+  userId          String
+  votingProjectId String
+  createdAt       DateTime      @default(now())
+  votingProject   VotingProject @relation(fields: [votingProjectId], references: [id])
+  user            User          @relation(fields: [userId], references: [id])
+
+  @@unique([votingProjectId, userId])
+  @@map("project_votes")
+}
+
+model VotingProjectComment {
+  id              String   @id @default(cuid())
+  text            String   @db.Text
+  userId          String
+  votingProjectId String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  parentId        String?
+
+  parent  VotingProjectComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies VotingProjectComment[] @relation("CommentReplies")
+
+  user          User          @relation("VotingProjectComments", fields: [userId], references: [id])
+  votingProject VotingProject @relation(fields: [votingProjectId], references: [id], onDelete: Cascade)
+
+  @@index([votingProjectId])
+  @@map("voting_project_comments")
 }

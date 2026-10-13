@@ -10,7 +10,26 @@ import {
 @Injectable()
 export class NotificationsService {
   constructor(private prisma: PrismaService) {}
-
+  async create(data: {
+    receiverId: string;
+    senderId: string;
+    type: string;
+    category: string;
+    priority?: string;
+    message?: string;
+  }) {
+    return this.prisma.notification.create({
+      data: {
+        receiverId: data.receiverId,
+        senderId: data.senderId,
+        type: data.type,
+        category: data.category,
+        priority: data.priority ?? 'NORMAL',
+        message: data.message ?? null,
+      },
+    });
+  }
+  
   async getNotifications(id: string) {
     return this.prisma.notification.findMany({
       where: {
@@ -337,7 +356,7 @@ export class NotificationsService {
         select: {
           id: true,
           name: true,
-          teamleadCreatorId: true,
+          teamleadId: true,
         },
       });
 
@@ -366,7 +385,7 @@ export class NotificationsService {
         where: {
           projectId: project.id,
           userId: {
-            notIn: [kickedUserId, project.teamleadCreatorId],
+            notIn: [kickedUserId, project.teamleadId],
           },
         },
       });
@@ -377,7 +396,7 @@ export class NotificationsService {
         const notification = await tx.notification.create({
           data: {
             receiverId: member.userId,
-            senderId: project.teamleadCreatorId,
+            senderId: project.teamleadId,
             type: typeOfNotification.PROJECT_MEMBER_KICKED,
             category: NotificationCategory.PROJECT,
             priority: NotificationPriority.MEDIUM,
@@ -392,11 +411,11 @@ export class NotificationsService {
       await tx.notification.create({
         data: {
           receiverId: kickedUserId,
-          senderId: project.teamleadCreatorId,
+          senderId: project.teamleadId,
           type: typeOfNotification.PROJECT_MEMBER_KICKED,
           category: NotificationCategory.PROJECT,
           priority: NotificationPriority.HIGH,
-          message: `Вас исключили из проекта "${project.name}: Причина: ${kickOutReason}`,
+          message: `Вас исключили из проекта "${project.name}: Причина: "${kickOutReason}"`,
           createdAt: new Date(),
         },
       });
@@ -415,7 +434,7 @@ export class NotificationsService {
         select: {
           id: true,
           name: true,
-          teamleadCreatorId: true,
+          teamleadId: true,
         },
       });
 
@@ -459,12 +478,62 @@ export class NotificationsService {
             type: typeOfNotification.PROJECT_MEMBER_KICKED,
             category: NotificationCategory.PROJECT,
             priority: NotificationPriority.MEDIUM,
-            message: ` ${leftUser.name} покинул проект "${project.name}: Причина: ${leftReason}`,
+            message: ` ${leftUser.name} покинул проект "${project.name}: Причина: "${leftReason}"`,
             createdAt: new Date(),
           },
         });
         notifications.push(notification);
       }
     });
+  }
+
+  async votedParticipantsNotification(data: {
+    projectUrl: string;
+    acceptedDeveloperIds: string[];
+    rejectedDeveloperIds: string[];
+    senderId: string; // тимлид, запустивший проект
+    projectName: string; // название проекта — для текста уведомления
+  }) {
+    const {
+      projectUrl,
+      acceptedDeveloperIds,
+      rejectedDeveloperIds,
+      senderId,
+      projectName,
+    } = data;
+
+    // Собираем все уведомления в один массив
+    const notifications = [
+      // Принятые — со ссылкой на реальный проект
+      ...acceptedDeveloperIds.map((receiverId) => ({
+        receiverId,
+        senderId,
+        url: projectUrl,
+        type: 'PROJECT_ACCEPTED',
+        category: 'PROJECT',
+        priority: 'HIGH',
+        message: `🎉 Вас приняли в проект "${projectName}".`,
+      })),
+
+      // Отклонённые — без ссылки на проект, только поддержка
+      ...rejectedDeveloperIds.map((receiverId) => ({
+        receiverId,
+        senderId,
+        type: 'PROJECT_REJECTED',
+        category: 'PROJECT',
+        priority: 'NORMAL',
+        message: `К сожалению, в этот раз проект "${projectName}" набрал команду без вас. Попробуйте другие проекты — они ждут вас.`,
+      })),
+    ];
+
+    if (notifications.length === 0) return { count: 0 };
+
+    // createMany — один запрос вместо N
+    const result = await this.prisma.notification.createMany({
+      data: notifications,
+      skipDuplicates: true, // на случай повторного запуска
+    });
+
+    return { count: result.count };
   }
 }

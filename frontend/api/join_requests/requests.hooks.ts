@@ -7,6 +7,10 @@ export function useGetJoinRequests() {
   return useQuery({
     queryKey: ["join_requests"],
     queryFn: requests.getJoinRequest,
+       staleTime: 0, // 👈 Данные сразу считаются устаревшими
+    refetchOnMount: true, // 👈 Перезапрашивать при монтировании
+    refetchOnWindowFocus: true, // 👈 Перезапрашивать при фокусе окна
+    refetchOnReconnect: true, // 👈 Перезапрашивать при восстановлении сети
   });
 }
 
@@ -50,12 +54,10 @@ export function useCreateProjectJoinRequestByDeveloper() {
   return useMutation({
     mutationFn: requests.createRequestByDeveloper,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project_join_request"] });
+      queryClient.invalidateQueries({ queryKey: ["join_request"] });
       toast.success("Заявка подана");
     },
-    onError: (error: Error) => {
-      toast.error(error.message || "Ошибка");
-    },
+
   });
 }
 

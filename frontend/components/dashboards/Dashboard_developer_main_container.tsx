@@ -14,7 +14,7 @@ import { MetricsUtil } from "./MetricsUtil";
 import { PrimaryButton } from "../ui/PrimaryButton";
 
 import Link from "next/link";
-import { TeamleadLinksNav } from "./TeamleadLinksNav";
+import { LinksNav } from "./LinksNav";
 
 import {
   FiActivity,
@@ -24,18 +24,19 @@ import {
   FiUsers,
 } from "react-icons/fi";
 
-import { useProjects } from "@/contexts/ProjectContext";
 import { TeamSection } from "./teamsection/TeamSection";
-import { ActionButtons } from "./ActionButtons";
+
 import { useModal } from "@/contexts/ModalContext";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { Taskboard } from "../task_board/TaskBoard";
 
 export function DashboardDeveloperMainContainer() {
-  const { projects, activeProject } = useProjects();
+  const { projects, activeProject } = useAppUserData();
 
   const { openModal } = useModal();
 
   const leftModalOpen = () => {
-    openModal("leftProject", {});
+    openModal("leaveProjectAsDeveloper", {});
   };
 
   const metrics = useMemo(() => {
@@ -100,8 +101,8 @@ export function DashboardDeveloperMainContainer() {
         />
       </div>
       <ProgressBar progress={activeProject.progress} project={activeProject} />
-
-      <TeamleadLinksNav activeProject={activeProject} />
+     <Taskboard />
+      <LinksNav activeProject={activeProject} />
       <TeamSection />
     </div>
   );

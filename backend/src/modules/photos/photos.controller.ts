@@ -96,7 +96,7 @@ export class PhotosController {
       throw new BadRequestException('User not found');
     }
 
-    const avatarUrl = await this.cloudinaryService.uploadPhoto(file, user.id);
+    const avatarUrl = await this.cloudinaryService.uploadProfilePhoto(file, user.id);
 
     await this.photosService.addPhoto(user.id, avatarUrl.url);
 

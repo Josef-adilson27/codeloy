@@ -1,23 +1,18 @@
 "use client";
+import { DeveloperProjectsDetails, User } from "@/api/auth/types";
+import { DetailedProject } from "@/api/project/types";
 import {
   MOCK_DEVELOPER_PROJECT_DETAILS,
   MOCK_MENTOR_PROJECT_DETAILS,
   MOCK_TEAMLEAD_PROJECT_DETAILS_COMPLETED,
-} from "@/components/myAccount/projects/mockTeam";
-import { DeveloperAccountCompletedProject } from "@/components/userAccount/compeltedProjects.tsx/DeveloperAccountCompletedProject";
-import { MentorAccountCompletedProject } from "@/components/userAccount/compeltedProjects.tsx/MyMentorCompletedProject";
-import { TeamleadAccountCompletedProject } from "@/components/userAccount/compeltedProjects.tsx/TeamleadCompletedProjects";
-import { useCurrentProfileUser } from "@/contexts/CurrentUserContext";
-import { useProjects } from "@/contexts/ProjectContext";
+} from "@/components/account/projects/mockTeam";
+import { MyDeveloperCompletedProject } from "@/components/userCompletedProjects/myAccount/MyDeveloperCompletedProject";
+import { MyMentorCompletedProject } from "@/components/userCompletedProjects/myAccount/MyMentorCompletedProject";
+import { MyTeamleadCompletedProject } from "@/components/userCompletedProjects/myAccount/MyTeamleadCompletedProjects";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+
 import { getDetailedProject } from "@/helpers/helpers";
-import { DetailedProject } from "@/types/project";
-import {
-  DeveloperProjectsDetails,
-  MentorProjectsDetails,
-  TeamleadProjectsDetails,
-  User,
-  UserRole,
-} from "@/types/user";
+
 import React, { use } from "react";
 import { FiLoader } from "react-icons/fi";
 
@@ -27,8 +22,7 @@ interface PageProps {
 
 const Page = ({ params }: PageProps) => {
   const { id } = use(params);
-  const { user } = useCurrentProfileUser();
-  const { detailedProjects } = useProjects();
+  const { user, detailedProjects } = useAppUserData();
 
   if (detailedProjects.length == 0) {
     return <FiLoader />;
@@ -38,7 +32,9 @@ const Page = ({ params }: PageProps) => {
   return (
     <CompletedProjectRender user={user} detailedProject={detailedProject} />
   );
+
 };
+
 export default Page;
 
 const CompletedProjectRender = ({
@@ -50,19 +46,19 @@ const CompletedProjectRender = ({
 }) => {
   if (user.role == "DEVELOPER") {
     return (
-      <DeveloperAccountCompletedProject
-        data={detailedProject as DeveloperProjectsDetails}
+      <MyDeveloperCompletedProject
+        developerProjectsDetails={detailedProject as DeveloperProjectsDetails}
       />
     );
   }
   if (user.role == "TEAMLEAD") {
     return (
-      <TeamleadAccountCompletedProject
+      <MyTeamleadCompletedProject
         data={MOCK_TEAMLEAD_PROJECT_DETAILS_COMPLETED}
       />
     );
   }
   if (user.role == "MENTOR") {
-    return <MentorAccountCompletedProject data={MOCK_MENTOR_PROJECT_DETAILS} />;
+    return <MyMentorCompletedProject data={MOCK_MENTOR_PROJECT_DETAILS} />;
   }
 };

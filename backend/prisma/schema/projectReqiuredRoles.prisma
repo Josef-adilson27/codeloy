@@ -1,0 +1,30 @@
+
+
+// ============================================
+// МОДЕЛЬ ТРЕБОВАНИЙ К РОЛИ В ПРОЕКТЕ
+// ============================================
+
+model ProjectRequiredRole {
+  id           String    @id @default(uuid())
+  
+  // Основная информация
+  position     String    // Название позиции (Frontend Developer, Backend Developer, etc.)
+  level        UserLevel // Уровень (Junior, Middle, Senior, Lead, Architect)
+  techStack    String[] // Массив технологий
+  count        Int       @default(1) // Сколько нужно человек на эту роль
+  filledCount  Int       @default(0) // Сколько уже набрано
+  requirements String?   @db.Text // Дополнительные требования (опционально)
+  
+  // Связь с проектом
+  projectId    String
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  // Временные метки
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  
+  // Индексы
+  @@index([projectId])
+  @@index([position, level])
+  @@map("project_required_roles")
+}

@@ -4,8 +4,11 @@ import { PrimaryInput } from "../ui/PrimaryInput";
 import { useForm } from "react-hook-form";
 import { FiPlusCircle } from "react-icons/fi";
 import { ModalPropsMap, useModal } from "@/contexts/ModalContext";
-import { useProjects } from "@/contexts/ProjectContext";
+
 import { UseCreateProjectLink } from "@/api/project/project.hooks";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+import ModalWrapper from "./ModalWrapper";
+import { MdOutlineClose } from "react-icons/md";
 
 type Props = ModalPropsMap["createTask"] & { onClose: () => void };
 
@@ -26,7 +29,11 @@ export const CreateLinkModal = ({ onClose }: Props) => {
 
   const createProjectLink = UseCreateProjectLink();
 
-  const { activeProject } = useProjects();
+  const { activeProject } = useAppUserData();
+
+  if (!activeProject?.id) {
+    return null;
+  }
 
   const handleCancel = () => {
     reset();
@@ -42,14 +49,9 @@ export const CreateLinkModal = ({ onClose }: Props) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={handleCancel}
-      />
-
-      <div className="relative card-modal animate-fade-zoom unded-lg shadow-xl w-full max-w-md mx-4 p-6 ">
+    <ModalWrapper title="Создать ссылку" desc="" onClose={onClose}>
+      <div className="w-2xl max-w-md">
+     
         <form onSubmit={handleSubmit(onSave)} className="space-y-4">
           <PrimaryInput
             label="Название кнопки"
@@ -87,7 +89,7 @@ export const CreateLinkModal = ({ onClose }: Props) => {
           </div>
         </form>
       </div>
-    </div>
+    </ModalWrapper>
   );
 };
 

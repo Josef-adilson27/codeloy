@@ -1,102 +1,91 @@
-import { TaskStatus } from "@/types/project";
+
+import { TaskStatus } from "@/api/taskboard/types";
 import { FaArchive, FaCheckCircle, FaPlayCircle } from "react-icons/fa";
 import { FaClock } from "react-icons/fa6";
 import { FiAlertCircle, FiGitPullRequest } from "react-icons/fi";
 import { LuListTodo } from "react-icons/lu";
 
 
+
 export const statusConfig: Record<
   TaskStatus,
   {
     label: string;
-    icon: React.ReactNode;
     color: string;
-    bgColor: string;
-    borderColor: string;
+    bg: string;
+    border: string;
+    dot: string;
   }
 > = {
-  // 🗄️ Бэклог — задачи, которые только предстоит оценить и запланировать
-  backlog: {
+  BACKLOG: {
     label: "Бэклог",
-    icon: <FaArchive className="w-4 h-4" />,
-    color: "text-gray-400",
-    bgColor: "bg-gray-500/10",
-    borderColor: "border-gray-500/20",
+    color: "text-gray-300",
+    bg: "bg-gray-500/10",
+    border: "border-gray-500/30",
+    dot: "bg-gray-400",
   },
-
-  // 📋 К выполнению — задачи, готовые к работе
-  todo: {
+  TODO: {
     label: "К выполнению",
-    icon: <LuListTodo className="w-4 h-4" />,
-    color: "text-gray-400",
-    bgColor: "bg-gray-500/10",
-    borderColor: "border-gray-500/20",
+    color: "text-blue-300",
+    bg: "bg-blue-500/10",
+    border: "border-blue-500/30",
+    dot: "bg-blue-400",
   },
-
-  // ⏳ В работе — задачи, над которыми сейчас работают
-  in_progress: {
+  IN_PROGRESS: {
     label: "В работе",
-    icon: <FaPlayCircle className="w-4 h-4" />,
-    color: "text-blue-400",
-    bgColor: "bg-blue-500/10",
-    borderColor: "border-blue-500/20",
+    color: "text-amber-300",
+    bg: "bg-amber-500/10",
+    border: "border-amber-500/30",
+    dot: "bg-amber-400",
   },
-
-  // 🔍 На ревью — задачи, ожидающие проверки
-  review: {
-    label: "На ревью",
-    icon: <FiGitPullRequest className="w-4 h-4" />,
-    color: "text-yellow-400",
-    bgColor: "bg-yellow-500/10",
-    borderColor: "border-yellow-500/20",
+  REVIEW: {
+    label: "Ревью",
+    color: "text-purple-300",
+    bg: "bg-purple-500/10",
+    border: "border-purple-500/30",
+    dot: "bg-purple-400",
   },
-
-  // ✅ Завершено — выполненные задачи
-  completed: {
+  COMPLETED: {
     label: "Завершено",
-    icon: <FaCheckCircle className="w-4 h-4" />,
-    color: "text-green-400",
-    bgColor: "bg-green-500/10",
-    borderColor: "border-green-500/20",
+    color: "text-emerald-300",
+    bg: "bg-emerald-500/10",
+    border: "border-emerald-500/30",
+    dot: "bg-emerald-400",
   },
-
-  // ⚠️ Просроченные — задачи, у которых дедлайн истёк, а статус не completed
-  overdue: {
+  OVERDUE: {
     label: "Просрочено",
-    icon: <FiAlertCircle className="w-4 h-4" />,
-    color: "text-red-400",
-    bgColor: "bg-red-500/10",
-    borderColor: "border-red-500/20",
+    color: "text-red-300",
+    bg: "bg-red-500/10",
+    border: "border-red-500/30",
+    dot: "bg-red-400",
   },
-
-  // 📦 Отложенные — задачи, перенесённые на потом
-  deferred: {
+  DEFERRED: {
     label: "Отложено",
-    icon: <FaClock className="w-4 h-4" />,
-    color: "text-orange-400",
-    bgColor: "bg-orange-500/10",
-    borderColor: "border-orange-500/20",
+    color: "text-orange-300",
+    bg: "bg-orange-500/10",
+    border: "border-orange-500/30",
+    dot: "bg-orange-400",
   },
 };
 
 // Конфигурация приоритетов
 export const priorityConfig = {
-  low: {
+  LOW: {
     label: "Низкий",
     color: "text-gray-400",
     bgColor: "bg-gray-500/10",
   },
-  medium: {
+  MEDIUM: {
     label: "Средний",
     color: "text-blue-400",
     bgColor: "bg-blue-500/10",
   },
-  high: {
+  HIGH: {
     label: "Высокий",
     color: "text-orange-400",
     bgColor: "bg-orange-500/10",
   },
-  urgent: {
+  URGENT: {
     label: "Критический",
     color: "text-red-400",
     bgColor: "bg-red-500/10",

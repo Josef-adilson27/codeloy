@@ -3,10 +3,11 @@ model Notification {
 
     receiverId String // Кому пришло уведомление
     senderId   String // Кто отправил уведомление
-
-    receiver User @relation("ReceivedNotifications", fields: [receiverId], references: [id], onDelete: Cascade)
-    sender   User @relation("SentNotifications", fields: [senderId], references: [id], onDelete: Cascade)
-
+   projectId               String ?
+    receiver User    @relation("ReceivedNotifications", fields: [receiverId], references: [id], onDelete: Cascade)
+    sender   User    @relation("SentNotifications", fields: [senderId], references: [id], onDelete: Cascade)
+    project                 Project?          @relation(fields: [projectId], references: [id])
+    url      String?
     type     String
     category String
     priority String

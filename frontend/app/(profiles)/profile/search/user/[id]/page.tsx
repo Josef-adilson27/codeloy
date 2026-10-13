@@ -1,23 +1,23 @@
 "use client";
 import { useParams } from "next/navigation";
-import { TeamleadProfileMainContainer } from "@/components/userAccount/profiles/teamlead_profile/Teamlead_profile_main_container";
-import DeveloperProfileMainContainer from "@/components/userAccount/profiles/developer_profile/Developer_profile_main_container";
-import MentorProfileMainContainer from "@/components/userAccount/profiles/mentor_profile/Mentor_profile_main_container";
-
+import { TeamleadProfileMainContainer } from "@/components/user_profile/profiles/teamlead_profile/Teamlead_profile_main_container";
+import DeveloperProfileMainContainer from "@/components/user_profile/profiles/developer_profile/Developer_profile_main_container";
+import MentorProfileMainContainer from "@/components/user_profile/profiles/mentor_profile/Mentor_profile_main_container";
 import { useGetUserById } from "@/api/user/user.hooks";
-import { Loader } from "@/components/common/Loader";
 import { ErrorDisplay } from "@/components/common/ErrorDisplay";
+import UserAccountPageSkeleton from "@/components/skeletons/UserAccountPageSkeleton";
 
 export default function Page() {
+  
   const params = useParams();
   const userId = params?.id as string;
 
   const { data: user, isLoading, error, refetch } = useGetUserById(userId);
 
-  if (isLoading) {
+  if (isLoading && !user) {
     return (
       <div className="p-8 flex justify-center items-center  text-gray-400 min-h-[calc(100vh-200px)]">
-        <Loader />
+        <UserAccountPageSkeleton />
       </div>
     );
   }

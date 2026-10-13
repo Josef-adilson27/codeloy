@@ -4,6 +4,7 @@
 import { FiMail, FiSend, FiX } from "react-icons/fi";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { ModalPropsMap, useModal } from "@/contexts/ModalContext";
+import ModalWrapper from "./ModalWrapper";
 
 type Props = ModalPropsMap["pauseProject"] & { onClose: () => void };
 
@@ -18,27 +19,12 @@ export const QuestionsModal = ({ onClose }: Props) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="card-modal max-w-md w-full mx-4 shadow-2xl animate-fade-zoom">
-        {/* Заголовок с кнопкой закрытия */}
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-              Есть вопросы или предложения?
-            </h3>
-            <p className="text-sm text-gray-400 mt-1">
-              Напишите нам — мы всегда на связи
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-white transition p-1 flex-shrink-0"
-          >
-            <FiX className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Контакты */}
+    <ModalWrapper
+      title="   Есть вопросы или предложения?"
+      desc="    Напишите нам — мы всегда на связи"
+      onClose={onClose}
+    >
+      <div className="max-w-md w-2xl ">
         <div className="space-y-3 mt-2">
           {/* Email */}
           <button
@@ -91,6 +77,6 @@ export const QuestionsModal = ({ onClose }: Props) => {
           </PrimaryButton>
         </div>
       </div>
-    </div>
+    </ModalWrapper>
   );
 };

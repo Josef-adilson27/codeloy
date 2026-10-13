@@ -82,6 +82,9 @@ export enum typeOfNotification {
   WELCOME = 'WELCOME',
   ACHIEVEMENT = 'ACHIEVEMENT',
   ANNOUNCEMENT = 'ANNOUNCEMENT',
+
+  //для голосования
+    VOTING_PROJECT_DELETED = 'PROJECT_DELETED',
 }
 
 // ============================================

@@ -1,28 +1,24 @@
 "use client";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-
 import { ProjectSearchFilters } from "./projectFilters/ProjectSearchFilters";
 import UsersSearchingList from "./lists/UsersSerchingList";
 import ProjectsSearchingList from "./lists/ProjectsSerchingList";
 import { ErrorDisplay } from "../common/ErrorDisplay";
-
 import { useGetUsersByFilters } from "@/api/user/user.hooks";
-import { useCallback, useMemo, useState } from "react";
-
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useGetProjectsByFilters } from "@/api/project/project.hooks";
-import { Loader } from "../common/Loader";
+// import { Loader } from "../common/Loader";
 import { FiUsers } from "react-icons/fi";
 import { LuFolderGit } from "react-icons/lu";
 import { BackButton } from "../ui/BackButton";
 import { UserSearchFilters } from "./userFilters/UserSearchFilters";
 import { GetFilteredUsers } from "@/api/user/types";
 import { GetFilteredProjects } from "@/api/project/types";
-
+import { usePagination } from "./usePagination";
+import SearchSkeleton from "../skeletons/SearchPageSkeleton";
 
 export const SearchMainContainer = () => {
   const [activeTab, setActiveTab] = useState<"users" | "projects">("users");
-  const [page, setPage] = useState(1);
-  const limit = 10;
 
   // Фильтры для пользователей
   const [usersFilters, setUsersFilters] = useState<GetFilteredUsers>({
@@ -31,7 +27,7 @@ export const SearchMainContainer = () => {
     tech: undefined,
     role: undefined,
   });
-
+  
   // Фильтры для проектов
   const [projectsFilters, setProjectsFilters] = useState<GetFilteredProjects>({
     search: undefined,
@@ -39,6 +35,47 @@ export const SearchMainContainer = () => {
     tech: undefined,
     projectStatus: undefined,
   });
+  
+  const usersPagination = usePagination({ initialLimit: 2 });
+  const projectsPagination = usePagination({ initialLimit: 2 });
+  
+  const {
+    data: usersData,
+    isLoading: isUsersLoading,
+    isFetching: isUsersFetching,
+    error: usersError,
+  } = useGetUsersByFilters(
+    activeTab,
+    usersFilters,
+    usersPagination.page,
+    usersPagination.limit,
+  );
+ 
+  const {
+    data: projectsData,
+    isLoading: isProjectsLoading,
+    isFetching: isProjectsFetching,
+    error: projectsError,
+  } = useGetProjectsByFilters(
+    activeTab,
+    projectsFilters,
+    projectsPagination.page,
+    projectsPagination.limit,
+  );
+
+  // Как только запрос вернул общее число элементов — обновляем totalItems.
+  // Подставь реальное поле из ответа своего API вместо usersData?.total.
+  useEffect(() => {
+    if (usersData?.total !== undefined) {
+      usersPagination.setTotalItems(usersData.total);
+    }
+  }, [usersData?.total, usersPagination]);
+
+  useEffect(() => {
+    if (projectsData?.total !== undefined) {
+      projectsPagination.setTotalItems(projectsData.total);
+    }
+  }, [projectsData?.total, projectsPagination]);
 
   // Сброс всех фильтров
   const clearAllFilters = () => {
@@ -54,67 +91,45 @@ export const SearchMainContainer = () => {
       rating: undefined,
       tech: undefined,
       projectStatus: undefined,
-
     });
-    setPage(1);
   };
-
-  const {
-    data: usersData,
-    isLoading: isUsersLoading,
-    isFetching: isUsersFetching,
-    error: usersError,
-  } = useGetUsersByFilters(activeTab, usersFilters, page, limit);
-
-  const {
-    data: projectsData,
-    isLoading: isProjectsLoading,
-    isFetching: isProjectsFetching,
-    error: projectsError,
-  } = useGetProjectsByFilters(activeTab, projectsFilters, page, limit);
 
   const isUsersActive = activeTab === "users";
   const isProjectsActive = activeTab === "projects";
 
   const [isExpanded, setIsExpanded] = useState(false);
+  
 
-  // Текущие данные и состояния
-  const currentData = isUsersActive ? usersData : projectsData;
   const isLoading = isUsersActive ? isUsersLoading : isProjectsLoading;
   const isFetching = isUsersActive ? isUsersFetching : isProjectsFetching;
   const error = isUsersActive ? usersError : projectsError;
 
   const users = usersData?.users || [];
   const projects = projectsData?.projects || [];
-  const total = currentData?.total || 0;
- const totalPages = useMemo(() => Math.ceil(+total / limit), [total]);
-console.log(users);
+
   // Обработчик смены таба
   const handleTabChange = (tab: "users" | "projects") => {
     setActiveTab(tab);
-  
   };
 
   const handleUsersFiltersChange = useCallback(
     (newFilters: GetFilteredUsers) => {
       setUsersFilters(newFilters);
-      
     },
     [],
   );
 
   const handleProjectsFiltersChange = useCallback(
     (newFilters: GetFilteredProjects) => {
-       setProjectsFilters(newFilters);
-      
+      setProjectsFilters(newFilters);
     },
     [],
   );
 
   if (isLoading) {
-    return <Loader />;
+    return <SearchSkeleton />;
   }
-
+  
   // Состояние ошибки
   if (error) {
     return <ErrorDisplay message={error.message} />;
@@ -135,7 +150,7 @@ console.log(users);
       {/* Основной контент */}
       <div className="flex flex-col xl:flex-row gap-6">
         {/* Левая колонка: Табы + Фильтры */}
-        <div className="lg:w-[380px] flex-shrink-0">
+        <div className="xl:w-[380px] flex-shrink-0">
           {/* Табы */}
           <div className="flex gap-1 w-full card-primary p-1 w-fit mb-4">
             <PrimaryButton
@@ -192,12 +207,20 @@ console.log(users);
               users={users}
               isFetching={isFetching}
               clearAllFilters={clearAllFilters}
+              page={usersPagination.page}
+              totalPages={usersPagination.totalPages}
+              onPageChange={usersPagination.goToPage}
+              disabled={isUsersFetching}
             />
           ) : (
             <ProjectsSearchingList
               projects={projects}
               isFetching={isFetching}
               clearAllFilters={clearAllFilters}
+              page={projectsPagination.page}
+              totalPages={projectsPagination.totalPages}
+              onPageChange={projectsPagination.goToPage}
+              disabled={isProjectsFetching}
             />
           )}
         </div>

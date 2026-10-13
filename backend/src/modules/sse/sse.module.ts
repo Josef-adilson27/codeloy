@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
-import { SseService } from './sse.service';
+import { ChatSseService } from './chat-sse.service';
+import { TaskboardSseService } from './taskboard-see.service';
 
 @Module({
   controllers: [],
-  providers: [SseService],
- exports:[SseService]
+  providers: [ChatSseService,TaskboardSseService],
+ exports:[ChatSseService,TaskboardSseService]
 })
 export class SseModule {}

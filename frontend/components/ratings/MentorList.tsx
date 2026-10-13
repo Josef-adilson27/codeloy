@@ -3,9 +3,11 @@ import { useGetUsersByFilters } from "@/api/user/user.hooks";
 import React, { useState } from "react";
 import { UserCard } from "../common/cards/filterList/UserCard";
 
-import { User } from "@/types/user";
+
 import { Loader } from "../common/Loader";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { User } from "@/api/auth/types";
+import UsersRatingPageGrid from "../skeletons/UsersRatingPageGrid";
 
 const MentorList = () => {
   const [page, setPage] = useState(1);
@@ -22,11 +24,11 @@ const MentorList = () => {
   const totalPages = Math.ceil(+total / limit);
 
   if (isLoading) {
-    return <Loader />;
+    return <UsersRatingPageGrid />;
   }
 
   if (users.length === 0) {
-    return <div className="p-8 text-center text-gray-400">Нет тимлидов</div>;
+    return <div className="p-8 text-center text-gray-400">Нет менторов</div>;
   }
 
   return (

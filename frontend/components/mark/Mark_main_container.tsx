@@ -1,16 +1,25 @@
 // app/teamlead-profile/marks/page.tsx
 "use client";
 import { useState } from "react";
-
-import { DeveloperRating } from "./types";
 import { DeveloperRatingCard } from "./DeveloperMarkCard";
 import { RatingHeader } from "./MarkHeader";
-import { useTeamleadSetRatingForDeveloper } from "@/api/user/user.hooks";
 import { MOCK_USERS } from "@/app/mocks";
+import {
+  useGetProjectById,
+  useTeamleadSetRatingForDeveloper,
+} from "@/api/project/project.hooks";
+import { DeveloperRating, ProjectParticipant } from "@/api/project/types";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 
 export default function MarkMainContainer() {
   const [ratings, setRatings] = useState<Record<string, DeveloperRating>>({});
   const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
+  const { user: teamlead, activeProject } = useAppUserData();
+
+  const participants =
+    activeProject?.participants
+      .filter((p) => p.userId !== teamlead.id)
+      .map((p) => p.user) ?? [];
 
   const teamleadSetRatingForDeveloper = useTeamleadSetRatingForDeveloper();
 
@@ -28,21 +37,21 @@ export default function MarkMainContainer() {
           ...prev[userId]?.criteria,
           [criteriaId]: value,
         },
-        comment: prev[userId]?.comment || "",
-        teamleadId: "4545",
-        projectId: "4545555555",
+        teamleadReview: prev[userId]?.teamleadReview || "",
+        teamleadId: teamlead.id,
+        projectId: activeProject?.id ?? '',
       },
     }));
   };
 
-  const handleCommentChange = (userId: string, comment: string) => {
+  const handleCommentChange = (userId: string, teamleadReview: string) => {
     setRatings((prev) => ({
       ...prev,
       [userId]: {
         ...prev[userId],
         userId,
         criteria: prev[userId]?.criteria || {},
-        comment,
+        teamleadReview,
       },
     }));
   };
@@ -73,7 +82,7 @@ export default function MarkMainContainer() {
       <div className="container mx-auto px-4 ">
         <RatingHeader />
         <div className="space-y-6">
-          {MOCK_USERS.map((user) => (
+          {participants.map((user) => (
             <DeveloperRatingCard
               key={user.id}
               user={user}
@@ -83,8 +92,8 @@ export default function MarkMainContainer() {
               onRatingChange={(criteriaId, value) =>
                 handleRatingChange(user.id, criteriaId, value)
               }
-              onCommentChange={(comment) =>
-                handleCommentChange(user.id, comment)
+              onCommentChange={(teamledReview) =>
+                handleCommentChange(user.id, teamledReview)
               }
               onSubmit={() => handleSubmit(user.id)}
             />

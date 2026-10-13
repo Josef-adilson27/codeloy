@@ -1,0 +1,17 @@
+/* app/styles/animations.css */
+@layer utilities {
+  @keyframes fade-in-zoom {
+    0% {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .animate-fade-zoom {
+    animation: fade-in-zoom 0.3s cubic-bezier(0.1, 0, 0.1, 2);
+  }
+}

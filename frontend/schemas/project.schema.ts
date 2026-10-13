@@ -11,7 +11,6 @@ export const RoleSchema = z.object({
     .min(1, "Минимум 1 разработчик")
     .max(20, "Максимум 20 разработчиков"),
   requirements: z.string().optional(),
-
 });
 
 export const CreateProjectSchema = z.object({
@@ -20,33 +19,10 @@ export const CreateProjectSchema = z.object({
     .min(3, "Название проекта обязательно")
     .max(100, "Название не должно превышать 100 символов'"),
 
-  area: z.enum(
-    [
-      "WEB",
-      "Mobile",
-      "Desktop",
-      "SPA",
-      "PWA",
-      "UI/UX",
-      "Backend",
-      "DevOps",
-      "Cloud",
-      "CI/CD",
-      "Security",
-      "AI",
-      "MachineLearning",
-      "DataScience",
-      "BigData",
-      "Analytics",
-      "GameDev",
-      "QA",
-      "Automation",
-      "Blockchain",
-    ],
-    {
-      message: "Область разработки обязательна",
-    },
-  ),
+  area: z.string({
+    message: "Область разработки обязательна",
+  }),
+
   githubUrl: z.url("Введите корректный GitHub URL"),
   techStack: z.string().min(1, "Технологии не могут быть пустыми"),
 

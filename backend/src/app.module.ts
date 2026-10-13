@@ -4,7 +4,7 @@ import { PrismaModule } from './modules/prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 
 import { ControllerModule } from './modules/health/health.module';
-import { UserModule } from './modules/users/user.module';
+import { UserModule } from './modules/user/user.module';
 import { RedisModule } from './modules/redis/redis.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { CloudinaryModule } from './modules/cloudinary/cloudinary.module';
@@ -20,7 +20,6 @@ import { ProjectChatModule } from './modules/project-chat/project-chat.module';
 import { VotesModule } from './modules/votes/votes.module';
 import { SseModule } from './modules/sse/sse.module';
 import { TaskboardModule } from './modules/taskboard/taskboard.module';
-
 import { JoinRequestsModule } from './modules/join-requests/join-requests.module';
 import { JoinInvitigsModule } from './modules/join-invitations/join-invitations.module';
 import { PhotosModule } from './modules/photos/photos.module';
@@ -29,6 +28,14 @@ const envFilePath = `.env.${process.env.NODE_ENV || 'development'}`;
 
 @Module({
   imports: [
+    import('@nestjs/bullmq').then(({ BullModule }) =>
+      BullModule.forRoot({
+        connection: {
+          host: 'localhost',
+          port: 6379,
+        },
+      }),
+    ),
     ConfigModule.forRoot({
       isGlobal: true,
       load: [configuration],

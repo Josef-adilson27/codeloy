@@ -58,6 +58,7 @@ export type typeOfNotification =
 
 export type NotificationResponce =  {
   id: string;
+  url:string;
   receiverId: string; // Кому пришло уведомление
   senderId: string; // Кто отправил уведомление
   sender: {

@@ -1,8 +1,9 @@
 
-import { Task } from '@/types/project';
+import { Task } from '@/api/taskboard/types';
 import Image from 'next/image';
 import React from 'react';
 import { FaUser } from 'react-icons/fa';
+
 
 const TaskAssignee = ({task}:{task:Task}) => {
     return (
@@ -15,10 +16,10 @@ const TaskAssignee = ({task}:{task:Task}) => {
                 width="30"
                 height="30"
                 unoptimized
-                src={task.assignee.avatar}
+                src={task.assignee.user.avatar}
               />
               <span className="text-md text-muted  group-hover/assignee:text-white transition">
-                {task.assignee.name}
+                {task.assignee.user.name}
               </span>
             </div>
           ) : (

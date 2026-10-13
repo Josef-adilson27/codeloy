@@ -5,9 +5,11 @@ import { useState } from 'react';
 
 import { useGetUsersByFilters } from '@/api/user/user.hooks';
 import { UserCard } from '../common/cards/filterList/UserCard';
-import { User } from '@/types/user';
+
 import { Loader } from '../common/Loader';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { User } from '@/api/auth/types';
+import UsersRatingPageGrid from '../skeletons/UsersRatingPageGrid';
 
 export const TeamleadList = () => {
   const [page, setPage] = useState(1);
@@ -26,7 +28,7 @@ export const TeamleadList = () => {
 
   if (isLoading) {
     return (
-    <Loader/>
+    <UsersRatingPageGrid/>
     );
   }
 

@@ -26,47 +26,14 @@ import {
   FiUsers,
 } from "react-icons/fi";
 
-import {
-  DeveloperRoleReqiuredForProject,
-  DeveloperRolesCreator,
-} from "./DeveloperRolesCreator";
-import { Project } from "@/api/project/types";
+import { DeveloperRoleReqiuredForProject, Project } from "@/api/project/types";
+import { DeveloperRolesCreator } from "./requireRolesCreate/DeveloperRolesCreator";
+import { PrimaryTextarea } from "../ui/PrimaryTextarea";
+import { areaOptions } from "./constants";
 
 export const CreateProjectContainer = () => {
   const router = useRouter();
 
-  const areaOptions = [
-    // Frontend
-    { value: "WEB", label: "Веб-разработка" },
-    { value: "Mobile", label: "Мобильная разработка" },
-    { value: "Desktop", label: "Десктопные приложения" },
-    { value: "SPA", label: "SPA" },
-    { value: "PWA", label: "PWA" },
-    { value: "UI/UX", label: "UI/UX дизайн" },
-
-    // Backend
-    { value: "Backend", label: "API разработка" },
-
-    // DevOps
-    { value: "DevOps", label: "DevOps" },
-    { value: "Cloud", label: "Облачные технологии" },
-    { value: "CI/CD", label: "CI/CD" },
-    { value: "Security", label: "Безопасность" },
-
-    // AI & Data
-    { value: "AI", label: "Искусственный интеллект" },
-    { value: "MachineLearning", label: "Машинное обучение" },
-    { value: "DataScience", label: "Data Science" },
-    { value: "BigData", label: "Big Data" },
-    { value: "Analytics", label: "Аналитика данных" },
-
-    { value: "GameDev", label: "Разработка игр" },
-
-    { value: "QA", label: "Тестирование" },
-    { value: "Automation", label: "Автоматизация тестирования" },
-
-    { value: "Blockchain", label: "Блокчейн" },
-  ];
 
   const {
     register,
@@ -91,7 +58,7 @@ export const CreateProjectContainer = () => {
       ...data,
       requiredRoles: rolesWithoutId,
     };
-
+    console.log(payload);
     await createProject.mutateAsync(payload);
     router.back();
   };
@@ -100,11 +67,12 @@ export const CreateProjectContainer = () => {
   const userProjectsCount = projects?.length ?? 0;
   const canCreateProject = userProjectsCount < 3;
 
-  const handleSave = (savedRoles: DeveloperRoleReqiuredForProject[]) => {
+  const handleSaveReqiuredRoles = (savedRoles: DeveloperRoleReqiuredForProject[]) => {
+  
     setRoles(savedRoles);
     setValue("requiredRoles", savedRoles);
   };
-  
+
   return (
     <div className="min-h-screen w-full">
       <div className="p-3">
@@ -174,8 +142,8 @@ export const CreateProjectContainer = () => {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Основная информация */}
-          <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-800 overflow-hidden">
-            <div className="p-6 border-b border-gray-800">
+          <div className="card-primary overflow-hidden">
+            <div className="p-6 border-b border-gray-800/70">
               <h2 className="text-lg font-semibold text-white flex items-center gap-2">
                 <FiStar className="w-5 h-5 text-yellow-400" />
                 Основная информация
@@ -185,6 +153,7 @@ export const CreateProjectContainer = () => {
             <div className="p-6 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <PrimaryInput
+                  className="!"
                   label="Название проекта"
                   placeholder="Например: E-commerce платформа"
                   error={errors.name?.message}
@@ -205,7 +174,6 @@ export const CreateProjectContainer = () => {
                   {...register("githubUrl")}
                   showErrorText={false}
                 />
-
                 <PrimarySelectInput
                   label="Область разработки"
                   title="Область разработки"
@@ -216,18 +184,20 @@ export const CreateProjectContainer = () => {
                 />
               </div>
 
-              <MarkdownEditor
+              <PrimaryTextarea
                 label="Описание проекта"
+                placeholder="Опишите проект подробнее"
                 value={watch("description")}
-                onChange={(val) => setValue("description", val)}
+                className="w-full px-3 py-2 h-50  input-primary"
                 error={errors.description?.message}
+                {...register("description")}
               />
             </div>
           </div>
 
           {/* Настройки проекта */}
-          <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-800 overflow-hidden">
-            <div className="p-6 border-b border-gray-800">
+          <div className="card-primary  ">
+            <div className="p-6 border-b border-gray-800/70">
               <h2 className="text-lg font-semibold text-white flex items-center gap-2">
                 <FiUsers className="w-5 h-5 text-blue-400" />
                 Разработчики
@@ -235,7 +205,7 @@ export const CreateProjectContainer = () => {
             </div>
 
             <div className="p-5">
-              <DeveloperRolesCreator  onSave={handleSave} />
+              <DeveloperRolesCreator onSave={handleSaveReqiuredRoles} />
             </div>
           </div>
 

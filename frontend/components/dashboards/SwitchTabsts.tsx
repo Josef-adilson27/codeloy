@@ -1,5 +1,6 @@
-import { useProjects } from "@/contexts/ProjectContext";
-import { Project } from "@/types/project";
+
+import { Project } from "@/api/project/types";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useState, useEffect, useRef } from "react";
 import { FaCheckCircle } from "react-icons/fa";
 import {
@@ -18,7 +19,7 @@ export const ProjectSwitchTabs = ({
 }: SimpleProjectTabsProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const { activeProject, setActiveProject } = useProjects();
+  const { activeProject, setActiveProject } = useAppUserData();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

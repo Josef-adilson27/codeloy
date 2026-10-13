@@ -1,5 +1,5 @@
-import { DetailedProject } from "@/types/project";
-import { DeveloperProjectsDetails, MentorProjectsDetails, TeamleadProjectsDetails, UserRole } from "@/types/user";
+import { DeveloperProjectsDetails, MentorProjectsDetails, TeamleadProjectsDetails, UserRole } from "@/api/auth/types";
+import { DetailedProject } from "@/api/project/types";
 
 
 

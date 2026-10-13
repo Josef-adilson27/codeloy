@@ -44,7 +44,7 @@ export default function RootLayout({
       className={` antialiased`}
       suppressHydrationWarning
     >
-      <body className="bg-background text-foreground font-sans min-h-screen flex flex-col">
+      <body className=" text-foreground font-sans min-h-screen flex flex-col">
         <QueryProvider>
           {children}
           <Toaster position="bottom-right" richColors duration={3000} />

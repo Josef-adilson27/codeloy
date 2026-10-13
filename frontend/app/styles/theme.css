@@ -1,0 +1,84 @@
+/* app/styles/theme.css */
+@theme inline {
+  /* Основные цвета */
+  --color-background: var(--background-primary);
+  --color-foreground: var(--text-primary);
+  --color-foreground-muted: var(--text-muted);
+  --color-ring: var(--ring);
+  --color-border: var(--border-color);
+
+  /* Карточки */
+  --color-card-primary: var(--card-primary-bg);
+  --color-card-primary-hover: var(--card-primary-hover);
+  --color-card-secondary: var(--card-secondary-bg);
+  --color-card-secondary-hover: var(--card-secondary-hover);
+
+  /* Текст */
+  --color-text-primary: var(--text-primary);
+  --color-text-blue: var(--text-blue);
+  --color-text-red: var(--text-red);
+  --color-text-muted: var(--text-muted);
+
+  /* Красные кнопки */
+  --color-button-red-bg: var(--button-red-bg);
+  --color-button-red-border: var(--button-red-border);
+  --color-button-red-hover: var(--button-red-hover);
+  --color-button-red-active: var(--button-red-active);
+  --color-button-red-text: var(--text-red);
+
+  /* Синие кнопки */
+  --color-button-blue-bg: var(--button-blue-bg);
+  --color-button-blue-border: var(--button-blue-border);
+  --color-button-blue-hover: var(--button-blue-hover);
+  --color-button-blue-active: var(--button-blue-active);
+  --color-button-blue-text: var(--text-blue);
+
+  /* Landing */
+  --color-landing-border: var(--landing-border);
+  --color-icon-landing-blue: var(--landing-icon-blue-bg);
+  --color-text-landing-blue: var(--text-landing-blue);
+}
+
+:root {
+  /* Текст */
+  --text-primary: oklch(99.107% 0.00011 271.152);
+  --text-muted: oklch(94.697% 0.00537 16.149 / 0.836);
+  --text-blue: oklch(70.7% 0.165 254.624);
+  --text-red: oklch(70.612% 0.15099 11.456 / 0.715);
+
+  /* Фоны */
+  --background-primary: oklch(28.641% 0.06828 263.229);
+  --background-secondary: oklch(21.421% 0.034 263.486);
+  --background-dark: #000205;
+
+  /* Карточки */
+  --card-primary: oklch(23.881% 0.03998 268.603 / 0.247);
+  --card-modal: oklch(21.209% 0.03735 267.082 / 0.977);
+  --card-primary-hover: oklch(26.51% 0.04255 262.691);
+  --card-secondary-bg: oklch(20.186% 0.01634 273.895 / 0.947);
+  --card-secondary-hover: oklch(20.627% 0.01625 273.93 / 0.947);
+
+  /* Границы */
+  --border-color: oklch(27.8% 0.033 256.848);
+  --border-card: #242429;
+
+  /* Красные кнопки */
+  --button-red-bg: oklch(59.676% 0.23957 19.681 / 0.155);
+  --button-red-border: oklch(58.6% 0.253 17.585 / 0.1);
+  --button-red-hover: oklch(59.676% 0.23957 19.681 / 0.4);
+  --button-red-active: oklch(59.676% 0.23957 19.681 / 0.5);
+
+  /* Синие кнопки */
+  --button-blue-bg: oklch(54.6% 0.245 262.881 / 0.2);
+  --button-blue-border: oklch(58.514% 0.21401 262.875 / 0.2);
+  --button-blue-hover: oklch(54.6% 0.245 262.881 / 0.35);
+  --button-blue-active: oklch(54.6% 0.245 262.881 / 0.5);
+
+  /* Landing */
+  --text-landing-blue: oklch(61.969% 0.1348 239.618);
+  --landing-icon-blue-bg: oklch(68.5% 0.169 237.323 / 0.1);
+  --landing-border: oklch(45.057% 0.09831 237.708);
+
+  /* Системные */
+  --ring: oklch(54.6% 0.245 262.881 / 0.3);
+}

@@ -5,8 +5,9 @@ import Link from "next/link";
 import { FiStar, FiClock, FiXCircle } from "react-icons/fi";
 
 import { useModal } from "@/contexts/ModalContext";
-import { useCurrentProfileUser } from "@/contexts/CurrentUserContext";
+
 import { ProjectParticipant } from "@/api/project/types";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 
 interface DeveloperCardProps {
   member: ProjectParticipant;
@@ -14,7 +15,7 @@ interface DeveloperCardProps {
 
 export default function DeveloperCard({ member }: DeveloperCardProps) {
 
-  const { user } = useCurrentProfileUser();
+  const { user } = useAppUserData();
   const { openModal } = useModal();
 
   const handleOpen = (data: { memberId: string }) => {

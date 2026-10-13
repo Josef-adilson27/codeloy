@@ -1,12 +1,15 @@
 "use client";
 
-import ProjectChatMainContainer from "@/components/comminication/Chat_main_container";
+
+import ProjectChatMainContainer from "@/components/project_chat/main/Project_chat_main_container";
 import { ProjectChatProvider } from "@/contexts/ProjectChatContext";
 
 export default function Page() {
   return (
-    <ProjectChatProvider>
-      <ProjectChatMainContainer />;
-    </ProjectChatProvider>
+    <div className="h-[calc(100vh-100px)]  ">
+      <ProjectChatProvider>
+        <ProjectChatMainContainer />
+      </ProjectChatProvider>
+    </div>
   );
 }

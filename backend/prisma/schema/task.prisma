@@ -1,12 +1,12 @@
 // prisma/schema.prisma
 
 model Task {
-    id String @id @default(cuid())
-
+    id          String    @id @default(cuid())
+    taskNumber  Int       @default(autoincrement())
     // Основная информация
     title       String
-    description String @db.Text
-
+    description String    @db.Text
+    creatorId   String
     // Временные метки
     dueDate     DateTime?
     createdAt   DateTime  @default(now())
@@ -26,17 +26,18 @@ model Task {
     status   TaskStatus   @default(TODO)
     priority TaskPriority @default(MEDIUM)
     type     TaskType     @default(TASK)
-    area     TaskArea     @default(BACKEND)
+    area     String?
 
     // Связи
-    projectId String
-    project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-
-    assigneeId String?
-    assignee   ProjectParticipant? @relation(fields: [assigneeId], references: [id])
-    taskMessages  TaskMessage[]
+    projectId    String
+    project      Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    taskHistory  TaskHistory[]
+    assigneeId   String?
+    assignee     ProjectParticipant? @relation(fields: [assigneeId], references: [id])
+    taskMessages TaskMessage[]
     // Дочерние связи
-    comments TaskComment[]
+    comments     TaskComment[]
+    isOverdue    Boolean
 
     // Индексы
     @@index([projectId])
@@ -56,15 +57,34 @@ model TaskComment {
     id        String   @id @default(cuid())
     taskId    String
     authorId  String
-    content   String   @db.Text
+    text      String   @db.Text
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
+    parentId  String?
 
-    task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
-    author User @relation(fields: [authorId], references: [id])
+    parent  TaskComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+    replies TaskComment[] @relation("CommentReplies")
+    task    Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+    author  User          @relation(fields: [authorId], references: [id])
 
     @@index([taskId])
     @@map("task_comments")
+}
+
+model TaskHistory {
+    id        String   @id @default(cuid())
+    taskId    String
+    changedBy String
+    fieldName String // 'status', 'priority', 'assignee', 'title', ...
+    oldValue  String?  @db.Text
+    newValue  String?  @db.Text
+    changedAt DateTime @default(now())
+    task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+    user      User     @relation(fields: [changedBy], references: [id])
+
+    @@index([taskId, changedAt])
+    @@index([changedBy])
+    @@map("task_history")
 }
 
 // ============================================
@@ -87,5 +107,3 @@ model TaskComment {
 //   @@index([taskId])
 //   @@map("task_attachments")
 // }
-
-

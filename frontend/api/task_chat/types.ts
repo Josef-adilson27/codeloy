@@ -1,30 +1,10 @@
-// types/task-comment.types.ts
-export interface CommentAuthor {
+ export type TaskProjectComment  = {
   id: string;
-  name: string;
-  avatar: string | null;
-}
-
-export interface CommentResponseDto {
-  id: string;
-  content: string;
+  authorId: string;
+  text: string;
   createdAt: string;
-  updatedAt: string;
-  author: CommentAuthor;
-  taskId: string;
-  parentCommentId?: string;
-  replies?: CommentResponseDto[];
-  _count?: {
-    replies: number;
-  };
-}
-
-export interface CreateCommentDto {
-  taskId: string;
-  content: string;
-  parentCommentId?: string;
-}
-
-export interface UpdateCommentDto {
-  content: string;
+  parentId: string | null;
+  user: { id: string; name: string; avatar: string };
+  replies: TaskProjectComment[];
+  replyTo?: { commentId: string; userId: string; userName: string };
 }

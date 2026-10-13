@@ -5,8 +5,8 @@ import { UpdateJoinInvitigDto } from './dto/update-join-invitig.dto';
 import { JwtAuthGuard } from '../auth/guards/jwtAuthGuard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import {type UserJwtType } from '../auth/user.types.ts/user.types';
-import { UserPosition } from '@prisma/client';
-import { Level } from '../project/dto/create-project.dto';
+import { UserLevel, UserPosition } from '@prisma/client';
+
 
 
 @Controller('join_invitations')
@@ -21,7 +21,7 @@ export class JoinInvitationsController {
     data: {
       projectId: string;
       position: UserPosition;
-      level: Level;
+      level: UserLevel;
       receiverId: string;
     },
     @CurrentUser() user: UserJwtType,

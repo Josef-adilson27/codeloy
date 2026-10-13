@@ -6,7 +6,9 @@ import {
 } from "../auth/types";
 import { baseApi } from "../base_api/base_api";
 import { NotificationResponce } from "../notification/types";
+import { Task } from "../taskboard/types";
 import {
+  DeveloperRating,
   GetFilteredProjects,
   Link,
   Project,
@@ -27,6 +29,18 @@ class Project_api {
       body: JSON.stringify(data),
     });
   };
+
+  teamleadSetRatingForDeveloper = async (data: DeveloperRating) => {
+    return this.baseApi.request(
+      `/api/projects/teamlead_set_rating_for_developer`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      },
+    );
+  };
+
+
 
   updateProject = async (
     data: Partial<ProjectCreate>,
@@ -63,7 +77,7 @@ class Project_api {
     });
   };
 
-  getProjectById = async (id: string):Promise<Project> => {
+  getProjectById = async (id: string): Promise<Project> => {
     return this.baseApi.request(`/api/projects/get_project_by_id/${id}`, {
       method: "GET",
     });
@@ -86,12 +100,24 @@ class Project_api {
     });
   };
 
-  leftProject = async (data: {
+  leaveProjectAsDeveloper = async (data: {
     projectId: string;
-    leftReason: string;
-  }): Promise<{ projectId: string; leftReason: string }> => {
-    return this.baseApi.request("/api/projects/left", {
-      method: "DELETE",
+    leaveReason: string;
+    newTeamleadId: string;
+  }): Promise<{ projectId: string; leaveReason: string }> => {
+    return this.baseApi.request("/api/projects/developer_leave", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  };
+
+  leaveProjectAsTeamlead = async (data: {
+    projectId: string;
+    leaveReason: string;
+    newTeamleadId: string;
+  }): Promise<{ projectId: string; leaveReason: string }> => {
+    return this.baseApi.request("/api/projects/teamlead_leave", {
+      method: "POST",
       body: JSON.stringify(data),
     });
   };
@@ -124,7 +150,6 @@ class Project_api {
       method: "DELETE",
     });
   };
-
 }
 
 export const projectsApi = new Project_api();

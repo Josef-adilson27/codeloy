@@ -1,26 +1,36 @@
 "use client";
 import React from "react";
-import { InviteProjectModal } from "./InviteProjectModal";
+import { InviteProjectModal } from "./InviteProjectModal/InviteProjectModal";
 import { CompleteProjectModal } from "./CompleteProjectModal";
 import { PauseProjectModal } from "./PauseProjectModal";
 import CreateLinkModal from "./CreateLinkModal";
-import { LeftProjectModal } from "./LeftProjectModal";
+import { LeaveProjectModalAsDeveloper } from "./LeaveProjectModal";
 import { KickOutProjectModal } from "./KickOutProjectModal";
 import { QuestionsModal } from "./QuestionsModal";
-import { CreateTaskModal } from "./CreateTaskModal";
+import { CreateTaskModal } from "./tasks/CreateTaskModal";
 import { ModalKey, useModal } from "@/contexts/ModalContext";
-import DeveloperVotingModal from "./DeveloperVotingModal";
+import DeveloperVotingModal from "./votingModals/DeveloperVotingModal";
+import ConfirmAccountDeletingModal from "./ConfirmAccountDeletingModal";
+import { LeaveVotingProjectAsTeamleadModal } from "./votingModals/LeaveVotingProjectModal";
+import { CreateProjectOnVoteModal } from "./votingModals/CreateProjectOnVoteModal";
+import { LeaveProjectModalAsTeamlead } from "./LeaveProjectModalAsTeamlead";
+import { EditTaskModal } from "./tasks/EditTaskModal";
 
 export const modalRegistry: Record<ModalKey, React.ComponentType<any>> = {
   invite: InviteProjectModal,
   voting: DeveloperVotingModal,
+  createProjectOnVote: CreateProjectOnVoteModal,
+  leaveVotingProject: LeaveVotingProjectAsTeamleadModal,
+  confirmAccountDeleting: ConfirmAccountDeletingModal,
   complete: CompleteProjectModal,
   pauseProject: PauseProjectModal,
   createLink: CreateLinkModal,
-  leftProject: LeftProjectModal,
+  leaveProjectAsDeveloper: LeaveProjectModalAsDeveloper,
+  leaveProjectAsTeamlead: LeaveProjectModalAsTeamlead,
   kickOut: KickOutProjectModal,
   question: QuestionsModal,
   createTask: CreateTaskModal,
+  editTask: EditTaskModal,
 };
 
 const ModalRender = () => {

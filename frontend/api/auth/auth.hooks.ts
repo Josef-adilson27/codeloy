@@ -1,15 +1,15 @@
 // hooks/useRegister.ts
-import { RegisterData, RegisterResponse } from "@/api/auth/types";
-
-import { Project } from "@/types/project";
-
+import {
+  CurrentUserDataResponce,
+  RegisterData,
+  RegisterResponse,
+} from "@/api/auth/types";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { useRouter } from "next/navigation";
 import { UsersAuth } from "./userAuth";
 import { toast } from "sonner";
-import { CurrentUserDataResponce, TeamleadProjectsDetails, User } from "./types/types";
 
 const auth = new UsersAuth();
 
@@ -20,20 +20,20 @@ export function useRegister() {
     mutationFn: (data: RegisterData) => auth.register(data),
     onSuccess: () => {
       router.push("/role_select");
-    }
+    },
   });
 }
 
-export function useCurrentUser() {
+export function useCurrentUserData() {
   return useQuery<CurrentUserDataResponce>({
     queryKey: ["currentUser"],
     queryFn: async (): Promise<CurrentUserDataResponce> => {
       const response = await auth.getMe();
       return response as CurrentUserDataResponce;
     },
-    staleTime: 0,
-    gcTime: 0,
-    refetchOnWindowFocus: true,
+    staleTime: 1000 * 60 * 5, // 5 минут
+    gcTime: 1000 * 60 * 10, // 10 минут
+    refetchOnWindowFocus: false,
   });
 }
 

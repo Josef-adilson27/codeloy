@@ -2,19 +2,19 @@
 "use client";
 import { useState } from "react";
 
-import { useCurrentUser } from "@/api/auth/auth.hooks";
+import { useCurrentUserData } from "@/api/auth/auth.hooks";
 import { useUpdateUserProfile } from "@/api/user/user.hooks";
 
-import { UserRole } from "@/types/user";
 import { useRouter } from "next/navigation";
 import { FiCheck, FiCode, FiLoader, FiUsers } from "react-icons/fi";
 import { FaArrowRight, FaGraduationCap } from "react-icons/fa6";
 import { Loader } from "@/components/common/Loader";
+import { UserRole } from "@/api/auth/types";
 
 export default function ChooseRolePage() {
   const router = useRouter();
   const updateUserProfile = useUpdateUserProfile();
-  const { data: user, isLoading: isUserLoading } = useCurrentUser(); 
+  const { data: user, isLoading: isUserLoading } = useCurrentUserData(); 
 
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);

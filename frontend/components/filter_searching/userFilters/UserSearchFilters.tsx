@@ -9,7 +9,7 @@ import {
   useMemo,
 } from "react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { GetFilteredUsers, UserRole } from "@/types/user";
+
 import { FiFilter, FiSearch } from "react-icons/fi";
 import { MdOutlineClose } from "react-icons/md";
 import { TechStackSelector } from "../TechStackSelector";
@@ -18,6 +18,8 @@ import { RoleFilter } from "./RoleFilter";
 import { RatingFilter } from "./RatingFilter";
 import { SearchInput } from "../SearchInput";
 import { FilterHeader } from "../FilterHeader";
+import { GetFilteredUsers } from "@/api/user/types";
+import { UserRole } from "@/api/auth/types";
 
 
 

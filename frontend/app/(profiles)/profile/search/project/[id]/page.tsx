@@ -1,9 +1,9 @@
 "use client";
 import { use } from "react";
 import { useGetProjectById } from "@/api/project/project.hooks";
-import { SearchingProjectContainer } from "@/components/filter_searching/dynamic_pages/project_profile/Searching_project_container";
-import { Loader } from "@/components/common/Loader";
+import { SearchingProjectContainer } from "@/components/project_profile/Searching_project_container";
 import { ErrorDisplay } from "@/components/common/ErrorDisplay";
+import ProjectPageSketeton from "@/components/skeletons/ProjectPageSketeton";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -13,12 +13,8 @@ const ProjectPage = ({ params }: PageProps) => {
   const { id } = use(params);
   const { data: project, isLoading, error, refetch } = useGetProjectById(id);
 
-  if (isLoading) {
-    return (
-      <div className="p-8 flex justify-center items-center  text-gray-400 min-h-[calc(100vh-200px)]">
-        <Loader />
-      </div>
-    );
+  if (isLoading && !project) {
+    return <ProjectPageSketeton />;
   }
 
   if (error || !project) {

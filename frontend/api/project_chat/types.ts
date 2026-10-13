@@ -1,6 +1,5 @@
 import { UserRole } from "../auth/types";
 
-
 export interface MessageAuthor {
   id: string;
   name: string;
@@ -10,12 +9,25 @@ export interface MessageAuthor {
 
 export interface MessageResponseDto {
   id: string;
-  content: string;
+  text: string | null;
   projectId: string;
   authorId: string;
+  imageUrl: string | null;
+  fileUrl: string | null;
+  fileName: string | null;
+  fileSize: number | null;
+  fileMimeType: string | null;
+  type: "IMAGE" | "TEXT" | "FILE";
+  createdAt: Date;
+  updatedAt: Date;
   author: MessageAuthor;
-  createdAt: string;
-  updatedAt: string;
+  replyTo?: {
+    id: string;
+    text: string | null;
+    type: "IMAGE" | "TEXT" | "FILE";
+    authorName: string;
+  } | null;
+  reactions?: { emoji: string; count: number; reactedByMe: boolean }[];
 }
 
 export interface MessageHistoryDto {
@@ -37,6 +49,9 @@ export interface ProjectWithChatDto {
 }
 
 export interface SendMessageDto {
-  content: string;
+  text: string | null;
+  image: File | null;
+  file: File | null;
   projectId: string;
+  replyToId?: string;
 }

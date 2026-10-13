@@ -3,9 +3,7 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden text-foreground pt-20">
       {/* Gradient Background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-sky-600/5 via-transparent to-transparent" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl" />
+  
 
       <div className="container mx-auto text-center relative z-10 px-4">
         {/* Status Badge */}

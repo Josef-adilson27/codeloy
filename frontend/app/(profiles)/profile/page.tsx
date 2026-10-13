@@ -8,16 +8,24 @@ import EmployerPage from "@/components/dashboards/Dashboard_employer_main_contai
 import { DashboardTeamleadMainContainer } from "@/components/dashboards/Dashboard_teamlead_main_container";
 
 
-import { useCurrentProfileUser } from "@/contexts/CurrentUserContext";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { FiArrowLeft } from "react-icons/fi";
 import Link from "next/link";
 import DashboardAdminMainContainer from "@/components/dashboards/admin/Dashboard_admin_main_container";
 import DashboardMentorMainContainer from "@/components/dashboards/Dashboard_mentor_main_container";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+
 
 const Page = () => {
-  const { user, isLoading, error, refetchUser } = useCurrentProfileUser();
+  const { user } = useAppUserData();
 
+  if (!user) {
+    return (
+      <div className="relative h-[calc(100vh-100px)] flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-neutral-700 border-t-white rounded-full animate-spin" />
+      </div>
+    );
+  }
   const renderOverview = () => {
     switch (user.role) {
       case "TEAMLEAD":
@@ -32,7 +40,6 @@ const Page = () => {
         return <RoleNotFound />;
     }
   };
-
 
   return (
     <div className="relative h-[calc(100vh-100px)]">{renderOverview()}</div>

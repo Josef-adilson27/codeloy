@@ -19,7 +19,6 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { RegisterDto } from './dto/register-auth.dto';
 import { UserJwtType } from './user.types.ts/user.types';
 
-
 // поправь пути импортов выше под структуру своего проекта
 
 const SALT_ROUNDS = 10;
@@ -34,21 +33,15 @@ export class AuthService {
   ) {}
 
   async createUser(registerDto: RegisterDto) {
-
     const existingUser = await this.prisma.user.findUnique({
       where: { email: registerDto.email },
     });
 
     if (existingUser) {
-      throw new ConflictException(
-        'Пользователь с таким email уже существует',
-      );
+      throw new ConflictException('Пользователь с таким email уже существует');
     }
 
-    const hashedPassword = await bcrypt.hash(
-      registerDto.password,
-      SALT_ROUNDS,
-    );
+    const hashedPassword = await bcrypt.hash(registerDto.password, SALT_ROUNDS);
     const avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(
       registerDto.email,
     )}`;
@@ -61,36 +54,23 @@ export class AuthService {
         avatar: avatarUrl,
         joinedAt: new Date(),
         role: registerDto.role || 'DEVELOPER',
-      }
+      },
     });
   }
 
   async getCurrentUser(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      include: {
-        teamleadProjectsDetails: true,
-        developerProjectsDetails: true,
-        mentorProjectsDetails: true,
-      },
     });
 
     if (!user) {
       throw new NotFoundException(`User with id "${userId}" not found`);
     }
 
-    const roleDetailsMap = {
-      TEAMLEAD: user.teamleadProjectsDetails,
-      DEVELOPER: user.developerProjectsDetails,
-      MENTOR: user.mentorProjectsDetails,
-    };
-    const detailedProjects = roleDetailsMap[user.role];
-
     const { passwordHash, ...userWithoutSensitiveData } = user;
 
     return {
       user: userWithoutSensitiveData,
-      detailedProjects,
     };
   }
 
@@ -127,9 +107,12 @@ export class AuthService {
     // раньше срок жизни рефреш-токена был захардкожен (+30 дней),
     // хотя в конфиге уже есть jwt.refreshExpiresIn — используем его,
     // с тем же фолбэком в 30 дней, если переменная не задана
-    const refreshExpiresIn =
-      this.configService.get<string>('jwt.refreshExpiresIn');
-    const expiresAt = new Date(Date.now() + ms(refreshExpiresIn as StringValue));
+    const refreshExpiresIn = this.configService.get<string>(
+      'jwt.refreshExpiresIn',
+    );
+    const expiresAt = new Date(
+      Date.now() + ms(refreshExpiresIn as StringValue),
+    );
 
     await this.prisma.refreshToken.create({
       data: {
@@ -171,7 +154,6 @@ export class AuthService {
   }
 
   async refreshAccessToken(refreshToken: string) {
-    
     const result = await this.validateRefreshToken(refreshToken);
     if (!result) {
       throw new UnauthorizedException('Invalid refresh token');
@@ -210,7 +192,6 @@ export class AuthService {
         expiresAt: { gt: new Date() },
       },
       orderBy: { updatedAt: 'desc' },
-     
     });
   }
 
@@ -280,7 +261,7 @@ export class AuthService {
       message: 'Пароль успешно изменен',
     };
   }
-   
+
   async validateResetToken(token: string) {
     const resetToken = await this.prisma.passwordResetTokens.findFirst({
       where: {

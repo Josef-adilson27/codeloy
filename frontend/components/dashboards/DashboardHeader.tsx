@@ -1,6 +1,6 @@
 import React from "react";
 import { TechnologiesList } from "@/components/ui/TechnologiesList";
-import { Project } from "@/types/project";
+
 import { getLevelColor, getProjectStatusColor } from "@/helpers/helpers";
 import {
 
@@ -9,8 +9,12 @@ import {
 
 } from "react-icons/fi";
 import Link from "next/link";
+import { Project } from "@/api/project/types";
 
-export const DashboardHeader = ({ project }: { project: Project }) => {
+export const DashboardHeader = ({ project }: { project: Project | null}) => {
+  if(!project){
+    return null
+  }
   const statusLabel = project.status.toLowerCase();
 
   return (

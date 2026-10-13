@@ -3,11 +3,11 @@ import TeamleadCard from "./TeamleadCard";
 import DevelopersSection from "./DevelopersSection";
 import MentorsSection from "./MentorsSection";
 import EmptyState from "./EmptyState";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 
-import { useProjects } from "@/contexts/ProjectContext";
 
 export function TeamSection() {
-  const { activeProject } = useProjects();
+  const { activeProject } = useAppUserData();
 
   if (!activeProject) {
     return null;

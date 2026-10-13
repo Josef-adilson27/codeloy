@@ -14,76 +14,9 @@ import {
   ArrayMinSize,
   IsNumber,
 } from 'class-validator';
-import { Area, ProjectLevel } from '@prisma/client';
+
 import { Transform, Type } from 'class-transformer';
-
-export enum Level {
-  JUNIOR = 'JUNIOR',
-  MIDDLE = 'MIDDLE',
-  SENIOR = 'SENIOR',
-}
-
-export enum TechStack {
-  REACT = 'React',
-  NEXT_JS = 'Next.js',
-  TYPESCRIPT = 'TypeScript',
-  JAVASCRIPT = 'JavaScript',
-  NODE_JS = 'Node.js',
-  PYTHON = 'Python',
-  JAVA = 'Java',
-  GO = 'Go',
-  RUST = 'Rust',
-  CSHARP = 'C#',
-  PHP = 'PHP',
-  RUBY = 'Ruby',
-  SWIFT = 'Swift',
-  KOTLIN = 'Kotlin',
-  DOCKER = 'Docker',
-  KUBERNETES = 'Kubernetes',
-  AWS = 'AWS',
-  AZURE = 'Azure',
-  GCP = 'GCP',
-  POSTGRESQL = 'PostgreSQL',
-  MONGODB = 'MongoDB',
-  REDIS = 'Redis',
-  ELASTICSEARCH = 'Elasticsearch',
-  GRAPHQL = 'GraphQL',
-  REST_API = 'REST API',
-  GRPC = 'gRPC',
-  WEBSOCKET = 'WebSocket',
-  TAILWIND = 'Tailwind',
-  SASS = 'SASS',
-  VUE_JS = 'Vue.js',
-  ANGULAR = 'Angular',
-  SVELTE = 'Svelte',
-}
-
-export class RoleDto {
-  @IsString()
-  @IsNotEmpty({ message: 'Название позиции обязательно' })
-  position: string;
-
-  @IsEnum(Level)
-  @IsNotEmpty({ message: 'Уровень обязателен' })
-  level: Level;
-
-  @IsArray()
-  @IsEnum(TechStack, {
-    each: true,
-    message: 'Некорректная технология',
-  })
-  @IsNotEmpty({ message: 'Выберите хотя бы одну технологию' })
-  techStack: TechStack[];
-
-  @IsNumber()
-  @Min(1, { message: 'Минимальное количество - 1' })
-  @Max(20, { message: 'Максимальное количество - 20' })
-  count: number;
-
-  @IsString()
-  @IsOptional()
-  requirements?: string;
-}
+import { ProjectReqiuredRoleDto } from './project-reqiured-role-dto';
 
 export class CreateProjectDto {
   @IsString()
@@ -113,15 +46,15 @@ export class CreateProjectDto {
   @MaxLength(500, { message: 'Ссылка не должна превышать 500 символов' })
   liveUrl?: string;
 
-  @IsEnum(Area, {
-    message: 'Уровень должен быть одним из  Area',
+  @IsString({
+    message: 'Область должна присутсвовать ',
   })
-  area: Area;
+  area: string;
 
   @IsNotEmpty({ message: 'Выберите хотя бы одну роль' })
   @ValidateNested({ each: true })
-  @Type(() => RoleDto)
-  requiredRoles: RoleDto[];
+  @Type(() => ProjectReqiuredRoleDto)
+  requiredRoles: ProjectReqiuredRoleDto[];
 }
 
 export function StringToArrayWithCapitalize(separator: string = ',') {

@@ -1,5 +1,5 @@
 import { baseApi } from "../base_api/base_api";
-import { CreateInvitation, UserPosition } from "./types";
+import { CreateInvitation} from "./types";
 
 
 class Invitings {

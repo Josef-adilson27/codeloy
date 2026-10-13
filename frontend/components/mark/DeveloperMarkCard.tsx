@@ -3,9 +3,11 @@
 import { SubmittedState } from './SubmittedState';
 
 import { DeveloperCardHeader } from './DeveloperCardHeader';
-import { DeveloperRating } from './types';
+
 import { RatingForm } from './MarkForm';
-import { User } from '@/types/user';
+import { User } from '@/api/auth/types';
+import { DeveloperRating } from '@/api/project/types';
+
 
 
 interface DeveloperRatingCardProps {

@@ -17,11 +17,12 @@ import { FiGithub } from "react-icons/fi";
 import NavItem from "./NavItem";
 
 
-import { useCurrentProfileUser } from "@/contexts/CurrentUserContext";
+
 import { useHeaderNavbar } from "@/contexts/HeaderNavbarContext";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 
 export function MobileEmployerSideBar() {
- const { user, isLoading } = useCurrentProfileUser();
+ const { user, isLoading } = useAppUserData();
 
   const pathname = usePathname();
 

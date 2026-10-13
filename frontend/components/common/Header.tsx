@@ -2,13 +2,12 @@
 import { FiMenu } from "react-icons/fi";
 import Image from "next/image";
 import Link from "next/link";
-
-import { useCurrentProfileUser } from "@/contexts/CurrentUserContext";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { Notifications } from "../notification/Notifications";
 
 
 const Header = () => {
-
-  const { user  } = useCurrentProfileUser();
+  const { user } = useAppUserData();
 
   if (!user) {
     return (
@@ -19,22 +18,19 @@ const Header = () => {
   }
 
   return (
-    <div className="w-full z-50 w-[150px]  flex items-center justify-between pt-4 pb-5 ">
-      <div
-        onClick={()=>{}}
-        className="cursor-pointer"
-      >
+    <div className="w-full z-50 w-[150px]  flex items-center justify-between py-3 ">
+      <div onClick={() => {}} className="cursor-pointer">
         <FiMenu className="w-8 h-8 hidden max-md:block" />
       </div>
 
       <div className="flex items-center gap-5">
-     
+        <Notifications />
 
-        <div className="flex gap-3 max-sm:hidden items-center">
-          <p>{user.name}</p>
+        <div className="flex gap-3 items-center">
+          <p className="max-sm:hidden ">{user.name}</p>
 
           <Link href="/profile/account">
-            <div className="relative w-14 h-14   rounded-full    hover:scale-105 transition-all cursor-pointer overflow-hidden bg-gray-800">
+            <div className="relative w-14 h-14 max-sm:w-12  max-sm:h-12 rounded-full    hover:scale-105 transition-all cursor-pointer overflow-hidden bg-gray-800">
               <Image
                 src={user.avatar}
                 alt={user.name || "Аватар"}

@@ -1,5 +1,6 @@
 // components/rating/RatingCriteriaList.tsx
-import { DeveloperRating } from "./types";
+
+import { DeveloperRating } from "@/api/project/types";
 import { RatingCriteria } from "./MarkCriteria";
 import { CRITERIA_LIST } from "./consts";
 

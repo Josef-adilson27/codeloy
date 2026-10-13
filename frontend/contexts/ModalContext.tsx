@@ -1,20 +1,37 @@
-"use client"
+"use client";
 import { TeamleadProjectsDetails } from "@/api/auth/types";
+import { VotingProject } from "@/api/project_votes_api/types/types";
 // modals/ModalContext.tsx
 
-import { createContext, useContext, useState, ReactNode, useCallback } from "react";
-
+import {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useCallback,
+} from "react";
 
 export type ModalPropsMap = {
   invite: { userId: string; teamleadProjects: TeamleadProjectsDetails[] };
   complete: object;
-  voting:object;
+  voting: object;
+  createProjectOnVote: { votingProject: VotingProject };
+  leaveVotingProject: { projectId: string };
   pauseProject: object;
+  confirmAccountDeleting: object;
   createLink: object;
-  leftProject: object;
+  leaveProjectAsDeveloper: object;
+  leaveProjectAsTeamlead: object;
   kickOut: { memberId: string };
   question: object;
-  createTask: object;
+  createTask: {
+    projectId: string;
+    defaultArea: string;
+    taskId: string | undefined;
+  };
+  editTask: {
+    taskId: string | undefined;
+  };
 };
 
 export type ModalKey = keyof ModalPropsMap;
@@ -26,7 +43,9 @@ interface ModalContextType {
   openModals: OpenModalState;
   openModal: <K extends ModalKey>(
     key: K,
-    ...args: ModalPropsMap[K] extends Record<string, never> ? [] : [ModalPropsMap[K]]
+    ...args: ModalPropsMap[K] extends Record<string, never>
+      ? []
+      : [ModalPropsMap[K]]
   ) => void;
   closeModal: (key: ModalKey) => void;
   isModalOpen: (key: ModalKey) => boolean;
@@ -37,12 +56,9 @@ const ModalContext = createContext<ModalContextType | undefined>(undefined);
 export const ModalProvider = ({ children }: { children: ReactNode }) => {
   const [openModals, setOpenModals] = useState<OpenModalState>({});
 
-  const openModal = useCallback(
-    (key: ModalKey, props?: unknown) => {
-      setOpenModals((prev) => ({ ...prev, [key]: props ?? {} }));
-    },
-    [],
-  );
+  const openModal = useCallback((key: ModalKey, props?: unknown) => {
+    setOpenModals((prev) => ({ ...prev, [key]: props ?? {} }));
+  }, []);
 
   const closeModal = useCallback((key: ModalKey) => {
     setOpenModals((prev) => {
@@ -58,7 +74,9 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
   );
 
   return (
-    <ModalContext.Provider value={{ openModals, openModal, closeModal, isModalOpen }}>
+    <ModalContext.Provider
+      value={{ openModals, openModal, closeModal, isModalOpen }}
+    >
       {children}
     </ModalContext.Provider>
   );

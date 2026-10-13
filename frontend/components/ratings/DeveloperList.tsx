@@ -2,8 +2,10 @@
 import { useGetUsersByFilters } from "@/api/user/user.hooks";
 import React, { useState } from "react";
 import { UserCard } from "../common/cards/filterList/UserCard";
-import { User } from "@/types/user";
+
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { User } from "@/api/auth/types";
+import UsersRatingPageGrid from "../skeletons/UsersRatingPageGrid";
 
 const DeveloperList = () => {
  const [page, setPage] = useState(1);
@@ -21,16 +23,11 @@ const DeveloperList = () => {
 
 
   if (isLoading) {
-    return (
-      <div className="p-8 text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent" />
-        <p className="mt-2 text-gray-400">Загрузка...</p>
-      </div>
-    );
+   return <UsersRatingPageGrid/>
   }
 
   if (users.length === 0) {
-    return <div className="p-8 text-center text-gray-400">Нет тимлидов</div>;
+    return <div className="p-8 text-center text-gray-400">Нет разработчиков</div>;
   }
 
   return (

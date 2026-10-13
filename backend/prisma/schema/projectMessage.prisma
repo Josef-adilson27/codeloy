@@ -1,15 +1,55 @@
-model ProjectMessage {
-  id         String   @id @default(cuid())
-  projectId  String
-  authorId   String   // ID пользователя (User)
-  content    String   @db.Text
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+enum ProjectMessageType {
+  TEXT
+  IMAGE
+  FILE
+}
 
-  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  author     User     @relation(fields: [authorId], references: [id])
-  
+model ProjectMessage {
+  id            String             @id @default(cuid())
+  projectId     String
+  authorId      String // ID пользователя (User)
+  text          String?            @db.Text
+  imageUrl      String?
+  imagePublicId String? // нужен для cloudinary.uploader.destroy при удалении
+  type          ProjectMessageType
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id])
+
+  messageReaction MessageReaction[]
+
+  replyToId String?
+  replyTo   ProjectMessage?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies   ProjectMessage[] @relation("MessageReplies")
+
+  //поля для файла
+  fileUrl      String?
+  filePublicId String?
+  fileName     String? // оригинальное имя, Cloudinary/S3 обычно меняет имя при хранении
+  fileSize     Int? // в байтах, для отображения "2.4 МБ" в чате
+  fileMimeType String? // нужно, чтобы фронт понял, какую иконку показать
+
   @@index([projectId])
   @@index([createdAt])
   @@map("project_messages")
+}
+
+model MessageReaction {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+
+  message ProjectMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User           @relation(fields: [userId], references: [id])
+
+  // Один человек — одна реакция определённым эмодзи на сообщение.
+  // Он может поставить разные эмодзи (👍 и 🔥 одновременно), но не
+  // продублировать одну и ту же дважды.
+  @@unique([messageId, userId, emoji])
+  @@index([messageId])
+  @@map("message_reactions")
 }

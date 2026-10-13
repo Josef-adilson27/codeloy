@@ -10,7 +10,7 @@ import {
   HttpStatus,
   UseGuards,
 } from '@nestjs/common';
-import { ProjectService } from './project.service';
+import { DeveloperRatingCriteria, ProjectService } from './project.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -100,12 +100,37 @@ export class ProjectController {
     return await this.projectService.kickOutUserFromProject(data, user.id);
   }
 
-  @Delete('left')
+  @Delete('developer_leave')
   @HttpCode(HttpStatus.OK)
-  async leftProject(
-    @Body() data: { leftReason: string; projectId: string },
+  async leaveProjectAsDeveloper(
+    @Body() data: { leaveReason: string; projectId: string },
     @CurrentUser() user: UserJwtType,
   ) {
-    return await this.projectService.leftProject(data, user);
+    return await this.projectService.leaveProjectAsDeveloper(data, user);
+  }
+
+  @Patch('teamlead_set_rating_for_developer')
+  @HttpCode(HttpStatus.OK)
+  async TeamleadSetRatingForDeveloper(
+    @Body()
+    data: {
+      userId: string;
+      teamleadId: string;
+      projectId: string;
+      criteria: DeveloperRatingCriteria;
+      teamleadReview: string;
+    },
+  ) {
+    return await this.projectService.teamleadSetRatingForDeveloper(data);
+  }
+
+  @Post('teamlead_leave')
+  @HttpCode(HttpStatus.OK)
+  async leaveProjectAsTeamlead(
+    @Body()
+    data: { leaveReason: string; projectId: string; newTeamleadId: string },
+    @CurrentUser() user: UserJwtType,
+  ) {
+    return await this.projectService.leaveProjectAsTeamlead(data, user);
   }
 }

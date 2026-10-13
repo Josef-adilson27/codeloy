@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TaskboardService } from './taskboard.service';
 import { TaskboardController } from './taskboard.controller';
-import { SseService } from '../sse/sse.service';
+import { ChatSseService } from '../sse/chat-sse.service';
 import { SseModule } from '../sse/sse.module';
 
 @Module({

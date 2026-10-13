@@ -1,102 +1,261 @@
-import { useState } from "react";
-import { FiChevronDown, FiCode, FiSearch } from "react-icons/fi";
-const sortOptions = [
-  { value: 'votes', label: 'По голосам' },
-  { value: 'newest', label: 'Сначала новые' },
-  { value: 'oldest', label: 'Сначала старые' },
-  { value: 'popular', label: 'По популярности' },
-];
+// VotingFilters.tsx
+import {
+  FiSearch,
+  FiLoader,
+  FiArrowUp,
+  FiArrowDown,
+  FiX,
+  FiPlus,
+  FiUser,
+} from "react-icons/fi";
+import { useState, KeyboardEvent } from "react";
+import { VotingProjectStatus } from "@/api/project_votes_api/types/types";
 
-const techFilterOptions = [
-  'React',
-  'Next.js',
-  'TypeScript',
-  'Python',
-  'Node.js',
-  'PostgreSQL',
-  'MongoDB',
-  'Tailwind',
-];
+type SortField = "votes" | "createdAt" | "updatedAt" | "name";
+type SortOrder = "asc" | "desc";
 
-export const VotesFilters = ({
-  searchQuery,
-  setSearchQuery,
-  selectedTech,
-  setSelectedTech,
+interface VotingFiltersProps {
+  searchInput: string;
+  debouncedSearch: string;
+  onSearchChange: (value: string) => void;
+
+  status: VotingProjectStatus | undefined;
+  onStatusChange: (status: VotingProjectStatus | undefined) => void;
+
+  sortBy: SortField;
+  onSortByChange: (sortBy: SortField) => void;
+
+  sortOrder: SortOrder;
+  onSortOrderToggle: () => void;
+
+  techStack: string[];
+  availableTechStack: string[];
+  onToggleTechStack: (tech: string) => void;
+  onAddCustomTech: (tech: string) => void;
+
+  onlyMine: boolean;
+  onToggleOnlyMine: () => void;
+
+  hasActiveFilters: string | boolean;
+  totalItems: number;
+  onClearFilters: () => void;
+}
+
+export const VotingFilters = ({
+  searchInput,
+  debouncedSearch,
+  onSearchChange,
+  status,
+  onStatusChange,
   sortBy,
-  setSortBy,
-}: {
-  searchQuery: string;
-  setSearchQuery: (v: string) => void;
-  selectedTech: string | null;
-  setSelectedTech: (v: string | null) => void;
-  sortBy: string;
-  setSortBy: (v: string) => void;
-}) => {
-  const [showTechFilter, setShowTechFilter] = useState(false);
+  onSortByChange,
+  sortOrder,
+  onSortOrderToggle,
+  techStack,
+  availableTechStack,
+  onToggleTechStack,
+  onAddCustomTech,
+  onlyMine,
+  onToggleOnlyMine,
+  hasActiveFilters,
+  totalItems,
+  onClearFilters,
+}: VotingFiltersProps) => {
+  const [techInput, setTechInput] = useState("");
+
+  const handleAddTech = () => {
+    const trimmed = techInput.trim();
+    if (!trimmed) return;
+    if (techStack.includes(trimmed)) {
+      setTechInput("");
+      return;
+    }
+    onAddCustomTech(trimmed);
+    setTechInput("");
+  };
+
+  const handleTechKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleAddTech();
+    }
+  };
+
+  // Технологии, добавленные вручную и отсутствующие в стандартном списке —
+  // тоже нужно показать как чипы, иначе выбранный фильтр будет "невидимым"
+  const customSelectedTech = techStack.filter(
+    (t) => !availableTechStack.includes(t),
+  );
 
   return (
-    <div className="flex flex-col sm:flex-row gap-3 mb-6">
-      {/* Поиск */}
-      <div className="relative flex-1">
-        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Поиск проектов по названию, описанию..."
-          className="w-full pl-9 pr-4 py-2.5 bg-gray-800/50 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-        />
-      </div>
+    <div className="bg-gray-800/30 border border-gray-700/30 rounded-xl p-4 space-y-3">
+      <div className="flex flex-col md:flex-row gap-3">
+        {/* Поиск с debounce */}
+        <div className="relative flex-1">
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Поиск по названию проекта..."
+            className="
+              w-full bg-gray-900/60 border border-gray-700/40 rounded-lg
+              pl-9 pr-3 py-2 text-sm text-gray-200 placeholder-gray-500
+              focus:outline-none focus:border-blue-500/50 transition
+            "
+          />
+          {searchInput !== debouncedSearch && (
+            <FiLoader className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 animate-spin" />
+          )}
+        </div>
 
-      {/* Фильтр по технологиям */}
-      <div className="relative">
-        <button
-          onClick={() => setShowTechFilter(!showTechFilter)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-gray-800/50 border border-gray-700 rounded-xl text-gray-300 hover:text-white transition"
+        {/* Статус */}
+        <select
+          value={status ?? ""}
+          onChange={(e) =>
+            onStatusChange((e.target.value as VotingProjectStatus) || undefined)
+          }
+          className="
+            bg-gray-900/60 border border-gray-700/40 rounded-lg
+            px-3 py-2 text-sm text-gray-200
+            focus:outline-none focus:border-blue-500/50 transition
+          "
         >
-          <FiCode className="w-4 h-4" />
-          {selectedTech || 'Технологии'}
-          <FiChevronDown className={`w-4 h-4 transition ${showTechFilter ? 'rotate-180' : ''}`} />
+          <option value="">Все статусы</option>
+          <option value="OPEN_FOR_TEAMLEAD">Есть тимлид</option>
+          <option value="PICKED_BY_TEAMLEAD">Нет тимлида</option>
+          <option value="ARCHIVED">Архив</option>
+        </select>
+
+        {/* Сортировка */}
+        <select
+          value={sortBy}
+          onChange={(e) => onSortByChange(e.target.value as SortField)}
+          className="
+            bg-gray-900/60 border border-gray-700/40 rounded-lg
+            px-3 py-2 text-sm text-gray-200
+            focus:outline-none focus:border-blue-500/50 transition
+          "
+        >
+          <option value="votes">По голосам</option>
+          <option value="createdAt">По дате создания</option>
+          <option value="updatedAt">По обновлению</option>
+          <option value="name">По названию</option>
+        </select>
+
+        <button
+          onClick={onSortOrderToggle}
+          title={sortOrder === "asc" ? "По возрастанию" : "По убыванию"}
+          className="
+            px-3 py-2 rounded-lg bg-gray-900/60 border border-gray-700/40
+            text-gray-300 hover:bg-gray-700/40 transition
+          "
+        >
+          {sortOrder === "asc" ? (
+            <FiArrowUp className="w-4 h-4" />
+          ) : (
+            <FiArrowDown className="w-4 h-4" />
+          )}
         </button>
 
-        {showTechFilter && (
-          <div className="absolute top-full left-0 mt-2 z-20 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl p-2 min-w-[200px]">
-            <button
-              onClick={() => { setSelectedTech(null); setShowTechFilter(false); }}
-              className={`w-full text-left px-3 py-1.5 rounded-lg text-sm transition ${
-                !selectedTech ? 'bg-blue-500/20 text-blue-400' : 'text-gray-300 hover:bg-gray-800'
-              }`}
-            >
-              Все технологии
-            </button>
-            {techFilterOptions.map((tech) => (
+        {/* Только мои проекты (по initiatorId) */}
+        <button
+          onClick={onToggleOnlyMine}
+          className={`
+            px-3 py-2 rounded-lg text-sm border transition flex items-center gap-1.5 whitespace-nowrap
+            ${
+              onlyMine
+                ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
+                : "bg-gray-900/60 border-gray-700/40 text-gray-300 hover:bg-gray-700/40"
+            }
+          `}
+        >
+          <FiUser className="w-4 h-4" />
+          Мои проекты
+        </button>
+      </div>
+
+      {/* Фильтр по стеку — теги-переключатели + свободный ввод */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap gap-1.5 items-center">
+          <span className="text-xs text-gray-500 mr-1">Стек:</span>
+          {availableTechStack.map((tech) => {
+            const isActive = techStack.includes(tech);
+            return (
               <button
                 key={tech}
-                onClick={() => { setSelectedTech(tech); setShowTechFilter(false); }}
-                className={`w-full text-left px-3 py-1.5 rounded-lg text-sm transition ${
-                  selectedTech === tech ? 'bg-blue-500/20 text-blue-400' : 'text-gray-300 hover:bg-gray-800'
-                }`}
+                onClick={() => onToggleTechStack(tech)}
+                className={`
+                  px-2.5 py-1 rounded-md text-xs border transition
+                  ${
+                    isActive
+                      ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
+                      : "bg-gray-900/40 border-gray-700/30 text-gray-400 hover:border-gray-600/50"
+                  }
+                `}
               >
                 {tech}
               </button>
-            ))}
-          </div>
-        )}
+            );
+          })}
+
+          {/* Технологии, добавленные вручную и не входящие в стандартный список */}
+          {customSelectedTech.map((tech) => (
+            <button
+              key={tech}
+              onClick={() => onToggleTechStack(tech)}
+              className="
+                px-2.5 py-1 rounded-md text-xs border transition
+                bg-blue-500/20 border-blue-500/40 text-blue-300
+                flex items-center gap-1
+              "
+            >
+              {tech}
+              <FiX className="w-3 h-3" />
+            </button>
+          ))}
+        </div>
+
+        {/* Свободный ввод произвольной технологии */}
+        <div className="relative max-w-xs">
+          <input
+            type="text"
+            value={techInput}
+            onChange={(e) => setTechInput(e.target.value)}
+            onKeyDown={handleTechKeyDown}
+            placeholder="Добавить технологию (Enter)..."
+            className="
+              w-full bg-gray-900/40 border border-gray-700/30 rounded-md
+              pl-2.5 pr-8 py-1.5 text-xs text-gray-300 placeholder-gray-500
+              focus:outline-none focus:border-blue-500/50 transition
+            "
+          />
+          <button
+            onClick={handleAddTech}
+            disabled={!techInput.trim()}
+            className="
+              absolute right-1.5 top-1/2 -translate-y-1/2
+              text-gray-500 hover:text-blue-400 transition
+              disabled:opacity-30 disabled:cursor-not-allowed
+            "
+          >
+            <FiPlus className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
-      {/* Сортировка */}
-      <select
-        value={sortBy}
-        onChange={(e) => setSortBy(e.target.value)}
-        className="px-4 py-2.5 bg-gray-800/50 border border-gray-700 rounded-xl text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-      >
-        {sortOptions.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+      {hasActiveFilters && (
+        <div className="flex items-center justify-between pt-1 border-t border-gray-700/20">
+          <span className="text-xs text-gray-500">Найдено: {totalItems}</span>
+          <button
+            onClick={onClearFilters}
+            className="text-xs text-gray-500 hover:text-gray-300 transition flex items-center gap-1"
+          >
+            <FiX className="w-3 h-3" />
+            Сбросить фильтры
+          </button>
+        </div>
+      )}
     </div>
   );
 };

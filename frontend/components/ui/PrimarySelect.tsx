@@ -29,12 +29,7 @@ export const PrimarySelectInput: React.FC<SelectProps> = ({
       disabled={edit}
         {...props}
         className={`
-            h-[40px]
-            w-full px-4  rounded-xl bg-gray-800/50 text-white
-            border  border-gray-700
-            focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20
-            transition-all placeholder:text-gray-500
-            disabled:opacity-50 disabled:cursor-not-allowed
+        input-primary
           `}
       >
         {options.map((option) => (

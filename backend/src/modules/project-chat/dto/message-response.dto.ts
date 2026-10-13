@@ -1,10 +1,16 @@
-import { User } from '@prisma/client';
+import { ProjectMessageType } from '@prisma/client';
 
 export class MessageResponseDto {
   id: string;
-  content: string;
+  text: string | null;
   projectId: string;
   authorId: string;
+  imageUrl: string | null;
+  fileUrl: string | null;
+  fileName: string | null;
+  fileSize: number | null;
+  fileMimeType: string | null;
+  type: ProjectMessageType;
   createdAt: Date;
   updatedAt: Date;
   author: {
@@ -13,4 +19,10 @@ export class MessageResponseDto {
     avatar: string | null;
     role: string;
   };
+  replyTo?: {
+    id: string;
+    text: string | null;
+    type: ProjectMessageType;
+    authorName: string;
+  } | null;
 }

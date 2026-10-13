@@ -1,0 +1,28 @@
+/* app/styles/components/cards.css */
+@layer components {
+  .card-primary {
+    background-color: #141415;
+    border: 1px solid var(--border-card);
+    border-radius: 0.625rem;
+    padding: 1rem;
+    transition: all 0.2s ease;
+  }
+
+  .card-modal {
+    background: linear-gradient(to bottom right, #101012, #101012);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border-card);
+  }
+
+  .card-secondary {
+    background-color: var(--card-secondary-bg);
+    border-radius: 0.625rem;
+    padding: 1rem;
+    transition: all 0.2s ease;
+  }
+
+  .card-secondary:hover {
+    background-color: var(--card-secondary-hover);
+  }
+}

@@ -1,12 +1,17 @@
 import { NotificationResponce } from "@/api/notification/types";
 import { PhotoResponse } from "@/api/photosApi/dto/photo-response.dto";
-import { Project, ProjectLevel, ProjectStatus, Reviewer } from "../project/types";
+import {
+  Project,
+  ProjectLevel,
+  ProjectStatus,
+  Reviewer,
+} from "../project/types";
 import { InvitationResponse } from "../join_invitations/types";
 import { JoinRequestResponce } from "../join_requests/types.ts/JoinRequestResponse";
 
 export type UserRole = "DEVELOPER" | "TEAMLEAD" | "MENTOR" | "ADMIN";
 export type UserStatus = "ACTIVE" | "INACTIVE" | "BLOCKED";
-export type UserLevel = "JUNIOR" | "MIDDLE" | "SENIOR"
+export type UserLevel = "JUNIOR" | "MIDDLE" | "SENIOR";
 
 export type User = {
   id: string;
@@ -38,48 +43,67 @@ export type User = {
   notifications: NotificationResponce[];
   invitations: InvitationResponse[];
   joinRequests: JoinRequestResponce[];
-  photos:PhotoResponse[]
+  photos: PhotoResponse[];
 };
 
+export type Developer_UserStatus =
+  | "ACTIVE"
+  | "KICKED_OUT"
+  | "LEFT"
+  | "COMPLETED";
+
+export type ProjectDetailstStatus = "ACTIVE" | "PAUSED" | "COMPLETED" | "LEFT";
+
 export type DeveloperProjectsDetails = {
-  //данные проекта
-  developer_ProjectId: number;
-  developer_UserId: number;
+  id: string;
+  developer_ProjectId: string;
+  developer_UserId: string;
+
+  // Статусы и причины
+  developer_UserKickOutReason?: string | null;
+  developer_UserLeftOutReason?: string | null;
+  developer_PausedReason?: string | null;
+  developer_ProjectStatus: ProjectDetailstStatus;
+  developer_UserStatus: Developer_UserStatus; 
+
+  // Снапшот данных проекта на момент завершения
   developer_ProjectName: string;
-  developer_ProjectDescpription: string;
-  developer_ProjectLevel: string;
-  developer_ProjectStatus: "active" | "completed" | "paused";
-
-  // developer_TeamList: User[];
-  developer_ProjectRaiting: number;
+  developer_ProjectDescription: string;
   developer_TeamSize: number;
-  developer_GithubRepo: string;
+  developer_GithubRepo?: string | null;
+  developer_ProjectTechStack: string[];
+  developer_ProjectCreatedAt: Date | string;
+  developer_ProjectCompletedAt?: Date | string | null;
 
-  developer_CreatedAt: string; // Дата создания
-  developer_CompletedAt?: string; // Дата завершения
-
-  developer_MentorReview: Reviewer;
-  developer_MentorMark: number; // Оценка от тимлида
-  developer_TeamleadReview: Reviewer; // Отзыв от тимлида  // на призме json
-  developer_MyContribution: string;
-  developer_TechStack: string[];
-  // метрики
+  // Автоматические метрики разработчика
   developer_TotalPR: number;
-  developer_TasksCompleted: number; // Завершено задач
-  developer_TaskCompletionPercentage: number; // % выполненных задач
-  developer_TasksTotal: number; // Всего задач в проекте
-  developer_CommitsCount: number; // Количество коммитов
-  developer_CommentsCount: number; // Комментариев в чате/PR
-  // Качественные метрики
-  developer_CodeQualityScore: number; // Оценка качества кода (1-5)
-  developer_ProblemSolving: number; // Оценка решения проблем (1-5)
-  developer_Communication: number; // Оценка коммуникации (1-5)
-  // Что конкретно сделал (список)
-  developer_Accomplishments: string[]; // ["Разработал систему авторизации", "Настроил CI/CD"]
-  developer_TechStackUsed: string[]; // ["React", "TypeScript", "Node.js"]
-  developer_ParticipatedInMeetings: number; // Участие в встречах (%)
-  developer_HelpedOthersCount: number; // Помощь другим разработчикам
-  developer_AskedForHelpCount: number; // Обращений за помощью
+  developer_TasksAssigned: number;
+  developer_TasksCompleted: number;
+  developer_TasksOverdue: number;
+  developer_TaskCompletionPercentage: number;
+  developer_CommitsCount: number;
+  developer_CommentsCount: number;
+  developer_Accomplishments: string[];
+  developer_TechStackUsed: string[];
+
+  // Оценки Тимлида (Soft / Hard Skills)
+  developer_Technical: number;
+  developer_Motivation: number;
+  developer_Learning: number;
+  developer_Independence: number;
+  developer_Responsibility: number;
+  developer_Teamwork: number;
+  developer_CodeQualityScore: number;
+  developer_ProblemSolving: number;
+  developer_Communication: number;
+  developer_TeamleadReview?: string | null;
+
+  // Данные от самого разработчика (Self Review / Ретроспектива)
+  developer_SelfReview?: string | null;
+  developer_MyContribution?: string | null;
+
+  // Отзывы от команды 
+  developer_TeamReviews: string[]; 
 };
 
 export type TeamleadProjectsDetails = {
@@ -171,7 +195,6 @@ export type MentorProjectsDetails = {
 
 export type CurrentUserDataResponce = {
   user: User;
-  detailedProjects: TeamleadProjectsDetails[] | DeveloperProjectsDetails[];
 };
 
 export type Education = {
@@ -186,11 +209,6 @@ export type Education = {
   description: string;
   grade: string;
 };
-
-
-
-
-
 
 export type RegisterData = {
   email: string;

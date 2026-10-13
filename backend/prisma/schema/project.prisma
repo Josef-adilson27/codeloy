@@ -1,40 +1,43 @@
 model Project {
-    id               String        @id @default(uuid())
+    id               String               @id @default(uuid())
     name             String
-    description      String        @db.Text
-    techStack        String[]      @default([])
-    maxTeamCount     Int           @default(10)
-    currentTeamCount Int           @default(0)
-    area             Area
-    status           ProjectStatus @default(ACTIVE)
+    description      String               @db.Text
+    techStack        String[]             @default([])
+    maxTeamCount     Int                  @default(10)
+    currentTeamCount Int                  @default(0)
+    teamleadId       String
+    area             String
+    status           ProjectStatus        @default(ACTIVE)
     pauseReason      String?
-    rating           Float         @default(0)
+    rating           Float                @default(0)
     githubUrl        String
     liveUrl          String?
+    // здесь и ментор тимлид вся комманда
+    participants     ProjectParticipant[]
 
     // Прогресс
-    tasksTotal        Int              @default(0)
-    tasksCompleted    Int              @default(0)
-    progress          Float            @default(0)
-    // Временные метки
-    createdAt         DateTime         @default(now())
-    updatedAt         DateTime         @updatedAt
-    startedAt         DateTime?
-    completedAt       DateTime?
-    links             Link[]
-    requiredRoles     Json[]
-    requirements      Json[]
-    invitations       JoinInvitation[]
-    // связь один-ко-многим (один проект → многих заявок  от разных разработчиков)
-    projectMessages   ProjectMessage[]
-    joinRequests      JoinRequest[]
-    tasks             Task[]
-    teamleadCreatorId String
+    tasksTotal               Int                        @default(0)
+    tasksCompleted           Int                        @default(0)
+    progress                 Float                      @default(0)
+    tasks                    Task[]
+    links                    Link[]
+    requiredRoles            ProjectRequiredRole[]
+    // requirements    Json[]
+    // КАЖДЫЙ ПРОЕКТ (ДЛЯ ТИМЛИДА) ДОЛЖЕН ПОЛУЧАТЬ ТОЛЬКО СВОИ УВЕДОМЛЕНИЯ, СООБЩЕНИЯ, ЗАПРОСЫ (ПРИГЛАШЕНИЯ НЕОБЯЗАТЕЛЬНО)
+    invitations              JoinInvitation[] // потом можно убрать
+    projectMessages          ProjectMessage[]
+    joinRequests             JoinRequest[]
+    notifications            Notification[]
+    // КАК УЧАСТНИКИ ПРОВЕЛИ ПРОЕКТЫ
+    teamleadProjectsDetails  TeamleadProjectsDetails[]
+    developerProjectsDetails DeveloperProjectsDetails[]
+    mentorProjectsDetails    MentorProjectsDetails[]
 
-    // многие ко многим
-    // много проектов (от тимлида ) → много разработчиков в разных проетах
-    // здесь же и ментор и тимлид
-    participants ProjectParticipant[]
+    // Временные метки
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+    startedAt   DateTime?
+    completedAt DateTime?
 
     @@map("projects")
 }

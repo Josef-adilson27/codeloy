@@ -1,12 +1,13 @@
 "use client";
 
+import { Project } from "@/api/project/types";
 import React from "react";
 
 // components/project/ProgressBar.tsx
 
 import { useEffect, useState } from "react";
 
-import { Project } from "@/types/project";
+
 import { FiAlertCircle, FiCalendar, FiCheckCircle, FiClock, FiTarget, FiTrendingUp } from "react-icons/fi";
 
 
@@ -216,7 +217,7 @@ export function ProgressBar({
       </div>
 
       {/* Статистика */}
-      <div className="flex justify-around max-[375px]:flex-col gap-px">
+      <div className="flex justify-around max-sm:flex-col gap-px">
         <div className="p-3 text-center">
           <div className="flex items-center justify-center gap-1 mb-1">
             <FiTarget className="w-3.5 h-3.5 text-blue-400" />

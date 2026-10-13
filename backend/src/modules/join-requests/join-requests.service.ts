@@ -10,7 +10,7 @@ import { UserPosition, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notification.service';
 import { UserJwtType } from '../auth/user.types.ts/user.types';
-import { JoinRequestResponseDto } from './dto/response-join-invitig.dto';
+import { JoinRequestResponseDto } from './dto/response-join-irequest.dto';
 
 @Injectable()
 export class JoinRequestsService {
@@ -41,7 +41,7 @@ export class JoinRequestsService {
           status: true,
           currentTeamCount: true,
           maxTeamCount: true,
-          teamleadCreatorId: true,
+          teamleadId: true,
           requiredRoles: true,
         },
       });
@@ -74,7 +74,7 @@ export class JoinRequestsService {
       // ============================================
       // 4. Проверяем, что пользователь не тимлид
       // ============================================
-      if (project.teamleadCreatorId === developerId) {
+      if (project.teamleadId === developerId) {
         throw new BadRequestException(
           'Вы уже являетесь тимлидом этого проекта',
         );
@@ -161,7 +161,7 @@ export class JoinRequestsService {
       // ============================================
       const joinRequest = await tx.joinRequest.create({
         data: {
-          receiverId: project.teamleadCreatorId,
+          receiverId: project.teamleadId,
           senderId: developerId,
           senderDeveloperPosition: developerPosition,
           projectId: projectId,
@@ -206,14 +206,15 @@ export class JoinRequestsService {
   }
 
   //добавляем того кто отправил запрос то есть developer
-  async accepRequestByTeamlead(requestId: string) {
+  async acceptRequestByTeamlead(requestId: string) {
     return this.prisma.$transaction(async (tx) => {
-      // 1. Проверяем, что приглашение существует
+      // ============================================
+      // 1. Проверяем, что заявка существует
+      // ============================================
       const requestToJoin = await tx.joinRequest.findUnique({
         where: { id: requestId },
         include: {
           sender: {
-            //developer
             select: {
               id: true,
               level: true,
@@ -221,6 +222,7 @@ export class JoinRequestsService {
           },
         },
       });
+
       if (!requestToJoin) {
         throw new NotFoundException('Заявка не найдена');
       }
@@ -230,36 +232,72 @@ export class JoinRequestsService {
       const projectId = requestToJoin.projectId;
       const projectName = requestToJoin.projectName;
 
+      // ============================================
       // 2. Проверяем, что проект существует
+      // ============================================
       const project = await tx.project.findUnique({
         where: { id: projectId },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          status: true,
+          currentTeamCount: true,
+          maxTeamCount: true,
+          requiredRoles: true,
+        },
       });
 
       if (!project) {
         throw new NotFoundException('Проект не найден');
       }
 
-      if (!requestToJoin) {
-        throw new NotFoundException('Приглашение не найдено');
-      }
-
-      // 4. Проверяем статус приглашения
+      // ============================================
+      // 3. Проверяем статус заявки
+      // ============================================
       if (requestToJoin.status === 'ACCEPTED') {
-        throw new BadRequestException('Приглашение уже принято');
+        throw new BadRequestException('Заявка уже принята');
       }
       if (requestToJoin.status === 'REJECTED') {
-        throw new BadRequestException('Приглашение уже отклонено');
+        throw new BadRequestException('Заявка уже отклонена');
       }
       if (requestToJoin.status === 'CANCELLED') {
-        throw new BadRequestException('Приглашение отменено');
+        throw new BadRequestException('Заявка уже отменена');
       }
 
-      // 5. Проверяем, есть ли место в проекте
+      // ============================================
+      // 4. Проверяем, есть ли место в проекте
+      // ============================================
       if (project.currentTeamCount >= project.maxTeamCount) {
         throw new BadRequestException('В проекте нет свободных мест');
       }
 
-      // 6. Обновляем статус приглашения
+      // ============================================
+      // 5. Находим роль, на которую подана заявка
+      // ============================================
+      const targetRole = await tx.projectRequiredRole.findFirst({
+        where: {
+          projectId: projectId,
+          position: requestToJoin.senderDeveloperPosition,
+          level: developerLevel,
+        },
+      });
+
+      if (!targetRole) {
+        throw new BadRequestException(
+          `Роль "${requestToJoin.senderDeveloperPosition}" (${developerLevel}) не найдена в проекте`,
+        );
+      }
+
+      if (targetRole.count <= 0) {
+        throw new BadRequestException(
+          `Нет свободных мест на роль "${requestToJoin.senderDeveloperPosition}" (${developerLevel})`,
+        );
+      }
+
+      // ============================================
+      // 6. Обновляем статус заявки
+      // ============================================
       await tx.joinRequest.update({
         where: { id: requestId },
         data: {
@@ -267,7 +305,9 @@ export class JoinRequestsService {
         },
       });
 
-      // 8. Добавляем пользователя в проект
+      // ============================================
+      // 7. Добавляем пользователя в проект
+      // ============================================
       await tx.projectParticipant.create({
         data: {
           projectId: projectId,
@@ -279,43 +319,9 @@ export class JoinRequestsService {
         },
       });
 
-      // 12. Создаем детали разработчика
-      // ---------- 10.  Создаем или обновляем developerProjectsDetails  если  разаработчик раньше покинул проект ----------
-      const existingDetails = await tx.developerProjectsDetails.findFirst({
-        where: {
-          developer_UserId: developerId,
-          developer_ProjectId: projectId,
-        },
-      });
-
-      if (existingDetails) {
-        //  Обновляем существующую запись
-        await tx.developerProjectsDetails.update({
-          where: {
-            id: existingDetails.id,
-          },
-          data: {
-            developer_UserId: developerId,
-            developer_ProjectId: projectId,
-            developer_ProjectName: projectName,
-            developer_ProjectDescription: project.description,
-            developer_UserStatus: 'ACTIVE',
-          },
-        });
-      } else {
-        // ✅ Создаем новую запись
-        await tx.developerProjectsDetails.create({
-          data: {
-            developer_UserId: developerId,
-            developer_ProjectId: projectId,
-            developer_ProjectName: projectName,
-            developer_ProjectDescription: project.description,
-            developer_UserStatus: 'ACTIVE',
-          },
-        });
-      }
-
-      // 10. Увеличиваем счетчик участников
+      // ============================================
+      // 8. Увеличиваем счетчик участников
+      // ============================================
       await tx.project.update({
         where: { id: projectId },
         data: {
@@ -325,45 +331,73 @@ export class JoinRequestsService {
         },
       });
 
-      // 11. Уменьшаем requiredRoles
-      const currentRoles = project.requiredRoles as {
-        id: string;
-        role: string;
-        level: string;
-        techStack: string[];
-        count: number;
-        requirements: string;
-      }[];
-
-      const updatedRoles = currentRoles.map((item) => {
-        return {
-          ...item,
-          count: Math.max(0, item.count - 1),
-        };
-      });
-
-      await tx.project.update({
-        where: { id: projectId },
+      // ============================================
+      // 9. УВЕЛИЧИВАЕМ filledCount В ТАБЛИЦЕ РОЛЕЙ (занимаем место)
+      // ============================================
+      await tx.projectRequiredRole.update({
+        where: { id: targetRole.id },
         data: {
-          requiredRoles: updatedRoles as any,
+          filledCount: {
+           increment: 1,
+          },
         },
       });
+
+      // ============================================
+      // 10. Создаем или обновляем developerProjectsDetails
+      // ============================================
+      const existingDetails = await tx.developerProjectsDetails.findFirst({
+        where: {
+          developer_UserId: developerId,
+          developer_ProjectId: projectId,
+        },
+      });
+
+      if (existingDetails) {
+        await tx.developerProjectsDetails.update({
+          where: { id: existingDetails.id },
+          data: {
+            developer_ProjectName: projectName,
+            developer_ProjectDescription: project.description,
+            developer_UserStatus: 'ACTIVE',
+          },
+        });
+      } else {
+        await tx.developerProjectsDetails.create({
+          data: {
+            developer_UserId: developerId,
+            developer_ProjectId: projectId,
+            developer_ProjectName: projectName,
+            developer_ProjectDescription: project.description || '',
+            developer_UserStatus: 'ACTIVE',
+          },
+        });
+      }
+
+      // ============================================
+      // 11. Создаем уведомление
+      // ============================================
       await this.notificationsService.acceptRequestByTeamlead_notification(
         requestId,
       );
+
+      // ============================================
+      // 12. Возвращаем результат
+      // ============================================
       return {
         success: true,
         message: `Пользователь успешно принят в проект "${project.name}"`,
         data: {
           projectId: projectId,
           projectName: project.name,
-          userId: requestToJoin.receiverId,
+          userId: developerId,
           role: requestToJoin.senderDeveloperPosition,
-          level: requestToJoin.sender.level,
+          level: developerLevel,
         },
       };
     });
   }
+
   //отклоняем запрос того кто отправил запрос то есть developer
   async rejectRequestByTeamlead(requestId: string) {
     // 1. Проверяем, что запрос существует
@@ -424,4 +458,5 @@ export class JoinRequestsService {
       },
     });
   }
+  
 }

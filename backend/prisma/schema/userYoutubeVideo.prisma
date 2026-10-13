@@ -1,0 +1,43 @@
+model UserYoutubeVideo {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Данные с YouTube
+  youtubeId   String   
+  title       String
+  description String?  @db.Text
+  thumbnail   String?  // URL превью
+  duration    Int?     // Длительность в секундах
+  viewsCount  Int?     // Просмотры на YouTube
+  
+  // Тип видео
+  videoType   VideoType
+  tags        String[] // ["react", "interview", "typescript"]
+  
+  // Метрики на платформе
+  platformViews  Int   @default(0)
+  platformLikes  Int   @default(0)
+  
+  // Статус
+  isVisible   Boolean  @default(true)
+  isFeatured  Boolean  @default(false)
+  order       Int      @default(0) // Для сортировки
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([userId, youtubeId]) // Одно видео = одна запись
+  @@index([userId, videoType])
+  @@map("user_videos")
+}
+
+enum VideoType {
+  MOCK_INTERVIEW
+  TASK_SOLVING
+  TUTORIAL
+  PET_PROJECT
+  MENTOR_SESSION
+  TALK
+  OTHER
+}

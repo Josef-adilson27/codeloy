@@ -33,7 +33,7 @@
     "**/*.tsx",
     ".next/static/types/**/*.ts",
     "app/(auth)/SideRays.jsx",
-    "components/myAccount/overview/Example.jsx",
+    "components/account/overview/Example.jsx",
     "next-env.d.ts",
     ".next/types/**/*.ts"
   ],

@@ -1,16 +1,29 @@
 // components/bounty/DeveloperBountiesMainContainer.tsx
 "use client";
-
-import { useState, useMemo } from "react";
-import { FiPlus,  } from "react-icons/fi";
-import { toast } from "sonner";
-import { VotesFilters } from "./VotesFilters";
-import { VotesCard } from "./VotesCard";
-import { Bounty, MOCK_BOUNTIES } from "./mocks";
+import {
+  FiArrowDown,
+  FiArrowUp,
+  FiChevronDown,
+  FiChevronUp,
+  FiLoader,
+  FiPlus,
+  FiSearch,
+  FiX,
+} from "react-icons/fi";
+import { VotesCard } from "./votesCard/VotesCard";
 import { PrimaryButton } from "../ui/PrimaryButton";
 import { useModal } from "@/contexts/ModalContext";
+import { useGetAllVotingProjects } from "@/api/project_votes_api/project_votes.hooks";
+import ForCertainRole from "../common/ForCertainRole";
+import { useEffect, useState } from "react";
+import { VotingProjectStatus } from "@/api/project_votes_api/types/types";
+import { Pagination } from "../filter_searching/Pagination";
+import { usePagination } from "../filter_searching/usePagination";
+import { useDebounce } from "@/hooks/data/useDebounce";
+import { VotingFilters } from "./VotesFilters";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 
-const CreateBountyButton = () => {
+const CreateVoteButton = () => {
   const { openModal } = useModal();
   return (
     <>
@@ -22,100 +35,111 @@ const CreateBountyButton = () => {
   );
 };
 
-// ============================================
-// ОСНОВНОЙ КОМПОНЕНТ
-// ============================================
-export const VotingMainContainer = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedTech, setSelectedTech] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState("votes");
-  const [bounties, setBounties] = useState<Bounty[]>(MOCK_BOUNTIES);
-  const [isVoting, setIsVoting] = useState(false);
+const VotingMainContainer = () => {
+  // Локальный ввод поиска — обновляется мгновенно, но в запрос уходит с debounce
+  const [searchInput, setSearchInput] = useState("");
+  const { user } = useAppUserData();
+  const [onlyMine, setOnlyMine] = useState(false);
+  const debouncedSearch = useDebounce(searchInput, 700);
 
-  // Фильтрация и сортировка
-  const filteredBounties = useMemo(() => {
-    let result = [...bounties];
+  const [status, setStatus] = useState<VotingProjectStatus | undefined>(
+    undefined,
+  );
 
-    // Поиск
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      result = result.filter(
-        (b) =>
-          b.title.toLowerCase().includes(query) ||
-          b.description.toLowerCase().includes(query) ||
-          b.author.name.toLowerCase().includes(query),
-      );
+  const [techStack, setTechStack] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState<
+    "votes" | "createdAt" | "updatedAt" | "name"
+  >("votes");
+
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+
+  const {
+    page,
+    limit,
+    totalPages,
+    setTotalItems,
+    goToPage,
+    nextPage,
+    prevPage,
+    resetPage,
+  } = usePagination({ initialPage: 1, initialLimit: 5 });
+
+  const { data, isLoading, isFetching } = useGetAllVotingProjects({
+    page,
+    limit,
+    techStack: techStack.length > 0 ? techStack.join(", ") : undefined,
+    search: debouncedSearch || undefined,
+    status: status || undefined,
+    initiatorId: onlyMine ? user.id : undefined,
+    sortBy,
+    sortOrder,
+  });
+
+  const projects = data?.projects ?? [];
+  const totalItems = data?.total ?? 0;
+
+  useEffect(() => {
+    if (data?.total !== undefined) {
+      setTotalItems(data.total);
     }
+  }, [data?.total, setTotalItems]);
 
-    // Фильтр по технологиям
-    if (selectedTech) {
-      result = result.filter((b) =>
-        b.techStack.some(
-          (tech) => tech.toLowerCase() === selectedTech.toLowerCase(),
-        ),
-      );
-    }
+  // Сбрасываем страницу на 1 при смене любого фильтра —
+  // debouncedSearch, а не searchInput, чтобы не сбрасывать страницу
+  // на каждый символ ввода, а только когда запрос реально изменится
+  useEffect(() => {
+    resetPage();
+  }, [debouncedSearch, status, techStack, sortBy, sortOrder, resetPage]);
 
-    // Сортировка
-    switch (sortBy) {
-      case "votes":
-        result.sort((a, b) => b.votes - a.votes);
-        break;
-      case "newest":
-        result.sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        );
-        break;
-      case "oldest":
-        result.sort(
-          (a, b) =>
-            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-        );
-        break;
-      case "popular":
-        result.sort((a, b) => b.votersCount - a.votersCount);
-        break;
-      default:
-        break;
-    }
+  const hasActiveFilters = debouncedSearch || status || techStack.length > 0;
 
-    return result;
-  }, [bounties, searchQuery, selectedTech, sortBy]);
+  useEffect(() => {
+    resetPage();
+  }, [
+    debouncedSearch,
+    status,
+    techStack,
+    sortBy,
+    sortOrder,
+    onlyMine,
+    resetPage,
+  ]);
 
-  // Обработчик голосования
-  const handleVote = (bountyId: string) => {
-    setIsVoting(true);
-
-    setTimeout(() => {
-      setBounties((prev) =>
-        prev.map((b) => {
-          if (b.id === bountyId) {
-            const isVoted = b.isVotedByCurrentUser;
-            return {
-              ...b,
-              votes: isVoted ? b.votes - 1 : b.votes + 1,
-              isVotedByCurrentUser: !isVoted,
-              votersCount: isVoted ? b.votersCount - 1 : b.votersCount + 1,
-            };
-          }
-          return b;
-        }),
-      );
-
-      const bounty = bounties.find((b) => b.id === bountyId);
-      const isVoted = bounty?.isVotedByCurrentUser;
-      toast.success(isVoted ? "👎 Голос отозван" : "✅ Голос добавлен!");
-
-      setIsVoting(false);
-    }, 300);
+  const clearFilters = () => {
+    setSearchInput("");
+    setStatus(undefined);
+    setTechStack([]);
   };
+
+  const addCustomTech = (tech: string) => {
+    setTechStack((prev) => (prev.includes(tech) ? prev : [...prev, tech]));
+  };
+
+  const toggleOnlyMine = () => setOnlyMine((prev) => !prev);
+
+  const availableTechStack = [
+    "React",
+    "NodeJs",
+    "NestJS",
+    "TypeScript",
+    "PostgreSQL",
+    "Vue",
+    "Python",
+  ];
+
+  const toggleTechStack = (tech: string) => {
+    setTechStack((prev) =>
+      prev.includes(tech) ? prev.filter((t) => t !== tech) : [...prev, tech],
+    );
+  };
+
+  if (isLoading && !data) {
+    return <p>Загрузка...</p>;
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* Заголовок */}
       <div className="flex flex-col gap-4 mb-8">
-        {/* Заголовок */}
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-3 flex-wrap">
@@ -139,30 +163,9 @@ export const VotingMainContainer = () => {
               . Тимлиды видят спрос и запускают самые востребованные проекты.
             </p>
 
-            {/* Предупреждение с иконкой "рука" */}
-            <div className="mt-3 flex items-start gap-3 bg-amber-500/5 border border-amber-500/20 rounded-xl p-3.5 max-w-2xl">
-              <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="text-amber-400 text-sm">🤝</span>
-              </div>
-              <div>
-                <p className="text-amber-300/90 text-xs leading-relaxed">
-                  <span className="text-amber-200 font-semibold">
-                    Голос = обязательство.
-                  </span>
-                  <br />
-                  Если тимлид создаст проект по вашей заявке или за котрых вы
-                  голосавали, вы{" "}
-                  <span className="text-amber-200 font-medium">
-                    автоматически
-                  </span>{" "}
-                  попадёте в команду после создания проекта. Честность укрепляет
-                  репутацию и доверие на платформе.
-                </p>
-              </div>
-            </div>
+            <InfoBlock />
           </div>
 
-          {/* Статистика */}
           <div className="flex flex-wrap items-center gap-3 bg-gray-800/30 px-4 py-2.5 rounded-xl border border-gray-700/30 flex-shrink-0">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-emerald-400" />
@@ -184,58 +187,230 @@ export const VotingMainContainer = () => {
           </div>
         </div>
 
-        {/* Кнопка создания заявки */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <CreateBountyButton />
+          <CreateVoteButton />
           <p className="text-xs text-gray-500">
             📌 Создайте заявку, если у вас есть идея для проекта
           </p>
         </div>
+      
+        {/* === Блок фильтрации === */}
+        <VotingFilters
+          searchInput={searchInput}
+          debouncedSearch={debouncedSearch}
+          onSearchChange={setSearchInput}
+          status={status}
+          onStatusChange={setStatus}
+          sortBy={sortBy}
+          onSortByChange={setSortBy}
+          sortOrder={sortOrder}
+          onSortOrderToggle={() =>
+            setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"))
+          }
+          techStack={techStack}
+          availableTechStack={availableTechStack}
+          onToggleTechStack={toggleTechStack}
+          onAddCustomTech={addCustomTech}
+          onlyMine={onlyMine}
+          onToggleOnlyMine={toggleOnlyMine}
+          hasActiveFilters={hasActiveFilters}
+          totalItems={totalItems}
+          onClearFilters={clearFilters}
+        />
       </div>
 
-      {/* Фильтры */}
-      <VotesFilters
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        selectedTech={selectedTech}
-        setSelectedTech={setSelectedTech}
-        sortBy={sortBy}
-        setSortBy={setSortBy}
-      />
-
-      {/* Количество результатов */}
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-gray-400">
-          Найдено{" "}
-          <span className="text-white font-medium">
-            {filteredBounties.length}
-          </span>{" "}
-          заявок
-        </p>
-      </div>
-
-      {/* Список заявок */}
-      {filteredBounties.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">
-          <div className="text-6xl mb-4">🔍</div>
-          <p className="text-lg font-medium">Ничего не найдено</p>
-          <p className="text-sm text-gray-500 mt-1">
-            Попробуйте изменить параметры поиска
-          </p>
+      {projects.length === 0 ? (
+        <div className="text-center text-gray-500 py-12">
+          {hasActiveFilters
+            ? "Ничего не найдено по заданным фильтрам"
+            : "Проектов пока нет. Создайте первую заявку!"}
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredBounties.map((bounty) => (
-            <VotesCard
-              key={bounty.id}
-              bounty={bounty}
-              isVoting={isVoting}
-            />
+          {projects.map((v) => (
+            <VotesCard votingProject={v} key={v.id} />
           ))}
         </div>
+      )}
+
+      {totalPages > 1 && (
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={goToPage}
+          disabled={isFetching}
+        />
       )}
     </div>
   );
 };
 
 export default VotingMainContainer;
+
+const InfoBlock = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      {/* === Блок для ТИМЛИДА === */}
+      <ForCertainRole role="TEAMLEAD">
+        <div className="mt-3 bg-amber-500/5 border border-amber-500/20 rounded-xl p-4 max-w-2xl">
+          <button
+            onClick={() => setIsOpen((v) => !v)}
+            className="flex items-center justify-between w-full group"
+          >
+            <span className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
+                <span className="text-amber-400 text-sm">🤝</span>
+              </span>
+              <span className="text-amber-200 font-semibold text-xs">
+                Как работает голосование
+              </span>
+            </span>
+            {isOpen ? (
+              <FiChevronUp className="w-4 h-4 text-amber-400/70 group-hover:text-amber-300 transition" />
+            ) : (
+              <FiChevronDown className="w-4 h-4 text-amber-400/70 group-hover:text-amber-300 transition" />
+            )}
+          </button>
+
+          {isOpen && (
+            <div className="mt-3 pl-9 space-y-3 text-xs text-amber-300/90 leading-relaxed">
+              <p>
+                <span className="text-amber-200 font-semibold">
+                  Голос — это обязательство участвовать.
+                </span>{" "}
+                Если тимлид создаст реальный проект на основе вашей заявки или
+                заявки, за которую вы голосовали, вы попадёте в команду.
+              </p>
+
+              <p>
+                Тимлид может кого-то исключить на этапе формирования команды,
+                если ваш уровень, навыки или специализация не соответствуют
+                проекту. Отнеситесь к этому спокойно и с пониманием. Начните с
+                простых проектов — так вы поднимете рейтинг, репутацию и навыки.
+              </p>
+
+              <div>
+                <p className="text-amber-200 font-semibold mb-1">
+                  Если вы создаёте голосуемый проект:
+                </p>
+                <ul className="list-disc list-inside space-y-1.5 marker:text-amber-400/50">
+                  <li>
+                    Любой может предложить проект. Но если вы — разработчик, вам
+                    нужно дождаться, пока его примет тимлид.
+                  </li>
+                  <li>
+                    При создании проекта вы автоматически голосуете за него.
+                  </li>
+                  <li>
+                    Вы можете снять свой голос, если передумали участвовать, но
+                    всё равно останетесь инициатором проекта.
+                  </li>
+                  <li>
+                    Инициированные вами проекты всегда видны в вашем профиле —
+                    участвуете вы в них или нет. Это помогает другим участникам
+                    лучше вас узнать.
+                  </li>
+                  <li>
+                    Одновременно можно вести не более трёх активных проектов.
+                    Дождитесь, пока тимлид закроет один из них, создав реальный
+                    проект, либо пока проект не уйдёт в архив.
+                  </li>
+                  <li>
+                    Проект архивируется через 14 дней без тимлида или без
+                    достаточного количества участников. Из архива его можно
+                    вернуть и снова открыть голосование.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
+        </div>
+      </ForCertainRole>
+
+      {/* === Блок для РАЗРАБОТЧИКА === */}
+      <ForCertainRole role="TEAMLEAD">
+        <div className="mt-3 bg-amber-500/5 border border-amber-500/20 rounded-xl p-4 max-w-2xl">
+          <button
+            onClick={() => setIsOpen((v) => !v)}
+            className="flex items-center justify-between w-full group"
+          >
+            <span className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
+                <span className="text-amber-400 text-sm">🤝</span>
+              </span>
+              <span className="text-amber-200 font-semibold text-xs">
+                Как работает голосование
+              </span>
+            </span>
+            {isOpen ? (
+              <FiChevronUp className="w-4 h-4 text-amber-400/70 group-hover:text-amber-300 transition" />
+            ) : (
+              <FiChevronDown className="w-4 h-4 text-amber-400/70 group-hover:text-amber-300 transition" />
+            )}
+          </button>
+
+          {isOpen && (
+            <div className="mt-3 pl-9 space-y-3 text-xs text-amber-300/90 leading-relaxed">
+              <p>
+                Любой может предложить проект. Если за проект проголосовало
+                много разработчиков — это не значит, что тимлид возьмёт всех. Он
+                выберет только тех, кто соответствует ожиданиям команды.
+              </p>
+
+              <p>
+                При создании или принятии проекта вы автоматически голосуете за
+                него. Вы можете снять свой голос, если передумали участвовать, —
+                но останетесь инициатором проекта.
+              </p>
+
+              <p className="text-amber-200/80">
+                ⚠️ Если вы покидаете проект, в котором уже собралось достаточно
+                участников, без веской причины — это может снизить ваш рейтинг.
+                Будьте верны участникам.
+              </p>
+
+              <div>
+                <ul className="list-disc list-inside space-y-1.5 marker:text-amber-400/50">
+                  <li>
+                    Инициированные вами проекты всегда видны в вашем профиле —
+                    участвуете вы в них или нет. Это помогает другим лучше вас
+                    узнать.
+                  </li>
+                  <li>
+                    Одновременно можно вести не более трёх активных проектов.
+                    Дождитесь, пока тимлид закроет один из них, создав реальный
+                    проект, либо пока проект не уйдёт в архив.
+                  </li>
+                  <li>
+                    Проект архивируется через 14 дней без тимлида или без
+                    достаточного количества участников. Из архива его можно
+                    вернуть и снова открыть голосование.
+                  </li>
+
+                  <li>
+                    <span className="text-emerald-700 font-bold text-[14px]">
+                      Чтобы начать реальный проект
+                    </span>
+                    , создайте на главной странице его на основе текущего голосования
+                    <span className="text-emerald-600">
+                      {" "}
+                      и обязятельно добавьте все необходимые позиции для
+                      выбранных разработчиков проекта.{" "}
+                    </span>{" "}
+                    Выбранным разработчикам отправится приглашение со ссылкой.
+                    Они выберут свои позиции и отправять вам запрос на
+                    присоединение. Следите за запросами в уведомлениях. Если
+                    нужно оставьте открытыми побольше позиций чем выбранное
+                    колличество участников. Так к вашему могут присоединится и
+                    другие разработчики на плафторме.{" "} Вы может в любой момент корректировать проект. 
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
+        </div>
+      </ForCertainRole>
+    </>
+  );
+};

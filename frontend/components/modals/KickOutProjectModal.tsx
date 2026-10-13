@@ -6,15 +6,16 @@ import {
   useKickOutUser,
 } from "@/api/project/project.hooks";
 import { ModalPropsMap } from "@/contexts/ModalContext";
-import { useProjects } from "@/contexts/ProjectContext";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+import ModalWrapper from "./ModalWrapper";
 
 type Props = ModalPropsMap["kickOut"] & { onClose: () => void };
 
 export const KickOutProjectModal = ({ memberId, onClose }: Props) => {
-  const { activeProject } = useProjects();
+  const { activeProject } = useAppUserData();
 
   const [kickOutReason, setkickOutReason] = useState<string>("");
-console.log(memberId);
+  console.log(memberId);
   const kickOut = useKickOutUser();
   const handleUserRemoveFromProject = () => {
     kickOut.mutate({
@@ -39,17 +40,14 @@ console.log(memberId);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="card-modal animate-fade-zoom flex flex-col gap-5 rounded-2xl p-6 max-w-md w-full mx-4 border border-gray-700 bg-gray-900">
-        <h3 className="text-lg font-semibold  text-center text-white">
-          Исключение пользователя!
-        </h3>
-
+    <ModalWrapper
+      title="Исключение пользователя!"
+      desc="  Прежде чем исключить пользователя, объясните причину. Это позволит
+            нам лучше понять качество работы всех учатников платформы."
+      onClose={onClose}
+    >
+      <div className=" flex flex-col gap-5 rounded-2xl p-6 max-w-md w-full mx-4 border border-gray-700 bg-gray-900">
         <>
-          <p className="text-md text-gray-300">
-            Прежде чем исключить пользователя, объясните причину. Это позволит
-            нам лучше понять качество работы всех учатников платформы.
-          </p>
 
           <textarea
             title="причина остановки"
@@ -86,6 +84,6 @@ console.log(memberId);
           </PrimaryButton>
         </div>
       </div>
-    </div>
+    </ModalWrapper>
   );
 };

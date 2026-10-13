@@ -40,6 +40,7 @@ export const useGetUserPhotos = (): UseQueryResult<PhotoResponse[], Error> => {
   return useQuery<PhotoResponse[]>({
     queryKey: ["user-photos"],
     queryFn: () => photosApi.getUserPhotos(),
+    staleTime: 5 * 60 * 1000,
   });
 };
 

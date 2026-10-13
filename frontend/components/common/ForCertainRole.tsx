@@ -1,6 +1,8 @@
-import { useCurrentProfileUser } from "@/contexts/CurrentUserContext";
+import { UserRole } from "@/api/auth/types";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+
 import React, { ReactNode } from "react";
-import { UserRole } from "@/types/user";
+
 
 const ForCertainRole = ({
   children,
@@ -9,7 +11,7 @@ const ForCertainRole = ({
   role: UserRole;
   children: ReactNode;
 }) => {
-  const { user } = useCurrentProfileUser();
+  const { user } = useAppUserData();
   return <div>{
     user.role == role ? children : null
     }</div>;

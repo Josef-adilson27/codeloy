@@ -1,0 +1,51 @@
+/* app/styles/base.css */
+@layer base {
+  body {
+    background: linear-gradient(
+        125deg,
+        #1b1b1f 0%,
+        #17171b 90%,
+        var(--background-dark) 100%
+      )
+      no-repeat;
+    color: var(--text-primary);
+  }
+
+  /* Скроллбар */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+  }
+
+  /* Автозаполнение */
+  input:autofill {
+    background-color: transparent !important;
+    color: #ffffff !important;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-text-fill-color: #ffffff !important;
+    background-color: transparent !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  input:-moz-autofill {
+    background-color: transparent !important;
+    color: #ffffff !important;
+  }
+
+  input:-ms-autofill {
+    background-color: transparent !important;
+    color: #ffffff !important;
+  }
+}

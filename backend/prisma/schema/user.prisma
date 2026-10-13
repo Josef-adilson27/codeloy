@@ -1,50 +1,62 @@
 model User {
-  id                     String         @id @default(uuid())
+  id                     String               @id @default(uuid())
   name                   String
-  email                  String         @unique
+  email                  String               @unique
   github                 String?
   avatar                 String
   passwordHash           String
   refreshTokens          RefreshToken[]
-  role                   UserRole       @default(DEVELOPER)
-  rating                 Int            @default(0)
-  techStack              String[]       @default([])
+  role                   UserRole             @default(DEVELOPER)
+  rating                 Int                  @default(0)
+  techStack              String[]             @default([])
   location               String?
-  experience             Int            @default(0)
-  isBusy                 Boolean        @default(false) // for offer
-  completedProjectsCount Int            @default(0)
-  level                  Userlevel      @default(JUNIOR)
+  experience             Int                  @default(0)
+  isBusy                 Boolean              @default(false) // for offer
+  completedProjectsCount Int                  @default(0)
+  level                  Userlevel            @default(JUNIOR)
   bio                    String?
-  reviewsCount           Int            @default(0)
+  reviewsCount           Int                  @default(0)
   myWebSite              String?
-  languages              String[]       @default([])
+  languages              String[]             @default([])
   age                    String?
   specialization         String?
-  education              Json           @default("{}")
-  joinedAt               DateTime       @default(now())
- updatedAt  DateTime @updatedAt
-  deletedAt  DateTime?
+  education              Json                 @default("{}")
+  joinedAt               DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  deletedAt              DateTime?
+  projectParticipants    ProjectParticipant[]
+  projectMessages        ProjectMessage[]
+  messageReaction        MessageReaction[]
+  vacancyApplication     VacancyApplication[]
+  UserYoutubeVideo UserYoutubeVideo[]
 
-  developerProjects  ProjectParticipant[]
-  projectMessages    ProjectMessage[]
-  taskMessage        TaskMessage[]
-  vacancyApplication VacancyApplication[]
-  taskComments       TaskComment[]
-  votingProject      VotingProject[]
-  votes              Votes[]
+  //таскборд
+  taskMessage            TaskMessage[]
+  taskComments           TaskComment[]
+  taskHistory            TaskHistory[]
 
+  // голосования
+  votes                  Votes[]
+  authoredVotingProjects VotingProject[]        @relation("VotingProjectInitiator")
+  // leadVotingProjects      VotingProject[] @relation("VotingProjectTeamlead")
+  votingProjectComment   VotingProjectComment[] @relation("VotingProjectComments")
 
+  resetTokens PasswordResetTokens[]
 
-  resetTokens              PasswordResetTokens[]
-  sentJoinRequests         JoinRequest[]             @relation("SentJoinRequests")
-  receivedJoinRequests     JoinRequest[]             @relation("ReceivedJoinRequests")
-  sentInvitations          JoinInvitation[]           @relation("SentInvitations")
-  receivedInvitations      JoinInvitation[]           @relation("ReceivedInvitations")
-  receivedNotifications    Notification[]             @relation("ReceivedNotifications")
-  sentNotifications        Notification[]             @relation("SentNotifications")
-  photos                   Photo[]
-  photoLikes               PhotoLike[]
-  photoComment             PhotoComment[]
+  // запросы, уведомления, приглашения
+  sentJoinRequests      JoinRequest[]    @relation("SentJoinRequests")
+  receivedJoinRequests  JoinRequest[]    @relation("ReceivedJoinRequests")
+  sentInvitations       JoinInvitation[] @relation("SentInvitations")
+  receivedInvitations   JoinInvitation[] @relation("ReceivedInvitations")
+  receivedNotifications Notification[]   @relation("ReceivedNotifications")
+  sentNotifications     Notification[]   @relation("SentNotifications")
+
+  //фото
+  photos       Photo[]
+  photoLikes   PhotoLike[]
+  photoComment PhotoComment[]
+
+  // КАК УЧАСТНИКИ ПРОВЕЛИ ПРОЕКТЫ
   teamleadProjectsDetails  TeamleadProjectsDetails[]
   developerProjectsDetails DeveloperProjectsDetails[]
   mentorProjectsDetails    MentorProjectsDetails[]
@@ -52,23 +64,24 @@ model User {
   @@map("users")
 }
 
-// отвечает только за участие пользователя в проекте.
+enum ProjectDetailstStatus {
+  ACTIVE
+  COMPLETED
+  PAUSED
+  LEFT
+}
 
+// отвечает только за участие пользователя в проекте.
 model TeamleadProjectsDetails {
   //данные проекта
-  id                          String @id @default(cuid())
-  teamlead_UserId             String
-  teamlead_ProjectId          String
-  teamlead_ProjectName        String
-  teamlead_ProjectDescription String
-
-  teamlead_ProjectStatus    ProjectStatus @default(ACTIVE)
-  teamlead_ProjectGitHubUrl String
-  teamlead_ProjectLiveUrl   String?
-  teamlead_ProjectStack     String[]
-
+  id                     String                @id @default(cuid())
+  teamlead_UserId        String
+  teamlead_ProjectId     String
+  user                   User                  @relation(fields: [teamlead_UserId], references: [id])
+  project                Project               @relation(fields: [teamlead_ProjectId], references: [id])
+  teamlead_ProjectStatus ProjectDetailstStatus @default(ACTIVE)
   // Самооценка
-  teamlead_SelfReview String? @db.Text
+  teamlead_SelfReview    String?               @db.Text
 
   // Оценка от ментора
   teamlead_ProjectMentorMark   Float?
@@ -86,112 +99,92 @@ model TeamleadProjectsDetails {
   teamlead_ProjectTotalPRsChecked Int @default(0)
 
   // Статистика команды
-  teamlead_ProjectTeamSize           Int    @default(0)
+  teamlead_ProjectTeamSize           Int       @default(0)
   teamlead_ProjectTeamRetentionRate  Float?
   teamlead_ProjectOnTimeDeliveryRate Float?
-  teamlead_ProjectMeetingsConducted  Int    @default(0)
-
-  teamlead_ProjectCompletionRate Float?
-  teamlead_ProjectPausedReason   String? @db.Text
-
-  // Даты
-  teamlead_ProjectCreatedAt   DateTime  @default(now())
-  teamlead_ProjectCompletedAt DateTime?
-  teamlead_ProjectPausedAt    DateTime?
-  teamlead_ProjectResumedAt   DateTime?
-
-  user User? @relation(fields: [teamlead_UserId], references: [id])
+  teamlead_ProjectMeetingsConducted  Int       @default(0)
+  teamlead_ProjectCompletionRate     Float?
+  teamlead_ProjectPausedReason       String?   @db.Text
+  teamlead_ProjectCreatedAt          DateTime  @default(now())
+  teamlead_ProjectCompletedAt        DateTime?
+  teamlead_ProjectPausedAt           DateTime?
+  teamlead_ProjectResumedAt          DateTime?
 
   @@map("teamlead_projects_details")
 }
 
 // отвечает только за участие пользователя в проекте.
 model DeveloperProjectsDetails {
-  // ID и связи
-  id                          String               @id @default(cuid())
-  developer_ProjectId         String
-  developer_UserId            String
-  developer_UserStatus        Developer_UserStatus
+  id                  String @id @default(cuid())
+  developer_ProjectId String
+  developer_UserId    String
+
+  developer_User User    @relation(fields: [developer_UserId], references: [id], onDelete: Cascade)
+  project        Project @relation(fields: [developer_ProjectId], references: [id], onDelete: Cascade)
+
+  // Статусы и причины
   developer_UserKickOutReason String?
   developer_UserLeftOutReason String?
+  developer_PausedReason      String?               @db.Text
+  developer_ProjectStatus     ProjectDetailstStatus @default(ACTIVE)
+  developer_UserStatus        Developer_UserStatus
 
-  //данные проекта
+  // Снапшот данных проекта на момент завершения
   developer_ProjectName        String
-  developer_ProjectDescription String  @db.Text
-  developer_ProjectStatus      String  @default("ACTIVE") // "active" | "completed" | "paused"
-  developer_TeamSize           Int     @default(0)
+  developer_ProjectDescription String    @db.Text
+  developer_TeamSize           Int       @default(0)
   developer_GithubRepo         String?
+  developer_ProjectTechStack   String[]  @default([])
+  developer_ProjectCreatedAt   DateTime  @default(now())
+  developer_ProjectCompletedAt DateTime?
 
-  developer_ProjectCreatedAt   DateTime  @default(now()) // Дата создания
-  developer_ProjectCompletedAt DateTime? // Дата завершения
+  // Автоматические метрики разработчика
+  developer_TotalPR                  Int      @default(0)
+  developer_TasksAssigned            Int      @default(0)
+  developer_TasksCompleted           Int      @default(0)
+  developer_TasksOverdue             Int      @default(0)
+  developer_TaskCompletionPercentage Int      @default(0)
+  developer_CommitsCount             Int      @default(0)
+  developer_CommentsCount            Int      @default(0)
+  developer_Accomplishments          String[] @default([])
+  developer_TechStackUsed            String[] @default([])
 
-  developer_MentorReview        String? // ""
-  developer_ProjectTeamleadMark Int? // Оценка от тимлида
-  developer_TeamleadReview      String? // Review // Отзыв от тимлида 
-  developer_MyContribution      String?  @db.Text
-  developer_ProjectTechStack    String[] @default([]) // string[]
+  // Оценки Тимлида (Soft / Hard Skills)
+  developer_Technical        Float   @default(0)
+  developer_Motivation       Float   @default(0)
+  developer_Learning         Float   @default(0)
+  developer_Independence     Float   @default(0)
+  developer_Responsibility   Float   @default(0)
+  developer_Teamwork         Float   @default(0)
+  developer_CodeQualityScore Float   @default(0)
+  developer_ProblemSolving   Float   @default(0)
+  developer_Communication    Float   @default(0)
+  developer_TeamleadReview   String? @db.Text
 
-  // метрики
-  developer_TotalPR                  Int @default(0)
-  developer_TasksCompleted           Int @default(0) // Завершено задач
-  developer_TaskCompletionPercentage Int @default(0) // % выполненных задач
-  developer_TasksTotal               Int @default(0) // Всего задач в проекте
-  developer_CommitsCount             Int @default(0) // Количество коммитов
-  developer_CommentsCount            Int @default(0) // Комментариев в чате/PR
+  // Данные от самого разработчика (Self Review / Ретроспектива)
+  developer_SelfReview     String? @db.Text
+  developer_MyContribution String? @db.Text
 
-  // Качественные метрики
-  developer_CodeQualityScore Float @default(0) // Оценка качества кода (1-5)
-  developer_ProblemSolving   Float @default(0) // Оценка решения проблем (1-5)
-  developer_Communication    Float @default(0) // Оценка коммуникации (1-5)
+  // Отзывы от команды (если есть кросс-оценка)
+  developer_TeamReviews Json[] @default([])
 
-  // Что конкретно сделал (список)
-  developer_Accomplishments String[] @default([]) // ["Разработал систему авторизации", "Настроил CI/CD"]
-  developer_TechStackUsed   String[] @default([]) // ["React", "TypeScript", "Node.js"]
-
-  // Участие в жизни команды
-  developer_TeamActivity Json? // { participatedInMeetings: Int, helpedOthersCount: Int, askedForHelpCount: Int }
-
-  // Прогресс
-  developer_CompletionRate Float?
-
-  // Самооценка
-  developer_SelfReview String? @db.Text
-
-  // Дополнительные метрики из модели
-  developer_TasksAssigned           Int     @default(0)
-  developer_TasksOverdue            Int     @default(0)
-  developer_PrsCreated              Int     @default(0)
-  developer_PrsMerged               Int     @default(0)
-  developer_TeamReviews             Json[]  @default([])
-  developer_Comment                 String?
-  developer_Technical               Float   @default(0)
-  developer_Motivation              Float   @default(0)
-  developer_Learning                Float   @default(0)
-  developer_Independence            Float   @default(0)
-  developer_Responsibility          Float   @default(0)
-  developer_Teamwork                Float   @default(0)
-  developer_TaskCompletionPercentag Int     @default(0) // Обратите внимание на опечатку в оригинале
-
-  developer_PausedReason String? @db.Text
-  developer_User         User?   @relation(fields: [developer_UserId], references: [id])
-  
- @@unique([developer_UserId, developer_ProjectId])
+  @@unique([developer_ProjectId, developer_UserId])
   @@map("developer_projects_details")
 }
 
 model MentorProjectsDetails {
-  // ID и связи
-  id               String @id @default(cuid())
-  mentor_ProjectId String
-  mentor_UserId    String
-
+  id                        String  @id @default(cuid())
+  mentor_ProjectId          String  @unique
+  mentor_UserId             String  @unique
+  project                   Project @relation(fields: [mentor_ProjectId], references: [id])
+  mentor_User               User?   @relation(fields: [mentor_UserId], references: [id])
   // Данные проекта
   mentor_ProjectName        String
-  mentor_ProjectDescription String @db.Text
+  mentor_ProjectDescription String  @db.Text
 
-  mentor_ProjectStatus String  @default("ACTIVE") // "active" | "completed" | "paused"
+  mentor_ProjectStatus ProjectDetailstStatus @default(ACTIVE)
   mentor_TeamList      Json // User[]
-  mentor_TeamSize      Int     @default(0)
+  mentor_TeamSize      Int                   @default(0)
   mentor_GithubRepo    String?
 
   mentor_CreatedAt   DateTime // Дата создания
@@ -230,9 +223,6 @@ model MentorProjectsDetails {
   // Даты
   mentor_ProjectCreatedAt   DateTime  @default(now()) // Дата создания
   mentor_ProjectCompletedAt DateTime? // Дата завершения
-
-  // Связи
-  mentor_User User? @relation(fields: [mentor_UserId], references: [id])
 
   @@map("mentor_projects_details")
 }

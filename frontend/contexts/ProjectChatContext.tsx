@@ -1,10 +1,16 @@
 // contexts/ProjectChatContext.tsx
-'use client';
+"use client";
 
-import { useProjectsWithChats } from '@/api/project_chat/project_chat.hooks';
-import { ProjectWithChatDto } from '@/api/project_chat/types';
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-
+import { useProjectsWithChats } from "@/api/project_chat/project_chat.hooks";
+import { ProjectWithChatDto } from "@/api/project_chat/types";
+import ChatPageSkeleton from "@/components/skeletons/ChatPageSkeleton";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
 
 // ============================================
 // ТИПЫ
@@ -27,26 +33,32 @@ interface ProjectChatContextType {
 // ============================================
 // КОНТЕКСТ
 // ============================================
-const ProjectChatContext = createContext<ProjectChatContextType | undefined>(undefined);
+const ProjectChatContext = createContext<ProjectChatContextType | undefined>(
+  undefined,
+);
 
 // ============================================
 // ПРОВАЙДЕР
 // ============================================
 export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
   const { data: projects, isLoading, error, refetch } = useProjectsWithChats();
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    null,
+  );
 
   // Вычисляем выбранный проект
-  const selectedProject = projects?.find((p) => p.id === selectedProjectId) || null;
+  const selectedProject =
+    projects?.find((p) => p.id === selectedProjectId) || null;
 
-  // ✅ Автоматически выбираем первый проект при загрузке
+  //  Автоматически выбираем первый проект при загрузке
   useEffect(() => {
     if (projects && projects.length > 0 && !selectedProjectId) {
       setSelectedProjectId(projects[0].id);
     }
   }, [projects, selectedProjectId]);
 
-  // ✅ Сброс при смене списка проектов (если выбранный проект удален)
+  //  Сброс при смене списка проектов (если выбранный проект удален)
   useEffect(() => {
     if (selectedProjectId && projects && projects.length > 0) {
       const exists = projects.some((p) => p.id === selectedProjectId);
@@ -66,6 +78,10 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
       setSelectedProjectId(projects[0].id);
     }
   };
+
+  if (isLoading && !projects) {
+    return <ChatPageSkeleton />;
+  }
 
   const value: ProjectChatContextType = {
     projects: projects || [],
@@ -92,7 +108,9 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
 export const useProjectChatContext = () => {
   const context = useContext(ProjectChatContext);
   if (!context) {
-    throw new Error('useProjectChatContext must be used within ProjectChatProvider');
+    throw new Error(
+      "useProjectChatContext must be used within ProjectChatProvider",
+    );
   }
   return context;
 };

@@ -4,7 +4,7 @@ import { JwtAuthGuard } from '../auth/guards/jwtAuthGuard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { type UserJwtType } from '../auth/user.types.ts/user.types';
 import { UserPosition } from '@prisma/client';
-import { Level } from '../project/dto/create-project.dto';
+
 
 @UseGuards(JwtAuthGuard)
 @Controller('join_requests')
@@ -38,7 +38,7 @@ export class JoinRequestsController {
   @Post('accept_request/:requestId')
   @HttpCode(HttpStatus.OK)
   async acceptRequest(@Param('requestId') requestId: string) {
-    return await this.joinRequestsService.accepRequestByTeamlead(requestId);
+    return await this.joinRequestsService.acceptRequestByTeamlead(requestId);
   }
   
   @Post('reject_request/:requestId')

@@ -13,12 +13,13 @@ import {
   FiStar,
 } from "react-icons/fi";
 import NavItem from "./NavItem";
-import { useCurrentProfileUser } from "@/contexts/CurrentUserContext";
+
 import { useHeaderNavbar } from "@/contexts/HeaderNavbarContext";
 import { FaChevronLeft } from "react-icons/fa6";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 
 export function MobileSideBar() {
-  const { user } = useCurrentProfileUser();
+  const { user } = useAppUserData();
 
   const pathname = usePathname();
 

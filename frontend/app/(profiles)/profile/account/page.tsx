@@ -1,6 +1,6 @@
 "use client";
 
-import { Account_main_container } from "@/components/myAccount/Account_main_container";
+import { Account_main_container } from "@/components/account/Account_main_container";
 
 
 

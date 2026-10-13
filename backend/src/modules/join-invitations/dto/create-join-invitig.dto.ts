@@ -1,9 +1,9 @@
-import { UserPosition } from "@prisma/client";
-import { Level } from "../../project/dto/create-project.dto";
+import { UserLevel, UserPosition } from "@prisma/client";
+
 
 export class CreateJoinInvitigDto   {
   receiverId: string;
   projectId: string;
   position: UserPosition;
-  level: Level;
+  level: UserLevel;
 };

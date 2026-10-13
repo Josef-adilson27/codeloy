@@ -1,6 +1,7 @@
-import { Level } from "@/components/project_create/RolesSelector";
-import { DeveloperProjectsDetails, MentorProjectsDetails, TeamleadProjectsDetails, User, UserRole } from "../auth/types";
-import { DeveloperRoleReqiuredForProject, TechStack } from "@/components/project_create/DeveloperRolesCreator";
+
+import { DeveloperProjectsDetails, MentorProjectsDetails, TeamleadProjectsDetails, User, UserLevel, UserRole } from "../auth/types";
+import { Task, TaskArea } from "../taskboard/types";
+
 
 export type Reviewer = {
   mark: number; // 1-5
@@ -39,7 +40,7 @@ export type Project = {
   // Технический стек
   techStack: string[]; // ["React", "TypeScript", "Node.js"]
 
-  requiredRoles: DeveloperRequirement[];
+  requiredRoles: DeveloperRoleReqiuredForProject[];
 
   // Статус и уровни
   status: ProjectStatus;
@@ -125,24 +126,6 @@ export type TaskStatus =
 
 export type TaskPriority = "low" | "medium" | "high" | "urgent";
 
-
-export type Task = {
-  id: string;
-  title: string;
-  description: string;
-  dueDate:Date;
-  technologies:string[];
-  estimatedHours:number;
-  commentsCount:number
-  attachmentsCount:number
-  links:string
-  status: TaskStatus;
-  area: TaskArea
-  priority: "low" | "medium" | "high" | "urgent";
-  assignee?:  Pick<User,"id"|"name"| "avatar">;
-  type: "bug" | "task" | "epic" | "research";
-};
-
 export type ProjectLevel = "JUNIOR" | "MIDDLE" | "SENIOR";
 export type ProjectStatus = "PAUSED" | "ACTIVE" | "COMPLETED";
 
@@ -163,10 +146,89 @@ export interface GetFilteredProjects {
   limit?: number;
 }
 
+export type DeveloperRoleReqiuredForProject = {
+  id: string;
+  position: UserPosition;
+  level: UserLevel;
+  techStack: string[];
+  count: number;
+  filledCount: number;
+  requirements: string;
+};
+
+export type UserPosition =
+  // ============================================
+  // РАЗРАБОТЧИКИ (технические роли)
+  // ============================================
+  | "FRONTEND_DEVELOPER"
+  | "BACKEND_DEVELOPER"
+  | "FULLSTACK_DEVELOPER"
+  | "MOBILE_DEVELOPER"
+  | "DEVOPS_ENGINEER"
+  | "QA_ENGINEER"
+  | "SECURITY_ENGINEER"
+
+  // ============================================
+  // ДИЗАЙНЕРЫ
+  // ============================================
+  | "UI_UX_DESIGNER"
+  | "GRAPHIC_DESIGNER"
+  | "PRODUCT_DESIGNER"
+
+  // ============================================
+  // ДАННЫЕ И АНАЛИТИКА
+  // ============================================
+  | "DATA_ANALYST"
+  | "DATA_SCIENTIST"
+  | "DATA_ENGINEER"
+
+  // ============================================
+  // УПРАВЛЕНИЕ
+  // ============================================
+  | "PROJECT_MANAGER"
+  | "PRODUCT_OWNER"
+  | "SCRUM_MASTER"
+  | "TEAM_LEAD"
+  | "TECH_LEAD"
+
+  // ============================================
+  // МЕНТОРСТВО
+  // ============================================
+  | "MENTOR"
+  | "TECH_MENTOR"
+
+  // ============================================
+  // АНАЛИТИКА И ТРЕБОВАНИЯ
+  // ============================================
+  | "BUSINESS_ANALYST"
+  | "SYSTEMS_ANALYST"
+
+  // ============================================
+  // ДОКУМЕНТАЦИЯ И КОНТЕНТ
+  // ============================================
+  | "TECHNICAL_WRITER"
+  | "CONTENT_MANAGER"
+
+  // ============================================
+  // МАРКЕТИНГ
+  // ============================================
+  | "MARKETING_SPECIALIST"
+  | "SEO_SPECIALIST"
+
+  // ============================================
+  // ПОДДЕРЖКА
+  // ============================================
+  | "SUPPORT_ENGINEER"
+  | "CUSTOMER_SUCCESS";
+
+
+
+  
 export interface ProjectCreate {
   name: string;
   description: string;
   techStack: string;
+  area:string,
   githubRepo?: string;
   liveUrl?: string;
   requiredRoles: Omit<DeveloperRoleReqiuredForProject, "id">[];
@@ -178,44 +240,35 @@ export interface ProjectStatusChange {
   pauseReason: string;
 }
 
-export type TaskArea =
-  | "Frontend"
-  | "Mobile"
-  | "Desktop"
-  | "SPA"
-  | "PWA"
-  | "UI/UX"
-  | "Backend"
-  | "DevOps"
-  | "Cloud"
-  | "CI/CD"
-  | "Security"
-  | "AI"
-  | "MachineLearning"
-  | "DataScience"
-  | "BigData"
-  | "Analytics"
-  | "GameDev"
-  | "QA"
-  | "Automation"
-  | "Blockchain";
 
 export type DetailedProject =
   | DeveloperProjectsDetails
   | TeamleadProjectsDetails
   | MentorProjectsDetails;
 
-export type DeveloperRequirement = {
-  id: string;
-  role: string;
-  level: Level;
-  techStack: TechStack[];
-  count: number;
-  requirements: string;
-};
+
+
 export type Link = {
     name: string;
     link: string;
     id: string;
     projectId: string | null;
+}
+
+
+
+export interface RatingCriteria {
+  id: string;
+  label: string;
+  description: string;
+  icon: React.ReactNode;
+  value: number;
+}
+
+export interface DeveloperRating {
+  userId: string;
+  teamleadId: string;
+  projectId: string;
+  criteria: Record<string, number>;
+  teamleadReview: string;
 }

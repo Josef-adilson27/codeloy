@@ -5,7 +5,7 @@ import {
   useDeleteAllNotifications,
   useDeleteNotification,
 } from "@/api/notification/notification.hooks";
-import { NotificationType } from "@/types/notification";
+
 import {
   createContext,
   useContext,
@@ -20,6 +20,8 @@ import { toast } from "sonner";
 interface TaskBoardContextType {
   isTaskMenuOpen: boolean;
   setIsTaskMenuOpen: (value: boolean) => void;
+  taskId: string | null;
+  setTaskId: (value: string | null) => void;
 }
 
 const TaskBoardContext = createContext<TaskBoardContextType | undefined>(
@@ -27,9 +29,10 @@ const TaskBoardContext = createContext<TaskBoardContextType | undefined>(
 );
 
 export const TaskBoardProvider = ({ children }: { children: ReactNode }) => {
-
   const [isTaskMenuOpen, setIsTaskMenuOpen] = useState(false);
-  const value: TaskBoardContextType = { isTaskMenuOpen, setIsTaskMenuOpen };
+  const [taskId, setTaskId] = useState<string | null>(null);
+
+  const value: TaskBoardContextType = { isTaskMenuOpen, setIsTaskMenuOpen,taskId,setTaskId };
 
   return (
     <TaskBoardContext.Provider value={value}>

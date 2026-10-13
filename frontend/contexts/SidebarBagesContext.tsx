@@ -1,0 +1,140 @@
+// contexts/SidebarContext.tsx
+'use client';
+
+import {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useMemo,
+  useEffect,
+} from 'react';
+
+import { useGetJoinRequests } from '@/api/join_requests/requests.hooks';
+import { useGetJoinInvitations } from '@/api/join_invitations/inviting.hooks';
+import { useGetUserNotifications } from '@/api/notification/notification.hooks';
+import { useAppUserData } from './AppUserDataContext';
+
+// ============================================
+// ТИПЫ
+// ============================================
+interface SidebarData {
+  // Уведомления
+  notificationsCount: number;
+  joinRequestsCount: number;
+  joinInvitationsCount: number;
+  allNotificationsCount: number;
+
+  // Вакансии
+  vacanciesCount: number;
+
+  // Полигон
+  polygonCount: number;
+
+  // Голосования
+  votesCount: number;
+
+  // GitHub (если нужно)
+  githubCount?: number;
+}
+
+interface SidebarContextType {
+  data: SidebarData;
+  isLoading: boolean;
+  refetch: () => void;
+}
+
+// ============================================
+// КОНТЕКСТ
+// ============================================
+const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
+
+// ============================================
+// ПРОВАЙДЕР
+// ============================================
+export const SidebarProvider = ({ children }: { children: ReactNode }) => {
+  const { user } = useAppUserData();
+
+  // ---------- Данные для счетчиков ----------
+  const { data: joinRequestsData, refetch: refetchJoinRequests } =
+    useGetJoinRequests();
+  const { data: invitationsData, refetch: refetchInvitations } =
+    useGetJoinInvitations();
+  const { data: notificationsData, refetch: refetchNotifications } =
+    useGetUserNotifications();
+
+  // ---------- Состояние для ручных счетчиков ----------
+  const [polygonCount, setPolygonCount] = useState(0);
+  const [votesCount, setVotesCount] = useState(0);
+  const [vacanciesCount, setVacanciesCount] = useState(0);
+
+  // ---------- Вычисляем счетчики ----------
+  const data = useMemo<SidebarData>(() => {
+    // 1. Заявки на вступление (PENDING из бека)
+    const joinRequests = Array.isArray(joinRequestsData) ? joinRequestsData : [];
+    const joinRequestsCount= joinRequests.length 
+    // 2. Приглашения (PENDING из бека)
+    const invitations = Array.isArray(invitationsData) ? invitationsData : [];
+    const joinInvitationsCount = invitations.length
+    // 3. Уведомления 
+    const notifications = Array.isArray(notificationsData)
+      ? notificationsData
+      : [];
+    const notificationsCount = notifications.length;
+
+    // 4. Общее количество
+    const allNotificationsCount =
+      joinRequestsCount + joinInvitationsCount + notificationsCount;
+
+    return {
+      notificationsCount,
+      joinRequestsCount,
+      joinInvitationsCount,
+      allNotificationsCount,
+      vacanciesCount,
+      polygonCount,
+      votesCount,
+    };
+  }, [
+    joinRequestsData,
+    invitationsData,
+    notificationsData,
+    vacanciesCount,
+    polygonCount,
+    votesCount,
+  ]);
+
+  // ---------- Метод обновления ----------
+  const refetch = () => {
+    refetchJoinRequests();
+    refetchInvitations();
+    refetchNotifications();
+  };
+
+  // ---------- Значение контекста ----------
+  const value = useMemo(
+    () => ({
+      data,
+      isLoading: false,
+      refetch,
+    }),
+    [data],
+  );
+
+  return (
+    <SidebarContext.Provider value={value}>
+      {children}
+    </SidebarContext.Provider>
+  );
+};
+
+// ============================================
+// ХУК
+// ============================================
+export const useSidebar = () => {
+  const context = useContext(SidebarContext);
+  if (!context) {
+    throw new Error('useSidebar must be used within SidebarProvider');
+  }
+  return context;
+};

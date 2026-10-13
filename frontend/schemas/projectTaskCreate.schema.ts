@@ -1,43 +1,45 @@
-// schemas/task.schema.ts
+import {
+  TaskArea,
+  TaskPriority,
+  TaskStatus,
+  TaskType,
+} from "@/api/taskboard/types";
 import { z } from "zod";
 
-// ============================================
-// ENUM'ы для валидации
-// ============================================
 const TaskStatusEnum = z.enum([
-  "backlog",
-  "todo",
-  "in_progress",
-  "review",
-  "completed",
-  "overdue",
-  "deferred",
-]);
+  "BACKLOG",
+  "TODO",
+  "IN_PROGRESS",
+  "REVIEW",
+  "COMPLETED",
+  "OVERDUE",
+  "DEFERRED",
+]) satisfies z.ZodType<TaskStatus>;
 
-const TaskPriorityEnum = z.enum(["low", "medium", "high", "urgent"]);
+const TaskPriorityEnum = z.enum([
+  "LOW",
+  "MEDIUM",
+  "HIGH",
+  "URGENT",
+]) satisfies z.ZodType<TaskPriority>;
+
 const TaskAreaEnum = z.enum([
-  "Frontend",
-  "Mobile",
-  "Desktop",
-  "SPA",
-  "PWA",
-  "UI/UX",
-  "Backend",
-  "DevOps",
-  "Cloud",
-  "CI/CD",
-  "Security",
-  "AI",
-  "MachineLearning",
-  "DataScience",
-  "BigData",
-  "Analytics",
-  "GameDev",
+  "FRONTEND",
+  "BACKEND",
+  "DEVOPS",
   "QA",
-  "Automation",
-  "Blockchain",
-]);
-const TaskTypeEnum = z.enum(["bug", "task", "epic", "research"]);
+  "SECURITY",
+  "MOBILE",
+  "AI",
+  "ANALYTICS",
+]) satisfies z.ZodType<TaskArea>;
+
+const TaskTypeEnum = z.enum([
+  "BUG",
+  "TASK",
+  "EPIC",
+  "RESEARCH",
+]) satisfies z.ZodType<TaskType>;
 
 export const projectTaskCreateSchema = z.object({
   title: z
@@ -50,26 +52,7 @@ export const projectTaskCreateSchema = z.object({
     .min(10, "Описание должно содержать минимум 10 символов")
     .max(1000, "Описание не должно превышать 1000 символов"),
 
-
-  technologies: z.string().optional(),
-
-
-  links: z
-    .string()
-    .optional()
-    .transform((val) =>
-      val
-        ? val
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean)
-        : [],
-    ),
-
-  commentsCount: z.number().default(0).optional(),
-  attachmentsCount: z.number().default(0).optional(),
-
-  priority: TaskPriorityEnum.default("medium"),
+  priority: TaskPriorityEnum,
 
   status: TaskStatusEnum,
 
@@ -77,35 +60,19 @@ export const projectTaskCreateSchema = z.object({
 
   type: TaskTypeEnum,
 
-  assignee: z
-    .string()
-    .optional()
-    .transform((val) => (val === "" ? undefined : val)),
+assigneeId: z.string().nullable().optional(),
 
   dueDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Неверный формат даты (ГГГГ-ММ-ДД)")
     .optional()
     .or(z.literal(""))
-    .transform((val) => (val === "" ? undefined : val)),
-
-  estimatedHours: z
-    .string()
-    .regex(/^\d+(\.\d{1,2})?$/, "Введите число (например: 2.5)")
-    .optional()
-    .or(z.literal(""))
-    .transform((val) =>
-      val === undefined || val === "" ? undefined : parseFloat(val),
-    ),
+    .transform((val) => (val === "" ? undefined : val))
+    .optional(),
 });
 
-// ============================================
-// ВЫВОД ТИПА
-// ============================================
 export type TaskFormData = z.infer<typeof projectTaskCreateSchema>;
 
-// ============================================
-// ДЛЯ ОБНОВЛЕНИЯ ЗАДАЧИ (все поля опциональны)
-// ============================================
-export const projectTaskUpdateSchema = projectTaskCreateSchema.partial();
-export type TaskUpdateFormData = z.infer<typeof projectTaskUpdateSchema>;
+export const projectTaskEditSchema = projectTaskCreateSchema.partial();
+
+export type TaskEditFormData = z.infer<typeof projectTaskEditSchema>;

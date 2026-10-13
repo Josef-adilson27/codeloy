@@ -1,40 +1,32 @@
 import React from "react";
 import EmptyState from "../EmptyState";
-import { Project } from "@/types/project";
 
 import Link from "next/link";
 import ProjectCard from "@/components/common/cards/filterList/ProjectCard";
 import { LuFolderGit } from "react-icons/lu";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { usePagination } from "@/hooks/usePagination";
-import { Pagination } from "@/components/common/Pagination";
+
+import { usePagination } from "@/components/filter_searching/usePagination";
+import { Pagination } from "@/components/filter_searching/Pagination";
+import { Project } from "@/api/project/types";
 
 interface ProjectsSearchingListProps {
   projects: Project[];
   isFetching: boolean;
   clearAllFilters: () => void;
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  disabled?: boolean;
 }
 
 export const ProjectsSearchingList = ({
   projects,
   isFetching,
   clearAllFilters,
+  page,
+  totalPages,
+  onPageChange,
 }: ProjectsSearchingListProps) => {
-  const {
-    currentItems,
-    currentPage,
-    totalPages,
-    totalItems,
-    goToPage,
-    nextPage,
-    prevPage,
-    hasNextPage,
-    hasPrevPage,
-  } = usePagination({
-    items: projects,
-    itemsPerPage: 10,
-  });
-
   if (projects.length === 0) {
     return (
       <EmptyState
@@ -50,7 +42,7 @@ export const ProjectsSearchingList = ({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-white">
-          Найдено проектов: {totalItems}
+          Найдено проектов: {projects.length}
         </h2>
       </div>
       {/* Список проектов */}
@@ -64,12 +56,10 @@ export const ProjectsSearchingList = ({
 
       <div className="flex justify-center ">
         <Pagination
-          currentPage={currentPage}
+          page={page}
           totalPages={totalPages}
-          onPageChange={goToPage}
-          totalItems={totalItems}
-          itemsPerPage={10}
-          className="pt-4"
+          onPageChange={onPageChange}
+          disabled={isFetching}
         />
       </div>
     </div>

@@ -1,15 +1,7 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  UseQueryResult,
-} from "@tanstack/react-query";
-
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { projectsApi } from "./project";
-
 import { toast } from "sonner";
 import { GetFilteredProjects, Project, ProjectCreate } from "./types";
-import { User } from "../auth/types";
 
 export function useCreateProject() {
   const queryClient = useQueryClient();
@@ -48,6 +40,19 @@ export function useUpdateProject() {
     onError: (error: Error) => {
       toast.error(error.message || "Ошибка при обновлении проекта");
       console.error("❌ Update project error:", error);
+    },
+  });
+}
+
+export function useTeamleadSetRatingForDeveloper() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: projectsApi.teamleadSetRatingForDeveloper,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Ошибка");
     },
   });
 }
@@ -113,14 +118,14 @@ export function useGetProjectsByFilters(
 }
 
 export function useGetProjectById(id: string) {
-  return useQuery< Project>({
-    queryKey: ["get_project_by_Id"],
+  return useQuery<Project>({
+    queryKey: ["get_project_by_Id", id],
     queryFn: () => projectsApi.getProjectById(id),
     staleTime: 5 * 60 * 1000,
+    gcTime: 60 * 1000,
     enabled: !!id,
   });
 }
-
 
 export function useKickOutUser() {
   const queryClient = useQueryClient();
@@ -137,10 +142,25 @@ export function useKickOutUser() {
   });
 }
 
-export function useLeftPorject() {
+export function useLeavePorjectAsDevelope() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: projectsApi.leftProject,
+    mutationFn: projectsApi.leaveProjectAsDeveloper,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["project"] });
+      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
+      toast.info("Вы ушли из проекта");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Ошибка");
+    },
+  });
+}
+
+export function useLeavePorjectAsTeamlead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: projectsApi.leaveProjectAsTeamlead,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["project"] });
       queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });

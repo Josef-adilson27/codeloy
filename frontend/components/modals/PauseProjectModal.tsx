@@ -3,12 +3,13 @@ import { useState } from "react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { useChangeProjectsStatus } from "@/api/project/project.hooks";
 import { ModalPropsMap, useModal } from "@/contexts/ModalContext";
-import { useProjects } from "@/contexts/ProjectContext";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+import ModalWrapper from "./ModalWrapper";
 
 type Props = ModalPropsMap["pauseProject"] & { onClose: () => void };
 
 export const PauseProjectModal = ({ onClose }: Props) => {
-  const { activeProject } = useProjects();
+  const { activeProject } = useAppUserData();
   const [pauseReason, setPauseReason] = useState("");
 
   const changeProjectStatus = useChangeProjectsStatus();
@@ -30,7 +31,6 @@ export const PauseProjectModal = ({ onClose }: Props) => {
         status: "ACTIVE",
         pauseReason: pauseReason,
       });
-
       onClose();
     }
   };
@@ -41,8 +41,8 @@ export const PauseProjectModal = ({ onClose }: Props) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center  backdrop-blur-sm">
-      <div className=" card-modal animate-fade-zoom flex flex-col gap-5 rounded-2xl p-6 max-w-md w-full ">
+    <ModalWrapper onClose={onClose}>
+      <div className="max-w-md w-full  flex flex-col gap-5 ">
         <h3 className="text-lg font-semibold text-white">Подтверждение</h3>
 
         {activeProject?.status == "ACTIVE" ? (
@@ -56,7 +56,7 @@ export const PauseProjectModal = ({ onClose }: Props) => {
               placeholder="Укажите причину приостановки проекта..."
               value={pauseReason}
               onChange={(e) => setPauseReason(e.target.value)}
-              className="bg-gray-800/50 rounded-lg p-3 text-white placeholder:text-gray-500 border border-gray-700 focus:outline-none focus:border-blue-500 resize-none"
+              className="bg-gray-800/50 rounded-lg p-3 w-full text-white placeholder:text-gray-500 border border-gray-700 focus:outline-none focus:border-blue-500 resize-none"
               rows={4}
             />
           </>
@@ -92,6 +92,6 @@ export const PauseProjectModal = ({ onClose }: Props) => {
           </PrimaryButton>
         </div>
       </div>
-    </div>
+    </ModalWrapper>
   );
 };

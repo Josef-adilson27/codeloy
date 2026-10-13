@@ -43,11 +43,8 @@ export const PrimaryTextarea = ({
         rows={rows}
         maxLength={maxLength}
         className={`
-            w-full px-4 py-3 rounded-xl bg-gray-800/50 text-white  ${className}
-            border ${error ? "border-red-500" : "border-gray-700"}
-            focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20
-            transition-all placeholder:text-gray-500 resize-none
-            disabled:opacity-50 disabled:cursor-not-allowed
+          ${className}
+           input-primary
           `}
         value={value}
         {...props}

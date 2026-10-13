@@ -1,0 +1,60 @@
+/* app/styles/components/buttons.css */
+@layer components {
+  .btn-base {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .btn-base:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Красные кнопки */
+  .btn-red-secondary {
+    background: var(--button-red-bg);
+    border: solid 1px var(--button-red-border);
+    color: var(--text-red);
+    cursor: pointer;
+  }
+
+  .btn-red-primary {
+    background: oklch(58.6% 0.253 17.585);
+    border-color: oklch(58.6% 0.253 17.585);
+    color: white;
+  }
+
+  .btn-red-primary:hover {
+    background: oklch(63.6% 0.253 17.585);
+    border-color: oklch(63.6% 0.253 17.585);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+  }
+
+  /* Синие кнопки */
+  .btn-blue-secondary {
+    background: var(--button-blue-bg);
+    border: solid 1px var(--button-blue-border);
+    color: var(--text-blue);
+    cursor: pointer;
+  }
+
+  .btn-blue-primary {
+    background: oklch(54.6% 0.245 262.881);
+    border-color: oklch(54.6% 0.245 262.881);
+    color: white;
+  }
+}

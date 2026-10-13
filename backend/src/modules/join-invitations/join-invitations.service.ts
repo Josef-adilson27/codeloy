@@ -10,9 +10,9 @@ import { UpdateJoinInvitigDto } from './dto/update-join-invitig.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notification.service';
 import { UserJwtType } from '../auth/user.types.ts/user.types';
-import { UserPosition } from '@prisma/client';
-import { Level } from '../project/dto/create-project.dto';
+
 import { JoinInvitationResponseDto } from './dto/response-join-inviting.dto';
+import { JoinRequestStatus, UserPosition } from '@prisma/client';
 
 @Injectable()
 export class JoinInvitationsService {
@@ -21,6 +21,9 @@ export class JoinInvitationsService {
     private notificationsService: NotificationsService,
   ) {}
 
+  // ============================================
+  // 2. ТИМЛИД СОЗДАЕТ ПРИГЛАШЕНИЕ НА ПРОЕКТ НА РОЛЬ
+  // ============================================
   async createInvitationByTeamlead(
     user: UserJwtType,
     data: CreateJoinInvitigDto,
@@ -44,7 +47,7 @@ export class JoinInvitationsService {
           status: true,
           currentTeamCount: true,
           maxTeamCount: true,
-          teamleadCreatorId: true,
+          teamleadId: true,
           requiredRoles: true,
         },
       });
@@ -54,12 +57,12 @@ export class JoinInvitationsService {
       }
 
       // ---------- 3. Проверяем, что пользователь — тимлид ----------
-      if (project.teamleadCreatorId !== teamleadId) {
+      if (project.teamleadId !== teamleadId) {
         throw new ForbiddenException('Только тимлид может приглашать');
       }
 
       // ---------- 4. Проверяем, что приглашаемый не тимлид ----------
-      if (project.teamleadCreatorId === developerId) {
+      if (project.teamleadId === developerId) {
         throw new BadRequestException('Нельзя пригласить тимлида');
       }
 
@@ -175,79 +178,174 @@ export class JoinInvitationsService {
   }
 
   // ============================================
+  // 2. ТИМЛИД СОЗДАЕТ ПРИГЛАШЕНИЕ НА ПРОЕКТ  ПО ГОЛОСУЕМОМУ ПРОЕКТУ
+  // ============================================
+  async createInvitationsByTeamleadForVotingProject(data: {
+    projectId: string;
+    acceptedDeveloperIds: string[];
+    senderId: string; // тимлид, запустивший проект
+    projectTitle: string; // для текста сообщения
+    userPosition?: UserPosition; // роль, на которую приглашают (по умолчанию DEVELOPER)
+  }) {
+      const {
+    projectId,
+    acceptedDeveloperIds,
+    senderId,
+    projectTitle,
+    userPosition = 'DEVELOPER' as UserPosition,
+  } = data;
+
+  if (acceptedDeveloperIds.length === 0) {
+    return { count: 0 };
+  }
+
+  const invitations = acceptedDeveloperIds.map((receiverId) => ({
+    receiverId,
+    senderId,
+    projectId,
+    userPosition,
+    message: `🎉 Вас приглашают в команду проекта "${projectTitle}". Примите приглашение, чтобы присоединиться.`,
+    status: 'PENDING' as JoinRequestStatus,
+  }));
+
+  const result = await this.prisma.joinInvitation.createMany({
+    data: invitations,
+    skipDuplicates: true,
+  });
+
+  return { count: result.count };
+
+
+  }
+
+  // ============================================
   // 2. РАЗРАБОТЧИК ПРИНИМАЕТ ПРИГЛАШЕНИЕ
   // ============================================
 
   async acceptInvitationByDeveloper(invitationId: string) {
     return this.prisma.$transaction(async (tx) => {
-      // 1. Находим заявку
+      // ============================================
+      // 1. Находим приглашение
+      // ============================================
       const invitation = await tx.joinInvitation.findUnique({
         where: { id: invitationId },
         include: {
-          receiver: true,
-          project: true,
+          receiver: {
+            select: {
+              id: true,
+              name: true,
+              level: true,
+              role: true,
+            },
+          },
+          project: {
+            select: {
+              id: true,
+              name: true,
+              description: true,
+              status: true,
+              currentTeamCount: true,
+              maxTeamCount: true,
+            },
+          },
         },
       });
 
       if (!invitation) {
-        throw new NotFoundException('Заявка не найдена');
+        throw new NotFoundException('Приглашение не найдено');
       }
 
       const developerId = invitation.receiver.id;
       const developerName = invitation.receiver.name;
       const developerLevel = invitation.receiver.level;
       const developerRole = invitation.receiver.role;
-      const projectName = invitation.project.name;
-      // 2. Проверяем статус
+      const project = invitation.project;
+      const projectId = project.id;
+      const projectName = project.name;
+
+      // ============================================
+      // 2. Проверяем статус приглашения
+      // ============================================
       if (invitation.status === 'ACCEPTED') {
-        throw new BadRequestException('Заявка уже принята');
+        throw new BadRequestException('Приглашение уже принято');
       }
       if (invitation.status === 'REJECTED') {
-        throw new BadRequestException('Заявка уже отклонена');
+        throw new BadRequestException('Приглашение уже отклонено');
       }
       if (invitation.status === 'CANCELLED') {
-        throw new BadRequestException('Заявка отменена');
+        throw new BadRequestException('Приглашение отменено');
       }
 
-      const project = invitation.project;
-
-      // 4. Проверяем, что проект активен
+      // ============================================
+      // 3. Проверяем, что проект активен
+      // ============================================
       if (project.status !== 'ACTIVE') {
         throw new BadRequestException('Проект не активен');
       }
 
-      // 5. Проверяем, есть ли место
+      // ============================================
+      // 4. Проверяем, есть ли место в проекте
+      // ============================================
       if (project.currentTeamCount >= project.maxTeamCount) {
         throw new BadRequestException('В проекте нет свободных мест');
       }
 
-      // 6. Проверяем, не участник ли уже
+      // ============================================
+      // 5. Проверяем, что пользователь уже не участник
+      // ============================================
       const existingParticipant = await tx.projectParticipant.findUnique({
         where: {
           projectId_userId: {
-            projectId: invitation.projectId,
+            projectId: projectId,
             userId: developerId,
           },
         },
       });
 
       if (existingParticipant) {
-        throw new BadRequestException('Пользователь уже в проекте');
+        throw new BadRequestException('Вы уже участвуете в этом проекте');
       }
 
-      // 9. Обновляем статус заявки
+      // ============================================
+      // 6.  Находим роль, на которую приглашают
+      // ============================================
+      const targetRole = await tx.projectRequiredRole.findFirst({
+        where: {
+          projectId: projectId,
+          position: invitation.userPosition,
+          level: developerLevel,
+        },
+      });
+
+      if (!targetRole) {
+        throw new BadRequestException(
+          `Роль "${invitation.userPosition}" (${developerLevel}) не найдена в проекте`,
+        );
+      }
+
+      if (targetRole.count <= 0) {
+        throw new BadRequestException(
+          `Нет свободных мест на роль "${invitation.userPosition}" (${developerLevel})`,
+        );
+      }
+
+      // ============================================
+      // 7. Обновляем статус приглашения
+      // ============================================
       await tx.joinInvitation.update({
         where: { id: invitationId },
         data: {
           status: 'ACCEPTED',
-          message: `Заявка от ${developerName} одобрена`,
+          message: `Приглашение принято пользователем ${developerName}`,
         },
       });
 
-      // 10. Добавляем пользователя в проект
+      // ============================================
+      // 8. Добавляем пользователя в проект
+      // ============================================
       await tx.projectParticipant.create({
         data: {
-          projectId: invitation.projectId,
+          projectId: projectId,
           userId: developerId,
           position: invitation.userPosition,
           level: developerLevel,
@@ -256,63 +354,81 @@ export class JoinInvitationsService {
         },
       });
 
-      // 11. Увеличиваем счетчик участников
+      // ============================================
+      // 9. Увеличиваем счетчик участников
+      // ============================================
       await tx.project.update({
-        where: { id: invitation.projectId },
+        where: { id: projectId },
         data: {
           currentTeamCount: {
             increment: 1,
           },
         },
       });
-       
-      // 12. Создаем детали разработчика
-      // ---------- 10.  Создаем или обновляем developerProjectsDetails  если  разаработчик раньше покинул проект ----------
+
+      // ============================================
+      // 10. УМЕНЬШАЕМ filledCount В ТАБЛИЦЕ РОЛЕЙ (занимаем место)
+      // ============================================
+      await tx.projectRequiredRole.update({
+        where: { id: targetRole.id },
+        data: {
+          filledCount: {
+            decrement: 1,
+          },
+        },
+      });
+
+      // ============================================
+      // 11. Создаем или обновляем developerProjectsDetails
+      // ============================================
       const existingDetails = await tx.developerProjectsDetails.findFirst({
         where: {
           developer_UserId: developerId,
-          developer_ProjectId: invitation.projectId,
+          developer_ProjectId: projectId,
         },
       });
 
       if (existingDetails) {
-        //  Обновляем существующую запись
         await tx.developerProjectsDetails.update({
-          where: {
-            id: existingDetails.id,
-          },
+          where: { id: existingDetails.id },
           data: {
-            developer_UserId: developerId,
-            developer_ProjectId: invitation.projectId,
             developer_ProjectName: projectName,
             developer_ProjectDescription: project.description,
             developer_UserStatus: 'ACTIVE',
           },
         });
       } else {
-        //  Создаем новую запись
         await tx.developerProjectsDetails.create({
           data: {
             developer_UserId: developerId,
-            developer_ProjectId: invitation.projectId,
+            developer_ProjectId: projectId,
             developer_ProjectName: projectName,
-            developer_ProjectDescription: project.description,
+            developer_ProjectDescription: project.description || '',
             developer_UserStatus: 'ACTIVE',
           },
         });
       }
- 
-   
 
+      // ============================================
+      // 12. Отправляем уведомления
+      // ============================================
+      await this.notificationsService.acceptInvitationByDeveloper_notification(
+        invitationId,
+      );
+
+      // ============================================
+      // 13. Возвращаем результат
+      // ============================================
       return {
         success: true,
-        message: `Пользователь ${developerName} принят в проект`,
+        message: `Вы успешно присоединились к проекту "${projectName}"`,
         data: {
-          projectId: invitation.projectId,
-          projectName: project.name,
+          projectId: projectId,
+          projectName: projectName,
           userName: developerName,
           role: developerRole,
           level: developerLevel,
+          position: invitation.userPosition,
         },
       };
     });
@@ -344,7 +460,9 @@ export class JoinInvitationsService {
         status: 'REJECTED',
       },
     });
-   await this.notificationsService.rejectInvitationByDeveloper_notification(invitationId)
+    await this.notificationsService.rejectInvitationByDeveloper_notification(
+      invitationId,
+    );
     return {
       success: true,
       message: 'Приглашение отклонено',
@@ -386,5 +504,4 @@ export class JoinInvitationsService {
     });
     return invitations;
   }
-
 }

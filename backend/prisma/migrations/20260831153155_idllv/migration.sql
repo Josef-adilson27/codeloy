@@ -1,2 +1,0 @@
--- AlterTable
-ALTER TABLE "join_invitation" ADD COLUMN     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
