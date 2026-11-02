@@ -18,6 +18,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { RegisterDto } from './dto/register-auth.dto';
 import { UserJwtType } from './user.types.ts/user.types';
+import { UsersService } from '../user/user.service';
 
 // поправь пути импортов выше под структуру своего проекта
 
@@ -30,6 +31,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly mailService: MailService,
     private readonly configService: ConfigService,
+    private readonly usersService: UsersService,
   ) {}
 
   async createUser(registerDto: RegisterDto) {
@@ -59,18 +61,14 @@ export class AuthService {
   }
 
   async getCurrentUser(userId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-    });
+    const user = await this.usersService.findById(userId);
 
     if (!user) {
       throw new NotFoundException(`User with id "${userId}" not found`);
     }
 
-    const { passwordHash, ...userWithoutSensitiveData } = user;
-
     return {
-      user: userWithoutSensitiveData,
+      user,
     };
   }
 

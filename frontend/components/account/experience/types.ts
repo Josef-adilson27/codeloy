@@ -1,9 +1,9 @@
 // types/experience.types.ts
 
-export type ExperienceType = 'current' | 'past';
+
 
 export type UserExperienceType = {
-  id: string;
+  id?: string;
   companyName: string;
   companyLogo?: string;      // Загруженный пользователем
   companyUrl?: string;       // Сайт компании (для Clearbit/Favicon)

@@ -15,6 +15,7 @@ import { Project, ProjectSideLink } from "@/api/project/types";
 import ForCertainRole from "../common/ForCertainRole";
 
 export const LinksNav = ({ activeProject }: { activeProject: Project }) => {
+  
   const { openModal } = useModal();
 
   const handleOpen = () => {

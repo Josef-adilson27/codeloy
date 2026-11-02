@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-
 import { usersApi } from "./user";
 import { User, UserRole } from "../auth/types";
-import { GetFilteredUsers } from "./types";
+import {
 
+  GetFilteredUsers,
 
+} from "./types";
+import { UserExperienceType } from "@/components/account/experience/types";
 
 export function useGetUsersByFilters(
   activeTab: string,
@@ -69,7 +71,6 @@ export function UseGetUserNotifications() {
   });
 }
 
-
 export function useUpdateUserProfile() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -90,10 +91,43 @@ export function useDeleteUserAccount() {
 }
 
 
-export function useUserVideos() {
-  return useQuery({
-    queryKey: ["get_user_notifications"],
-    queryFn: usersApi.getUserNotifications,
-    staleTime: 5 * 60 * 1000,
+export const useCreateExperience = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: usersApi.createExperience,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["experience"] });
+    },
+  });
+};
+
+export function useUpdateExperience() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: usersApi.updateExperience,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["experience"] });
+    },
   });
 }
+
+export function useDeleteExperience() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: usersApi.deleteExperience,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["experience"] });
+    },
+  });
+}
+
+export function useGetExperience() {
+  return useQuery({
+    queryKey: ["experience"],
+    queryFn: () => usersApi.getExperience(),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 60 * 1000,
+  });
+}
+
+

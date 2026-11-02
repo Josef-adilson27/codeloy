@@ -18,7 +18,7 @@ import { MailService } from '../mail/mail.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [JwtStrategy,UsersService,AuthService,MailService],
+  providers: [JwtStrategy,UsersService,AuthService,MailService,UsersService],
   exports: [],
 })
 export class AuthModule {}

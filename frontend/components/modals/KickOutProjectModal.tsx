@@ -15,7 +15,7 @@ export const KickOutProjectModal = ({ memberId, onClose }: Props) => {
   const { activeProject } = useAppUserData();
 
   const [kickOutReason, setkickOutReason] = useState<string>("");
-  console.log(memberId);
+
   const kickOut = useKickOutUser();
   const handleUserRemoveFromProject = () => {
     kickOut.mutate({

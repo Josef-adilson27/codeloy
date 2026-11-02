@@ -1,69 +1,67 @@
 // components/profile/experience/UserExperience.tsx
 "use client";
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { ExperienceSectionHeader } from "./ExperienceSectionHeader";
-import { ExperienceEmpty } from "./ExperienceEmpty";
-import { ExperienceList } from "./ExperienceList";
-import { ExperienceForm } from "./ExperienceForm";
+import { ExperienceFormModal } from "../../modals/ExperienceFormModal";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
-import { useUpdateUserProfile } from "@/api/user/user.hooks";
+import {
+  useCreateExperience,
+  useDeleteExperience,
+  useGetExperience,
+  useUpdateExperience,
+  useUpdateUserProfile,
+} from "@/api/user/user.hooks";
 import { UserExperienceType } from "./types";
 import { ExperienceFormValues } from "@/schemas/experience.schema";
+import { ExperienceList } from "./ExperienceList";
+import { useModal } from "@/contexts/ModalContext";
 
-interface UserExperienceProps {
-  isOwner?: boolean;
-}
+export const UserExperience = () => {
+  const createExperience = useCreateExperience();
+  const updateExperience = useUpdateExperience();
+  const deleteExperience = useDeleteExperience();
+  const { data: experienceData } = useGetExperience();
 
-export const UserExperience = ({ isOwner = true }: UserExperienceProps) => {
+  const isPending =
+    updateExperience.isPending ||
+    createExperience.isPending ||
+    deleteExperience.isPending;
 
-  const { user } = useAppUserData();
-  const updateUserProfile = useUpdateUserProfile();
+  const [experiences, setExperiences] = useState<UserExperienceType[]>([]);
 
-  const [experiences, setExperiences] = useState<UserExperienceType[]>(
-    user?.experiences || [],
-  );
+  useEffect(() => {
+    if (experienceData) {
+      setExperiences(experienceData);
+    }
+  }, [experienceData]);
 
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const { openModal, closeModal } = useModal();
+
   const [editingExperience, setEditingExperience] =
     useState<UserExperienceType | null>(null);
 
-  const handleAdd = () => {
-    setEditingExperience(null);
-    setIsFormOpen(true);
-  };
-
-  const handleEdit = (exp: UserExperienceType) => {
-    setEditingExperience(exp);
-    setIsFormOpen(true);
+  const handleEdit = (exp: UserExperienceType, id: string) => {
+    setEditingExperience({ ...exp, id });
+    openModal("experienceFormModal", {
+      onSave: handleSave,
+      experience: experiences[0],
+    });
   };
 
   const handleClose = () => {
-    setIsFormOpen(false);
     setEditingExperience(null);
+    closeModal("experienceFormModal");
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Удалить запись об опыте работы?")) return;
-
-    const updated = experiences.filter((e) => e.id !== id);
-    setExperiences(updated);
-
-    try {
-      await updateUserProfile.mutateAsync({ experiences: updated });
-      toast.success("Запись удалена");
-    } catch (error) {
-      // Откат при ошибке
-      setExperiences(experiences);
-      toast.error("Не удалось удалить запись");
-    }
+    await deleteExperience.mutateAsync(id);
   };
 
   const handleSave = async (data: ExperienceFormValues) => {
-    const newExperience: UserExperienceType = {
-      id: editingExperience?.id || crypto.randomUUID(),
+    const newData: UserExperienceType = {
+      id: editingExperience?.id || undefined,
       companyName: data.companyName,
       companyUrl: data.companyUrl || undefined,
       companyLogo: data.companyLogo || undefined,
@@ -81,58 +79,29 @@ export const UserExperience = ({ isOwner = true }: UserExperienceProps) => {
         : [],
     };
 
-    let updated: UserExperienceType[];
-
     if (editingExperience) {
-      // Обновление
-      updated = experiences.map((e) =>
-        e.id === editingExperience.id ? newExperience : e,
-      );
+      await updateExperience.mutateAsync(newData);
     } else {
-      // Добавление
-      const withoutCurrent = data.isCurrent
-        ? experiences.map((e) => ({ ...e, isCurrent: false }))
-        : experiences;
-      updated = [...withoutCurrent, newExperience];
+      await createExperience.mutateAsync(newData);
     }
+    handleClose();
+  };
 
-    setExperiences(updated);
-
-    try {
-      await updateUserProfile.mutateAsync({ experiences: updated });
-      toast.success(editingExperience ? "Опыт обновлён" : "Компания добавлена");
-      handleClose();
-    } catch (error) {
-      // Откат при ошибке
-      setExperiences(experiences);
-      toast.error("Не удалось сохранить");
-    }
+  const handleModal = () => {
+    setEditingExperience(null);
+    openModal("experienceFormModal", {
+      onSave: handleSave,
+      experience: experiences.length == 1 ? experiences[0] : null,
+    });
   };
 
   return (
     <div className="space-y-4">
-      {/* Заголовок */}
-      <ExperienceSectionHeader
-        count={experiences.length}
-        isOwner={isOwner}
-        onAdd={handleAdd}
-      />
-
-      {/* <ExperienceList
-          experiences={experiences}
-          isOwner={isOwner}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-        />
-    */}
-
-      {/* Форма */}
-      <ExperienceForm
-        experience={editingExperience}
-        isOpen={isFormOpen}
-        onClose={handleClose}
-        onSave={handleSave}
-        isSaving={updateUserProfile.isPending}
+      <ExperienceSectionHeader count={experiences.length} onAdd={handleModal} />
+      <ExperienceList
+        experiences={experiences ?? []}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
       />
     </div>
   );

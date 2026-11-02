@@ -1,0 +1,46 @@
+// prisma/schema.prisma
+
+model UserExperience {
+    id     String @id @default(uuid())
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    // ============================================
+    // КОМПАНИЯ
+    // ============================================
+    companyName String // "Яндекс"
+    companyLogo String? // URL логотипа (загруженный пользователем или автогенерированный)
+    companyUrl  String? // Сайт компании (для Clearbit/Favicon)
+
+    // ============================================
+    // ДОЛЖНОСТЬ
+    // ============================================
+    position String // "Senior Frontend Developer"
+    location String? // "Москва"
+
+    // ============================================
+    // ПЕРИОД РАБОТЫ
+    // ============================================
+    startDate DateTime // Дата начала
+    endDate   DateTime? // Дата окончания (null = работает сейчас)
+    isCurrent Boolean   @default(false) // 
+
+    // ============================================
+    // ОПИСАНИЕ
+    // ============================================
+    description String?  @db.Text // Что делал, какие задачи решал
+    techStack   String[] @default([]) // ["React", "TypeScript", "Node.js"]
+
+    // ============================================
+    // МЕТА
+    // ============================================
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // ============================================
+    // ИНДЕКСЫ
+    // ============================================
+    @@index([userId, isCurrent])
+    @@index([userId, startDate])
+    @@map("experiences")
+}

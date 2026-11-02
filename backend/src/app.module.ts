@@ -23,6 +23,7 @@ import { TaskboardModule } from './modules/taskboard/taskboard.module';
 import { JoinRequestsModule } from './modules/join-requests/join-requests.module';
 import { JoinInvitigsModule } from './modules/join-invitations/join-invitations.module';
 import { PhotosModule } from './modules/photos/photos.module';
+import { YouTubeVideoServiceModule } from './modules/youtube-video-service/youTubeVideo.module';
 
 const envFilePath = `.env.${process.env.NODE_ENV || 'development'}`;
 
@@ -73,6 +74,7 @@ const envFilePath = `.env.${process.env.NODE_ENV || 'development'}`;
     JoinRequestsModule,
     JoinInvitigsModule,
     PhotosModule,
+    YouTubeVideoServiceModule,
   ],
   controllers: [],
   providers: [],

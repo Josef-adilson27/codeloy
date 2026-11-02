@@ -21,8 +21,6 @@ const TaskSideMessageMenu = () => {
   const { isTaskMenuOpen, setIsTaskMenuOpen, taskId } = useTaskBoard();
   const { user } = useAppUserData();
 
-  console.log(taskId);
-
   const [inputValue, setInputValue] = useState("");
   const [replyingTo, setReplyingTo] = useState<{
     commentId: string;
@@ -56,7 +54,6 @@ const TaskSideMessageMenu = () => {
 
   const handleSendMessage = () => {
     if (!inputValue.trim() || !taskId) return;
-
 
     createCommentMutation.mutate(
       {

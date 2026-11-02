@@ -3,12 +3,10 @@ import { PrimaryButton } from "../ui/PrimaryButton";
 import { PrimaryInput } from "../ui/PrimaryInput";
 import { useForm } from "react-hook-form";
 import { FiPlusCircle } from "react-icons/fi";
-import { ModalPropsMap, useModal } from "@/contexts/ModalContext";
-
+import { ModalPropsMap } from "@/contexts/ModalContext";
 import { UseCreateProjectLink } from "@/api/project/project.hooks";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import ModalWrapper from "./ModalWrapper";
-import { MdOutlineClose } from "react-icons/md";
 
 type Props = ModalPropsMap["createTask"] & { onClose: () => void };
 

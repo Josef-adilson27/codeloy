@@ -1,7 +1,13 @@
+import { UserExperienceType } from "@/components/account/experience/types";
 import { User, UserRole } from "../auth/types";
 import { baseApi } from "../base_api/base_api";
 import { NotificationResponce } from "../notification/types";
-import { GetFilteredUsers } from "./types";
+import {
+
+  GetFilteredUsers,
+
+} from "./types";
+import { CreateUserVideo, UpdateUserVideo, YouTubeVideoResponse } from "../youTube_api/types";
 
 class UsersApi {
   private readonly baseApi: typeof baseApi;
@@ -59,6 +65,45 @@ class UsersApi {
       method: "GET",
     });
   };
+
+  createExperience = async (data: UserExperienceType) => {
+    return this.baseApi.request(`/api/users/experience`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  };
+
+  updateExperience = async (data: UserExperienceType) => {
+    const payload = {
+      companyName: data.companyName,
+      companyLogo: data.companyLogo,
+      companyUrl: data.companyUrl,
+      position: data.position,
+      location: data.location,
+      startDate: data.startDate,
+      endDate: data.endDate,
+      isCurrent: data.isCurrent,
+      description: data.description,
+      techStack: data.techStack,
+    };
+    return this.baseApi.request(`/api/users/experience/${data.id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  };
+
+  deleteExperience = async (id: string) => {
+    return this.baseApi.request(`/api/users/experience/${id}`, {
+      method: "DELETE",
+    });
+  };
+
+  getExperience = async (): Promise<UserExperienceType[]> => {
+    return this.baseApi.request(`/api/users/experience`, {
+      method: "GET",
+    });
+  };
+
 }
 
 export const usersApi = new UsersApi();

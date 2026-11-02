@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { UserCard } from "../common/cards/filterList/UserCard";
 
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { User } from "@/api/auth/types";
+import { User, UserRole } from "@/api/auth/types";
 import UsersRatingPageGrid from "../skeletons/UsersRatingPageGrid";
 
 const DeveloperList = () => {
@@ -12,7 +12,7 @@ const DeveloperList = () => {
   const limit = 5;
 
   const { data, isLoading, isFetching } = useGetUsersByFilters(
-    { role: "DEVELOPER" },
+    { role: "DEVELOPER"  },
     page,
     limit
   );

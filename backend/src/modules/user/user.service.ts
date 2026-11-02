@@ -1,16 +1,25 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Notification, Prisma, User, UserRole } from '@prisma/client';
+import {
+  Notification,
+  Prisma,
+  User,
+  UserExperience,
+  UserRole,
+} from '@prisma/client';
 import { UserFiltersDto } from './dto/user-filters.dto';
 
 import { CreateRatingDto } from './dto/developer-rating-dto';
 import { UserUpdateDto } from './dto/update-profile.dto';
+import { UpdateExperienceDto } from './dto/update-experience.dto';
+import { CreateExperienceDto } from './dto/create-experience.dto';
 
 // user/user.service.ts
 @Injectable()
@@ -90,10 +99,6 @@ export class UsersService {
   async findById(id: string): Promise<Omit<User, 'passwordHash'>> {
     const user = await this.prisma.user.findUnique({
       where: { id },
-      include: {
-        teamleadProjectsDetails: true,
-        developerProjectsDetails: true,
-      },
     });
 
     if (!user) {
@@ -135,13 +140,9 @@ export class UsersService {
 
     // 3. Возвращаем список найденных
 
- 
-return users
-
+    return users;
   }
 
-
-  
   async updateProfile(
     userId: string,
     updateProfileDto: UserUpdateDto,
@@ -412,5 +413,107 @@ return users
     }
 
     return { canDelete: true };
+  }
+
+  // experince
+  // ============================================
+  // ДОБАВИТЬ ОПЫТ
+  // ============================================
+  async createExperience(userId: string, dto: CreateExperienceDto) {
+    // Если добавляем текущую работу — снимаем флаг с других
+    if (dto.isCurrent) {
+      await this.prisma.userExperience.updateMany({
+        where: { userId, isCurrent: true },
+        data: { isCurrent: false, endDate: new Date() },
+      });
+    }
+
+    return this.prisma.userExperience.create({
+      data: {
+        userId,
+        companyName: dto.companyName,
+        companyLogo: dto.companyLogo,
+        companyUrl: dto.companyUrl,
+        position: dto.position,
+        location: dto.location,
+        startDate: new Date(dto.startDate),
+        endDate: dto.endDate ? new Date(dto.endDate) : null,
+        isCurrent: dto.isCurrent ?? false,
+        description: dto.description,
+        techStack: dto.techStack ?? [],
+      },
+    });
+  }
+
+  async updateExperience(
+    experienceId: string,
+    userId: string,
+    dto: UpdateExperienceDto,
+  ) {
+    
+    const experience = await this.prisma.userExperience.findUnique({
+      where: { id: experienceId },
+    });
+
+    if (!experience) {
+      throw new NotFoundException('Запись не найдена');
+    }
+
+    if (experience.userId !== userId) {
+      throw new ForbiddenException('Нет доступа к этой записи');
+    }
+
+    // Если делаем текущей — снимаем флаг с других
+    if (dto.isCurrent) {
+      await this.prisma.userExperience.updateMany({
+        where: { userId, isCurrent: true, id: { not: experienceId } },
+        data: { isCurrent: false, endDate: new Date() },
+      });
+    }
+
+    return await this.prisma.userExperience.update({
+      where: { id: experienceId },
+      data: {
+        companyName: dto.companyName,
+        companyLogo: dto.companyLogo,
+        companyUrl: dto.companyUrl,
+        position: dto.position,
+        location: dto.location,
+        startDate: dto.startDate ? new Date(dto.startDate) : undefined,
+        endDate: dto.endDate ? new Date(dto.endDate) : undefined,
+        isCurrent: dto.isCurrent,
+        description: dto.description,
+        techStack: dto.techStack,
+      },
+    });
+  }
+
+  async deleteExperience(experienceId: string, userId: string) {
+    const experience = await this.prisma.userExperience.findUnique({
+      where: { id: experienceId },
+    });
+
+    if (!experience) {
+      throw new NotFoundException('Запись не найдена');
+    }
+
+    if (experience.userId !== userId) {
+      throw new ForbiddenException('Нет доступа к этой записи');
+    }
+
+    await this.prisma.userExperience.delete({
+      where: { id: experienceId },
+    });
+
+    return { success: true };
+  }
+
+  async getExperience(userId: string): Promise<UserExperience[]> {
+    return await this.prisma.userExperience.findMany({
+      where: {
+        userId,
+      },
+      orderBy: [{ isCurrent: 'desc' }, { startDate: 'desc' }],
+    });
   }
 }

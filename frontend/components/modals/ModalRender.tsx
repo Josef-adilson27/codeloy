@@ -15,6 +15,7 @@ import { LeaveVotingProjectAsTeamleadModal } from "./votingModals/LeaveVotingPro
 import { CreateProjectOnVoteModal } from "./votingModals/CreateProjectOnVoteModal";
 import { LeaveProjectModalAsTeamlead } from "./LeaveProjectModalAsTeamlead";
 import { EditTaskModal } from "./tasks/EditTaskModal";
+import { ExperienceFormModal } from "./ExperienceFormModal";
 
 export const modalRegistry: Record<ModalKey, React.ComponentType<any>> = {
   invite: InviteProjectModal,
@@ -31,6 +32,7 @@ export const modalRegistry: Record<ModalKey, React.ComponentType<any>> = {
   question: QuestionsModal,
   createTask: CreateTaskModal,
   editTask: EditTaskModal,
+  experienceFormModal:ExperienceFormModal
 };
 
 const ModalRender = () => {

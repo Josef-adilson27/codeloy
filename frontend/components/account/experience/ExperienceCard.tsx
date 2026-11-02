@@ -1,46 +1,28 @@
-// components/profile/experience/ExperienceCard.tsx
-'use client';
-
-import {
-  FaBriefcase,
-  FaMapPin,
-  FaCalendar,
-  FaPen,
-  FaTrash,
-} from 'react-icons/fa6';
-import { UserExperienceType } from './types';
-import { CompanyLogo } from './CompanyLogo';
-import { calculateDuration, formatPeriod } from './utils';
+"use client";
+import { FaMapPin, FaCalendar, FaPen, FaTrash } from "react-icons/fa6";
+import { UserExperienceType } from "./types";
+import { calculateDuration, formatPeriod } from "./utils";
 
 interface ExperienceCardProps {
   experience: UserExperienceType;
-  isOwner: boolean;
-  onEdit: (exp: UserExperienceType) => void;
+  onEdit: (exp: UserExperienceType, id: string) => void;
   onDelete: (id: string) => void;
 }
 
 export const ExperienceCard = ({
   experience,
-  isOwner,
   onEdit,
   onDelete,
 }: ExperienceCardProps) => {
   return (
     <div className="bg-gray-800/30 border border-gray-700/30 rounded-xl p-4 hover:border-gray-600/50 transition group">
       <div className="flex gap-4">
-        {/* 🎨 Логотип (3 источника) */}
-        <CompanyLogo
-          companyName={experience.companyName}
-          companyLogo={experience.companyLogo}
-          companyUrl={experience.companyUrl}
-        />
-
         {/* Инфо */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-white font-medium">
+                <h4 className="text-white font-bold text-2xl first-letter:uppercase">
                   {experience.companyName}
                 </h4>
                 {experience.isCurrent && (
@@ -50,31 +32,29 @@ export const ExperienceCard = ({
                   </span>
                 )}
               </div>
-              <p className="text-sm text-gray-300 mt-0.5">
+              <p className="text-sm text-gray-300 mt-0.5 capitalize">
                 {experience.position}
               </p>
             </div>
 
-            {isOwner && (
-              <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition">
-                <button
-                  type="button"
-                  onClick={() => onEdit(experience)}
-                  className="p-1.5 rounded-lg hover:bg-gray-700/50 text-gray-400 hover:text-white transition"
-                  title="Редактировать"
-                >
-                  <FaPen className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDelete(experience.id)}
-                  className="p-1.5 rounded-lg hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition"
-                  title="Удалить"
-                >
-                  <FaTrash className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
+            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition">
+              <button
+                type="button"
+                onClick={() => onEdit(experience, experience.id as string)}
+                className="p-1.5 rounded-lg hover:bg-gray-700/50 text-gray-400 hover:text-white transition"
+                title="Редактировать"
+              >
+                <FaPen className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete(experience.id as string)}
+                className="p-1.5 rounded-lg hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition"
+                title="Удалить"
+              >
+                <FaTrash className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           {/* Мета */}

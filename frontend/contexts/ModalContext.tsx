@@ -1,6 +1,8 @@
 "use client";
 import { TeamleadProjectsDetails } from "@/api/auth/types";
 import { VotingProject } from "@/api/project_votes_api/types/types";
+import { UserExperienceType } from "@/components/account/experience/types";
+import { ExperienceFormValues } from "@/schemas/experience.schema";
 // modals/ModalContext.tsx
 
 import {
@@ -31,6 +33,11 @@ export type ModalPropsMap = {
   };
   editTask: {
     taskId: string | undefined;
+  };
+  experienceFormModal: {
+    experience?: UserExperienceType | null;
+    onSave: (data: ExperienceFormValues) => Promise<void> | void;
+    isSaving?: boolean;
   };
 };
 

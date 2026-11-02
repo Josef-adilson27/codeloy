@@ -8,6 +8,7 @@ import {
 } from "../project/types";
 import { InvitationResponse } from "../join_invitations/types";
 import { JoinRequestResponce } from "../join_requests/types.ts/JoinRequestResponse";
+import {UserExperienceType } from "@/components/account/experience/types";
 
 export type UserRole = "DEVELOPER" | "TEAMLEAD" | "MENTOR" | "ADMIN";
 export type UserStatus = "ACTIVE" | "INACTIVE" | "BLOCKED";

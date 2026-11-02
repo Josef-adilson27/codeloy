@@ -20,7 +20,7 @@ import {
   Delete,
   Res,
 } from '@nestjs/common';
-import { type User, type UserRole } from '@prisma/client';
+import { UserExperience, type User, type UserRole } from '@prisma/client';
 import { UserFiltersDto } from './dto/user-filters.dto';
 
 import { CreateRatingDto } from './dto/developer-rating-dto';
@@ -32,6 +32,8 @@ import { memoryStorage } from 'multer';
 import { JwtAuthGuard } from '../auth/guards/jwtAuthGuard';
 import { type UserJwtType } from '../auth/user.types.ts/user.types';
 import { type Response } from 'express';
+import { UpdateExperienceDto } from './dto/update-experience.dto';
+import { CreateExperienceDto } from './dto/create-experience.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('users')
@@ -40,7 +42,7 @@ export class UserController {
     private readonly userService: UsersService,
     private readonly cloudinaryService: CloudinaryService,
   ) {}
-
+  
   @Patch('update_user')
   @HttpCode(HttpStatus.OK)
   async updateProfile(
@@ -64,7 +66,6 @@ export class UserController {
   async getUserById(@Param('id') id: string) {
     return this.userService.findById(id);
   }
-
 
   @Patch('upload_avatar')
   @UseInterceptors(
@@ -135,5 +136,45 @@ export class UserController {
   ) {
     return this.userService.findByName(username, role);
   }
-  
+
+
+  @Post('experience')
+  @HttpCode(HttpStatus.CREATED)
+  async createExperience(
+    @CurrentUser() user: UserJwtType,
+    @Body() dto: CreateExperienceDto,
+  ) {
+    return this.userService.createExperience(user.id, dto);
+  }
+
+  @Patch('experience/:id')
+  @HttpCode(HttpStatus.OK)
+  async updateExperience(
+    @CurrentUser() user: UserJwtType,
+    @Param('id') id: string,
+    @Body() dto: UpdateExperienceDto,
+  ) {
+    return await this.userService.updateExperience(id, user.id, dto);
+  }
+
+  @Delete('experience/:id')
+  @HttpCode(HttpStatus.OK)
+  async deleteExperience(
+    @CurrentUser() user: UserJwtType,
+    @Param('id') id: string,
+  ) {
+    return this.userService.deleteExperience(id, user.id);
+  }
+  @Get('experience')
+  async getExperience(
+    @CurrentUser() user: UserJwtType,
+  ): Promise<UserExperience[]> {
+    return await this.userService.getExperience(user.id);
+  }
+
+  //////
+  //  videos
+  //////
+
+
 }

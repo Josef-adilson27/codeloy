@@ -19,7 +19,6 @@ import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { UserVideos } from "./videos/UserVideos";
 import { UserExperience } from "./experience/UserExperience";
 
-
 const tabs = [
   {
     id: "main",
@@ -133,6 +132,7 @@ export function Account_main_container() {
     </div>
   );
 }
+
 
 // const CompletedProjects = ({ user }: { user: User }) => {
 //   if (user.role == "DEVELOPER") {

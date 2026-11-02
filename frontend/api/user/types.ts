@@ -1,6 +1,5 @@
 import { UserRole } from "../auth/types";
 
-
 export interface GetFilteredUsers {
   id?: string;
   search?: string;
