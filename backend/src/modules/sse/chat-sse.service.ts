@@ -55,9 +55,6 @@ export class ChatSseService {
 
     this.logger.debug(`Клиент ${clientId} отключился от комнаты ${roomId}`);
   }
-  // ============================================
-  // HEARTBEAT — раз в HEARTBEAT_INTERVAL_MS по всем активным комнатам
-  // ============================================
 
   // ============================================
   // РАЗОСЛАТЬ СОБЫТИЕ ВСЕМ В КОМНАТЕ
@@ -70,6 +67,10 @@ export class ChatSseService {
     this.writeToClients(roomId, clients, data);
   }
 
+
+  // ============================================
+  // HEARTBEAT — раз в HEARTBEAT_INTERVAL_MS по всем активным комнатам
+  // ============================================
   private sendHeartbeat() {
     for (const [roomId, clients] of this.rooms.entries()) {
       if (clients.length === 0) continue;

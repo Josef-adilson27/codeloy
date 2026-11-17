@@ -362,7 +362,7 @@ async sendMessage(
     return { success: true, messageId };
   }
 
-  async updateMessage(
+  async updatePinnedMessage(
     messageId: string,
     userId: string,
     content: string,
@@ -589,4 +589,120 @@ async sendMessage(
       reactions: summary,
     });
   }
+
+
+  // ============================================
+  // ЗАКРЕПИТЬ СООБЩЕНИЕ
+  // ============================================
+  async pinMessage(messageId: string, userId: string) {
+    const message = await this.prisma.projectMessage.findUnique({
+      where: { id: messageId },
+      select: {
+        id: true,
+        projectId: true, 
+      },
+    });
+
+    if (!message) {
+      throw new NotFoundException('Сообщение не найдено');
+    }
+
+    //  Проверка прав (опционально)
+    await this.checkPinPermission(userId, message.projectId);
+
+    //  Открепляем предыдущее (если есть)
+    await this.prisma.projectMessage.updateMany({
+      where: {
+        projectId: message.projectId, // ✅ projectId, не chatId
+        isPinned: true,
+      },
+      data: { isPinned: false, pinnedAt: null, pinnedBy: null },
+    });
+
+    //  Закрепляем новое
+    return this.prisma.projectMessage.update({
+      where: { id: messageId },
+      data: {
+        isPinned: true,
+        pinnedAt: new Date(),
+        pinnedBy: userId,
+      },
+      include: {
+        author: {
+          select: { id: true, name: true, avatar: true },
+        },
+      },
+    });
+  }
+
+  // ============================================
+  // ОТКРЕПИТЬ
+  // ============================================
+  async unpinMessage(messageId: string, userId: string) {
+    const message = await this.prisma.projectMessage.findUnique({
+      where: { id: messageId },
+      select: {
+        id: true,
+        projectId: true,
+        isPinned: true,
+      },
+    });
+
+    if (!message) {
+      throw new NotFoundException('Сообщение не найдено');
+    }
+
+    if (!message.isPinned) {
+      throw new BadRequestException('Сообщение не закреплено');
+    }
+
+    //  Проверка прав (опционально)
+    await this.checkPinPermission(userId, message.projectId);
+
+    return this.prisma.projectMessage.update({
+      where: { id: messageId },
+      data: { isPinned: false, pinnedAt: null, pinnedBy: null },
+    });
+  }
+
+  // ============================================
+  // ПОЛУЧИТЬ ЗАКРЕПЛЁННОЕ
+  // ============================================
+  async getPinnedMessage(projectId: string) {
+    return this.prisma.projectMessage.findFirst({
+      where: {
+        projectId,
+        isPinned: true,
+      },
+      include: {
+        author: {
+          select: { id: true, name: true, avatar: true },
+        },
+      },
+    });
+  }
+
+  // ============================================
+  // ПРОВЕРКА ПРАВ
+  // ============================================
+  private async checkPinPermission(userId: string, projectId: string) {
+    const participant = await this.prisma.projectParticipant.findUnique({
+      where: {
+        projectId_userId: { projectId, userId },
+      },
+      select: { role: true },
+    });
+
+    if (!participant) {
+      throw new ForbiddenException('Вы не участник проекта');
+    }
+
+    // Только тимлид или ментор могут закреплять
+    if (participant.role !== 'TEAMLEAD' && participant.role !== 'MENTOR') {
+      throw new ForbiddenException(
+        'Только тимлид или ментор могут закреплять сообщения',
+      );
+    }
+  }
+
 }

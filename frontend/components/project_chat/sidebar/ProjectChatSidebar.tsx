@@ -8,11 +8,11 @@ const ProjectChatSidebar = () => {
     useProjectChatContext();
 
   return (
-    <div className="flex flex-col gap-0 py-5 border-r  w-80 border-gray-700 overflow-hidden">
+    <div className="flex flex-col gap-0  border-r  w-80 border-gray-700 rounded-r-2xl overflow-hidden">
       {isLoading && (
         <div className="p-4 text-sm text-gray-500 text-center">Загрузка...</div>
       )}
-
+      
       {!isLoading && projects.length === 0 && (
         <div className="p-4 text-sm text-gray-500 text-center">
           Проекты не найдены

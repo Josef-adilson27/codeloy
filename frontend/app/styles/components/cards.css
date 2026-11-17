@@ -1,7 +1,7 @@
 /* app/styles/components/cards.css */
 @layer components {
   .card-primary {
-    background-color: #141415;
+    background-color: var(--card-primary);
     border: 1px solid var(--border-card);
     border-radius: 0.625rem;
     padding: 1rem;
@@ -9,7 +9,7 @@
   }
 
   .card-modal {
-    background: linear-gradient(to bottom right, #101012, #101012);
+    background: var(--card-modal);
     border-radius: 1rem;
     padding: 1.5rem;
     border: 1px solid var(--border-card);

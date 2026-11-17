@@ -20,13 +20,10 @@ const MetricCard = ({
     yellow: "bg-yellow-500/10 text-yellow-500",
   };
   return (
-    <div className="rounded-lg p-4 max-[375px]:p-2 card-primary max-sm:bg  ">
-      <div className="flex items-center justify-between mb-2">
-        <div className={`p-2 rounded-lg  ${colorClasses[color]}`}>{icon}</div>
-      </div>
-      <p className="text-lg font-bold ">{value}</p>
-      <p className="text-sm text-foreground-muted  mt-1">{label}</p>
-      <p className="text-xs text-foreground-muted">{subtext}</p>
+    <div className="rounded-lg p-4 flex flex-col items-center gap-5   max-[375px]:p-2  max-sm:bg  ">
+      <div className={`p-2 rounded-lg  w-8 ${colorClasses[color]}`}>{icon}</div>
+      <p className="text-lg font-bold  text-center ">{value}</p>
+      <p className="text-xs text-foreground-muted text-center ">{subtext}</p>
     </div>
   );
 };

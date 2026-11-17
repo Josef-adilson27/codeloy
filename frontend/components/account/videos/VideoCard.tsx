@@ -1,8 +1,8 @@
 // components/profile/videos/VideoCard.tsx
-'use client';
+"use client";
 
-import { YouTubeVideoResponse } from '@/api/youTube_api/types';
-import { memo, useState } from 'react';
+import { YouTubeVideoResponse } from "@/api/youTube_api/types";
+import { memo, useState } from "react";
 import {
   FaYoutube,
   FaCirclePlay,
@@ -15,10 +15,9 @@ import {
   FaCheck,
   FaPen,
   FaTrash,
-} from 'react-icons/fa6';
-import { formatDate, formatDuration, formatViews } from './utils';
-import { VIDEO_TYPE_COLORS, VIDEO_TYPE_LABELS } from './constants';
-
+} from "react-icons/fa6";
+import { formatDate, formatDuration, formatViews } from "./utils";
+import { VIDEO_TYPE_COLORS, VIDEO_TYPE_LABELS } from "./constants";
 
 interface VideoCardProps {
   video: YouTubeVideoResponse;
@@ -26,7 +25,7 @@ interface VideoCardProps {
   onEdit?: (video: YouTubeVideoResponse) => void;
   onDelete?: (video: YouTubeVideoResponse) => void;
   onToggleVisibility?: (video: YouTubeVideoResponse) => void;
-  isOwner:boolean
+  isOwner: boolean;
 }
 
 // ============================================
@@ -38,20 +37,19 @@ export const VideoCard = memo(function VideoCard({
   onEdit,
   onDelete,
   onToggleVisibility,
-  isOwner
+  isOwner,
 }: VideoCardProps) {
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
 
-
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onOpen(video);
     }
   };
 
   const handleAction = (e: React.MouseEvent, action: () => void) => {
-    e.stopPropagation(); // 👈 Не открывать видео при клике на действие
+    e.stopPropagation();
     action();
   };
 
@@ -113,7 +111,6 @@ export const VideoCard = memo(function VideoCard({
           {VIDEO_TYPE_LABELS[video.videoType]}
         </div>
 
-        {/* 👇 Индикатор скрытого видео (только для владельца) */}
         {isOwner && !video.isVisible && (
           <div className="absolute top-2 right-2 px-2 py-0.5 bg-gray-900/90 border border-gray-600 rounded text-xs text-gray-400 flex items-center gap-1">
             <FaEyeSlash className="w-3 h-3" />
@@ -121,7 +118,6 @@ export const VideoCard = memo(function VideoCard({
           </div>
         )}
 
-     
         {isOwner && (onEdit || onDelete || onToggleVisibility) && (
           <div
             className="
@@ -136,7 +132,7 @@ export const VideoCard = memo(function VideoCard({
                   handleAction(e, () => onToggleVisibility(video))
                 }
                 className="p-1.5 bg-black/80 hover:bg-gray-800 rounded text-gray-400 hover:text-white transition"
-                title={video.isVisible ? 'Скрыть видео' : 'Показать видео'}
+                title={video.isVisible ? "Скрыть видео" : "Показать видео"}
               >
                 {video.isVisible ? (
                   <FaEyeSlash className="w-3 h-3" />

@@ -1,5 +1,5 @@
 // contexts/SidebarContext.tsx
-'use client';
+"use client";
 
 import {
   createContext,
@@ -8,12 +8,13 @@ import {
   ReactNode,
   useMemo,
   useEffect,
-} from 'react';
+} from "react";
 
-import { useGetJoinRequests } from '@/api/join_requests/requests.hooks';
-import { useGetJoinInvitations } from '@/api/join_invitations/inviting.hooks';
-import { useGetUserNotifications } from '@/api/notification/notification.hooks';
-import { useAppUserData } from './AppUserDataContext';
+import { useGetJoinRequests } from "@/api/join_requests/requests.hooks";
+import { useGetJoinInvitations } from "@/api/join_invitations/inviting.hooks";
+import { useGetUserNotifications } from "@/api/notification/notification.hooks";
+import { useAppUserData } from "./AppUserDataContext";
+import { useProjectChat, useProjectsChatCounts } from "@/api/project_chat/project_chat.hooks";
 
 // ============================================
 // ТИПЫ
@@ -53,7 +54,9 @@ const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 // ПРОВАЙДЕР
 // ============================================
 export const SidebarProvider = ({ children }: { children: ReactNode }) => {
-  const { user } = useAppUserData();
+  const { user, projects } = useAppUserData();
+
+
 
   // ---------- Данные для счетчиков ----------
   const { data: joinRequestsData, refetch: refetchJoinRequests } =
@@ -68,15 +71,26 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   const [votesCount, setVotesCount] = useState(0);
   const [vacanciesCount, setVacanciesCount] = useState(0);
 
+  const [projectChatMessagesCount, setProjectChatMessagesCount] = useState({
+    all: 0,
+    forProject: {
+      project_name_1: 0,
+      project_name_2: 0,
+      project_name_3: 0,
+    },
+  });
+
   // ---------- Вычисляем счетчики ----------
   const data = useMemo<SidebarData>(() => {
     // 1. Заявки на вступление (PENDING из бека)
-    const joinRequests = Array.isArray(joinRequestsData) ? joinRequestsData : [];
-    const joinRequestsCount= joinRequests.length 
+    const joinRequests = Array.isArray(joinRequestsData)
+      ? joinRequestsData
+      : [];
+    const joinRequestsCount = joinRequests.length;
     // 2. Приглашения (PENDING из бека)
     const invitations = Array.isArray(invitationsData) ? invitationsData : [];
-    const joinInvitationsCount = invitations.length
-    // 3. Уведомления 
+    const joinInvitationsCount = invitations.length;
+    // 3. Уведомления
     const notifications = Array.isArray(notificationsData)
       ? notificationsData
       : [];
@@ -122,9 +136,7 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   );
 
   return (
-    <SidebarContext.Provider value={value}>
-      {children}
-    </SidebarContext.Provider>
+    <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>
   );
 };
 
@@ -134,7 +146,7 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
 export const useSidebar = () => {
   const context = useContext(SidebarContext);
   if (!context) {
-    throw new Error('useSidebar must be used within SidebarProvider');
+    throw new Error("useSidebar must be used within SidebarProvider");
   }
   return context;
 };

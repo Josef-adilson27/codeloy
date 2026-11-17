@@ -4,9 +4,9 @@ import EmptyState from "../EmptyState";
 import Link from "next/link";
 import { LuFolderGit } from "react-icons/lu";
 import { usePagination } from "@/components/filter_searching/usePagination";
-import { Pagination } from "@/components/filter_searching/Pagination";
+import { Pagination } from "@/components/ui/Pagination";
 import { User } from "@/api/auth/types";
-import UserProfileLink from "@/components/common/UserProfileLink";
+import UserProfileLink from "@/components/ui/UserProfileLink";
 
 interface UsersSearchingListProps {
   users: User[];

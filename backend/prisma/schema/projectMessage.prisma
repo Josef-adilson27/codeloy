@@ -24,6 +24,10 @@ model ProjectMessage {
   replyTo   ProjectMessage?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
   replies   ProjectMessage[] @relation("MessageReplies")
 
+  isPinned Boolean   @default(false)
+  pinnedAt DateTime?
+  pinnedBy String?
+
   //поля для файла
   fileUrl      String?
   filePublicId String?
@@ -31,7 +35,7 @@ model ProjectMessage {
   fileSize     Int? // в байтах, для отображения "2.4 МБ" в чате
   fileMimeType String? // нужно, чтобы фронт понял, какую иконку показать
 
-  @@index([projectId])
+  @@index([projectId, isPinned])
   @@index([createdAt])
   @@map("project_messages")
 }

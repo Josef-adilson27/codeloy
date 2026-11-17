@@ -8,8 +8,8 @@ import {
   useState,
   useMemo,
 } from "react";
-import { ErrorDisplay } from "@/components/common/ErrorDisplay";
-import { Loader } from "@/components/common/Loader";
+
+import { Loader } from "@/components/ui/Loader";
 import { useCurrentUserData, useRefreshToken } from "@/api/auth/auth.hooks";
 
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
@@ -22,6 +22,7 @@ import {
 import { Project } from "@/api/project/types";
 import { useGetCurrentUserProjects } from "@/api/project/project.hooks";
 import DashboardSkeleton from "@/components/skeletons/DashboardSkeletons";
+import { ErrorDisplay } from "@/components/common/ErrorDisplay";
 
 type DetailedProject =
   | DeveloperProjectsDetails

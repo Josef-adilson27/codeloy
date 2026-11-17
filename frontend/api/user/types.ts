@@ -9,3 +9,4 @@ export interface GetFilteredUsers {
   page?: number;
   limit?: number;
 }
+

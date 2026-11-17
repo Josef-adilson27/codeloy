@@ -1,6 +1,13 @@
 "use client";
 import { TeamleadProjectsDetails } from "@/api/auth/types";
+import {
+  CreatePersonalProject,
+  PersonalProjectResponse,
+  UpdatePersonalProject,
+} from "@/api/project/types";
 import { VotingProject } from "@/api/project_votes_api/types/types";
+
+import { YouTubeVideoResponse } from "@/api/youTube_api/types";
 import { UserExperienceType } from "@/components/account/experience/types";
 import { ExperienceFormValues } from "@/schemas/experience.schema";
 // modals/ModalContext.tsx
@@ -39,6 +46,12 @@ export type ModalPropsMap = {
     onSave: (data: ExperienceFormValues) => Promise<void> | void;
     isSaving?: boolean;
   };
+  youTubeVideoAddModal: {
+    editingVideo: YouTubeVideoResponse | null;
+  };
+  personalProjectModal: {
+    project?: PersonalProjectResponse | null;
+  };
 };
 
 export type ModalKey = keyof ModalPropsMap;
@@ -74,7 +87,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
       return next;
     });
   }, []);
-
+  
   const isModalOpen = useCallback(
     (key: ModalKey) => key in openModals,
     [openModals],

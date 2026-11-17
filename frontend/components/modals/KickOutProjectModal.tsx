@@ -42,11 +42,10 @@ export const KickOutProjectModal = ({ memberId, onClose }: Props) => {
   return (
     <ModalWrapper
       title="Исключение пользователя!"
-      desc="  Прежде чем исключить пользователя, объясните причину. Это позволит
-            нам лучше понять качество работы всех учатников платформы."
+   desc={"Прежде чем исключить пользователя, объясните причину.\nЭто позволит нам лучше понять качество работы всех участников платформы."}
       onClose={onClose}
     >
-      <div className=" flex flex-col gap-5 rounded-2xl p-6 max-w-md w-full mx-4 border border-gray-700 bg-gray-900">
+      <div className=" flex flex-col gap-5 rl mw-full  ">
         <>
 
           <textarea
@@ -54,7 +53,7 @@ export const KickOutProjectModal = ({ memberId, onClose }: Props) => {
             placeholder="Укажите причину приостановки проекта..."
             value={kickOutReason}
             onChange={(e) => setkickOutReason(e.target.value)}
-            className="bg-gray-800/50 rounded-lg p-3 text-white placeholder:text-gray-500 border border-gray-700 focus:outline-none focus:border-blue-500 resize-none"
+            className=" rounded-lg p-3 text-white placeholder:text-gray-500 border border-gray-700 focus:outline-none focus:border-blue-500 resize-none"
             rows={4}
           />
           <small>

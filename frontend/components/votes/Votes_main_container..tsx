@@ -17,7 +17,7 @@ import { useGetAllVotingProjects } from "@/api/project_votes_api/project_votes.h
 import ForCertainRole from "../common/ForCertainRole";
 import { useEffect, useState } from "react";
 import { VotingProjectStatus } from "@/api/project_votes_api/types/types";
-import { Pagination } from "../filter_searching/Pagination";
+import { Pagination } from "../ui/Pagination";
 import { usePagination } from "../filter_searching/usePagination";
 import { useDebounce } from "@/hooks/data/useDebounce";
 import { VotingFilters } from "./VotesFilters";

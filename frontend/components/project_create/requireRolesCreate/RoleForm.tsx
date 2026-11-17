@@ -49,23 +49,8 @@ export const RoleForm = ({
     onSave(data);
   };
 
-
   return (
     <div className="rounded-xl space-y-4">
-      {/* Название роли */}
-      <div>
-        <label className="text-sm text-gray-400 block mb-1.5">
-          Название роли <span className="text-red-400">*</span>
-        </label>
-        <Controller
-          name="position"
-          control={control}
-          render={({ field }) => (
-            <PositionSelect selected={field.value} onChange={field.onChange} />
-          )}
-        />
-      </div>
-
       {/* Уровень */}
       <div>
         <label className="text-sm text-gray-400 block mb-1.5">
@@ -80,8 +65,24 @@ export const RoleForm = ({
         />
       </div>
 
+<div className="flex justify-between gap-3">
+
+      {/* Название роли */}
+      <div className="w-full">
+        <label className="text-sm text-gray-400 block mb-1.5">
+          Название роли <span className="text-red-400">*</span>
+        </label>
+        <Controller
+          name="position"
+          control={control}
+          render={({ field }) => (
+            <PositionSelect selected={field.value} onChange={field.onChange} />
+          )}
+        />
+      </div>
+
       {/* Технологии */}
-      <div>
+      <div className="w-full">
         <label className="text-sm text-gray-400 block mb-1.5">
           Технологии <span className="text-red-400">*</span>
         </label>
@@ -93,8 +94,9 @@ export const RoleForm = ({
           )}
         />
       </div>
+</div>
 
-    {/* Количество */}
+      {/* Количество */}
       <div>
         <label className="text-sm text-gray-400 block mb-1.5">
           Количество разработчиков <span className="text-red-400">*</span>

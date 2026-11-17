@@ -40,7 +40,11 @@ export const useGetUserPhotos = (): UseQueryResult<PhotoResponse[], Error> => {
   return useQuery<PhotoResponse[]>({
     queryKey: ["user-photos"],
     queryFn: () => photosApi.getUserPhotos(),
-    staleTime: 5 * 60 * 1000,
+   staleTime: 5 * 60 * 1000,  
+    gcTime: 30 * 60 * 1000,    
+    refetchOnMount: false,   
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,  
   });
 };
 

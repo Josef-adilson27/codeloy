@@ -35,11 +35,7 @@ export const PrimaryInput = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             disabled={edit}
-            className={`
-              input-primary
-          
-         
-            `}
+            className=''
             {...props}
           />
         </div>

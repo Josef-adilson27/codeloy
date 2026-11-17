@@ -5,6 +5,9 @@ import {
   useDeleteAllNotifications,
   useDeleteNotification,
 } from "@/api/notification/notification.hooks";
+import { useTaskCommentsById } from "@/api/task_chat/task_chat.hooks";
+import { useTask } from "@/api/taskboard/taskboard.hooks";
+import { Task } from "@/api/taskboard/types";
 
 import {
   createContext,
@@ -22,6 +25,7 @@ interface TaskBoardContextType {
   setIsTaskMenuOpen: (value: boolean) => void;
   taskId: string | null;
   setTaskId: (value: string | null) => void;
+  task: Task | undefined;
 }
 
 const TaskBoardContext = createContext<TaskBoardContextType | undefined>(
@@ -29,10 +33,16 @@ const TaskBoardContext = createContext<TaskBoardContextType | undefined>(
 );
 
 export const TaskBoardProvider = ({ children }: { children: ReactNode }) => {
+
   const [isTaskMenuOpen, setIsTaskMenuOpen] = useState(false);
   const [taskId, setTaskId] = useState<string | null>(null);
+  const {data:task} = useTask(taskId ?? "")
 
-  const value: TaskBoardContextType = { isTaskMenuOpen, setIsTaskMenuOpen,taskId,setTaskId };
+  // Сеттеры useState стабильны, поэтому в зависимостях только значения
+  const value = useMemo<TaskBoardContextType>(
+    () => ({ isTaskMenuOpen, setIsTaskMenuOpen, taskId, setTaskId,task }),
+    [isTaskMenuOpen, taskId, task],
+  );
 
   return (
     <TaskBoardContext.Provider value={value}>
@@ -40,10 +50,11 @@ export const TaskBoardProvider = ({ children }: { children: ReactNode }) => {
     </TaskBoardContext.Provider>
   );
 };
+
 export const useTaskBoard = () => {
   const context = useContext(TaskBoardContext);
   if (!context) {
-    throw new Error("useProjects must be used within TaskBoardProvider");
+    throw new Error("useTaskBoard must be used within TaskBoardProvider");
   }
   return context;
 };

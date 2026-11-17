@@ -9,6 +9,7 @@ import TaskSideMessageMenu from "@/components/task_chat/TaskSideMessageMenu";
 import { SidebarProvider } from "@/contexts/SidebarBagesContext";
 import { CookieConsent } from "@/components/CookieConsent";
 import { AppUserDataProvider } from "@/contexts/AppUserDataContext";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 export default function ProfileLayout({
   children,
@@ -17,21 +18,21 @@ export default function ProfileLayout({
 }) {
   return (
     <div className="flex flex-col h-screen">
-      <div className="flex flex-1 overflow-hidden ">
+      <div className="flex flex-1 overflow-hidden">
         <AppUserDataProvider>
           <HeaderNavbarProvider>
             <ModalProvider>
               <SidebarProvider>
                 <Sidebar />
                 <main className="flex-1 overflow-y-auto  px-3 max-sm:px-2 relative">
-                  <Header />
-
+                  <Header>
+                    <Breadcrumbs homeUrl={"/profile"} className="" />
+                  </Header>
                   <TaskBoardProvider>
-                    {children}
+                    <div className="flex flex-col gap-5">{children}</div>
                     {/* <CookieConsent
                         title="🍪 Мы заботимся о вашей конфиденциальности"
-                        description="Мы используем файлы cookie для анализа трафика и улучшения работы сайта. Вы можете выбрать, какие категории разрешить."
-                      
+                        description="Мы используем файлы cookie для анализа трафика и улучшения работы сайта. Вы можете выбрать, какие категории разрешить."         
                       /> */}
                     <TaskSideMessageMenu />
                   </TaskBoardProvider>

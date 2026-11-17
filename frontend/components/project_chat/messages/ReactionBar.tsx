@@ -4,9 +4,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { FiSmile, FiPlus } from 'react-icons/fi';
 
-// ============================================
-// ТИПЫ
-// ============================================
 interface Reaction {
   emoji: string;
   count: number;
@@ -51,7 +48,7 @@ export const ReactionBar = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isPickerOpen]);
-  console.log(reactions);
+
   // ============================================
   // КЛИК ПО РЕАКЦИИ
   // ============================================
@@ -72,15 +69,15 @@ export const ReactionBar = ({
   // ============================================
   if (reactions.length === 0) {
     return (
-      <div className={`flex items-center gap-1 mt-1 ${className}`}>
+      <div className={`relative flex items-center gap-1 mt-1 ${className}`}>
         <button
           type="button"
           onClick={() => setIsPickerOpen(!isPickerOpen)}
           className="
-            opacity-0 group-hover:opacity-100
-            flex items-center gap-1 px-2 py-1
-            rounded-full text-xs text-gray-500
-            hover:bg-gray-700/50 hover:text-gray-300
+            opacity-0 group-hover:opacity-100 focus-visible:opacity-100
+            flex h-6 items-center gap-1 px-1.5
+            rounded text-xs text-gray-500
+            hover:bg-black/20 hover:text-gray-300
             transition-all duration-200
           "
           title="Добавить реакцию"
@@ -112,19 +109,19 @@ export const ReactionBar = ({
           type="button"
           onClick={() => handleReactionClick(reaction.emoji)}
           className={`
-            flex items-center gap-1 px-2 py-0.5
-            rounded-full text-xs font-medium
-            border transition-all duration-200
+            flex h-6 items-center gap-1 px-1.5
+            rounded text-xs font-medium
+            border transition-all duration-150 active:scale-95
             ${
               reaction.reactedByMe
-                ? 'bg-blue-500/20 border-blue-500/50 text-blue-300 hover:bg-blue-500/30'
-                : 'bg-gray-700/30 border-gray-600/50 text-gray-300 hover:bg-gray-700/50'
+                ? 'bg-blue-400/25 border-blue-300/60 text-blue-50 hover:bg-blue-400/35'
+                : 'bg-black/20 border-white/15 text-gray-200 hover:bg-black/30 hover:border-white/25'
             }
           `}
           title={reaction.reactedByMe ? 'Убрать реакцию' : 'Поставить реакцию'}
         >
           <span className="text-sm leading-none">{reaction.emoji}</span>
-          <span className="leading-none">{reaction.count}</span>
+          <span className="leading-none tabular-nums">{reaction.count}</span>
         </button>
       ))}
 
@@ -134,12 +131,11 @@ export const ReactionBar = ({
           type="button"
           onClick={() => setIsPickerOpen(!isPickerOpen)}
           className="
-            flex items-center justify-center
-            w-6 h-6 rounded-full
-            bg-gray-700/30 border border-gray-600/50
-            text-gray-400 hover:text-white
-            hover:bg-gray-700/50
-            transition-all duration-200
+            flex h-6 w-6 items-center justify-center
+            rounded border border-white/15 bg-black/20
+            text-gray-300 hover:text-white
+            hover:bg-black/30
+            transition-all duration-150 active:scale-95
           "
           title="Добавить реакцию"
         >
@@ -160,7 +156,7 @@ export const ReactionBar = ({
 };
 
 // ============================================
-// ПИКЕР РЕАКЦИЙ (выпадающий список)
+// ПИКЕР РЕАКЦИЙ (выпадающая сетка)
 // ============================================
 import { forwardRef } from 'react';
 
@@ -176,21 +172,21 @@ const ReactionPicker = forwardRef<HTMLDivElement, ReactionPickerProps>(
         ref={ref}
         className="
           absolute z-50 bottom-full left-0 mb-2
-          p-2 bg-gray-800 border border-gray-700
-          rounded-xl shadow-2xl
+          p-1.5 bg-gray-900 border border-gray-700/70
+          rounded-md shadow-xl shadow-black/40
           animate-fade-in
         "
       >
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-4 gap-0.5">
           {QUICK_REACTIONS.map((emoji) => (
             <button
               key={emoji}
               type="button"
               onClick={() => onSelect(emoji)}
               className="
-                w-8 h-8 flex items-center justify-center
-                text-lg rounded-lg
-                hover:bg-gray-700 hover:scale-110
+                flex h-9 w-9 items-center justify-center
+                text-lg rounded
+                hover:bg-gray-800 hover:scale-110 active:scale-95
                 transition-all duration-150
               "
             >

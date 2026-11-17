@@ -41,7 +41,7 @@ export const PauseProjectModal = ({ onClose }: Props) => {
   };
 
   return (
-    <ModalWrapper onClose={onClose}>
+    <ModalWrapper title="" onClose={onClose}>
       <div className="max-w-md w-full  flex flex-col gap-5 ">
         <h3 className="text-lg font-semibold text-white">Подтверждение</h3>
 

@@ -13,6 +13,7 @@ import {
   ValidateNested,
   IsObject,
   IsDate,
+  IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { UserRole } from '@prisma/client';
@@ -39,6 +40,9 @@ export class RegisterDto {
     message: 'Роль должна быть корректной: DEVELOPER, TEAMLEAD или MENTOR',
   })
   role: UserRole;
+
+  @IsBoolean({message:"Нужно дать согласие на обработку данных"})
+  consentToProcessing: boolean;
 
   @IsOptional()
   @IsString({ message: 'Девайс должен быть строкой' })

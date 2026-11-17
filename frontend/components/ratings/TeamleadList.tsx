@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useGetUsersByFilters } from '@/api/user/user.hooks';
 import { UserCard } from '../common/cards/filterList/UserCard';
 
-import { Loader } from '../common/Loader';
+import { Loader } from '../ui/Loader';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { User } from '@/api/auth/types';
 import UsersRatingPageGrid from '../skeletons/UsersRatingPageGrid';

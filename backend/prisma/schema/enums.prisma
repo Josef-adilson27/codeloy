@@ -43,12 +43,6 @@ enum TaskPriority {
   URGENT
 }
 
-enum TaskType {
-  BUG
-  TASK
-  EPIC
-  RESEARCH
-}
 
 enum Developer_UserStatus {
   ACTIVE

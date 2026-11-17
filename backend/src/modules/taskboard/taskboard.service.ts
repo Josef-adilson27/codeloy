@@ -47,10 +47,7 @@ export class TaskboardService {
           },
         },
         _count: {
-          select: {
-            comments: true,
-            taskMessages: true,
-          },
+          select: { comments: true }, // ✅ теперь работает
         },
       },
       orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
@@ -128,53 +125,52 @@ export class TaskboardService {
   // 4. СОЗДАТЬ ЗАДАЧУ
   // ============================================
   async createTask(projectId: string, userId: string, dto: CreateTaskDto) {
-    // 1. Проверяем доступ и права
     await this.checkProjectAccess(projectId, userId);
 
     let participant: ProjectParticipant | null = null;
-
     if (dto.assigneeId) {
       participant = await this.prisma.projectParticipant.findUnique({
         where: {
-          projectId_userId: {
-            projectId,
-            userId: dto.assigneeId,
-          },
+          projectId_userId: { projectId, userId: dto.assigneeId },
         },
       });
-
       if (!participant) {
         throw new BadRequestException('Исполнитель не участвует в проекте');
       }
     }
 
-    // 3. Создаём задачу
-    const task = await this.prisma.task.create({
-      data: {
-        title: dto.title,
-        creatorId: userId,
-        description: dto.description,
-        projectId,
-        assigneeId: participant ? participant.id : null,
-        status: dto.status,
-        priority: dto.priority,
-        type: dto.type,
-        isOverdue: false,
-        area: dto.area,
-        dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
-      },
-      include: {
-        assignee: {
-          include: {
-            user: {
-              select: { id: true, name: true, avatar: true },
+    const task = await this.prisma.$transaction(async (tx) => {
+      // Атомарный инкремент
+      const project = await tx.project.update({
+        where: { id: projectId },
+        data: { lastTaskNumber: { increment: 1 } },
+        select: { lastTaskNumber: true },
+      });
+
+      return tx.task.create({
+        data: {
+          taskNumber: project.lastTaskNumber,
+          title: dto.title,
+          creatorId: userId,
+          description: dto.description,
+          projectId,
+          assigneeId: participant?.id ?? null,
+          status: dto.status,
+          priority: dto.priority,
+          isOverdue: false,
+          area: dto.area,
+          dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
+        },
+        include: {
+          assignee: {
+            include: {
+              user: { select: { id: true, name: true, avatar: true } },
             },
           },
         },
-      },
+      });
     });
 
-    // 4. 📡 Отправляем SSE всем в проекте
     this.taskboardSseService.broadcastToRoom(projectId, {
       type: 'TASK_CREATED',
       task,
@@ -508,17 +504,6 @@ export class TaskboardService {
         );
       }
 
-      if (dto.type !== undefined && dto.type !== task.type) {
-        await this.logTaskChange(
-          tx,
-          taskId,
-          userId,
-          'type',
-          task.type,
-          dto.type,
-        );
-      }
-
       if (dto.dueDate !== undefined) {
         const oldDue = task.dueDate?.toISOString() ?? null;
         const newDue = dto.dueDate ? new Date(dto.dueDate).toISOString() : null;
@@ -545,7 +530,6 @@ export class TaskboardService {
           ...(dto.status !== undefined && { status: dto.status }),
           ...(dto.priority !== undefined && { priority: dto.priority }),
           ...(dto.area !== undefined && { area: dto.area }),
-          ...(dto.type !== undefined && { type: dto.type }),
           ...(dto.dueDate !== undefined && {
             dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
           }),

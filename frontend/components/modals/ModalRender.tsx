@@ -16,6 +16,8 @@ import { CreateProjectOnVoteModal } from "./votingModals/CreateProjectOnVoteModa
 import { LeaveProjectModalAsTeamlead } from "./LeaveProjectModalAsTeamlead";
 import { EditTaskModal } from "./tasks/EditTaskModal";
 import { ExperienceFormModal } from "./ExperienceFormModal";
+import YouTubeVideoAddModal from "./YouTubeVideoAddModal";
+import PersonalProjectModal from "./PersonalProjectModal";
 
 export const modalRegistry: Record<ModalKey, React.ComponentType<any>> = {
   invite: InviteProjectModal,
@@ -32,7 +34,9 @@ export const modalRegistry: Record<ModalKey, React.ComponentType<any>> = {
   question: QuestionsModal,
   createTask: CreateTaskModal,
   editTask: EditTaskModal,
-  experienceFormModal:ExperienceFormModal
+  experienceFormModal:ExperienceFormModal,
+  youTubeVideoAddModal:YouTubeVideoAddModal,
+  personalProjectModal:PersonalProjectModal
 };
 
 const ModalRender = () => {

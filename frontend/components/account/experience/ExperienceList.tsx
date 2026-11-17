@@ -1,6 +1,6 @@
 // components/profile/experience/ExperienceList.tsx
 "use client";
-import { Pagination } from "@/components/filter_searching/Pagination";
+import { Pagination } from "@/components/ui/Pagination";
 import { ExperienceCard } from "./ExperienceCard";
 import { UserExperienceType } from "./types";
 
@@ -12,7 +12,6 @@ interface ExperienceListProps {
   experiences: UserExperienceType[];
   onEdit: (exp: UserExperienceType, id: string) => void;
   onDelete: (id: string) => void;
-  /** Если передан и isOwner = true, показываем кнопки "Добавить" */
   onAdd?: () => void;
 }
 
@@ -83,56 +82,44 @@ export const ExperienceList = ({
 }: ExperienceListProps) => {
   const listRef = useRef<HTMLUListElement>(null);
 
-  const { page, limit, setTotalItems, goToPage } = usePagination({
-    initialLimit: PAGE_SIZE,
-  });
 
-  // Стаж и число компаний считаем по ВСЕМ записям, а не по текущей странице
-  const totalMonths = useMemo(
-    () => calcTotalMonths(experiences),
-    [experiences],
-  );
+  const pagination = usePagination({ initialLimit: PAGE_SIZE });
+  const { page, limit, totalPages, goToPage, setTotalItems, resetPage } =
+    pagination;
+
+ 
+  const totalMonths = useMemo(() => calcTotalMonths(experiences), [experiences]);
   const companiesCount = useMemo(
     () =>
       new Set(experiences.map((e) => e.companyName.trim().toLowerCase())).size,
     [experiences],
   );
 
-  // ============================================
-  // Пагинация на клиенте
-  // ============================================
-  const totalItems = experiences.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / limit));
 
-  // Если после удаления текущая страница исчезла (была последней и стала
-  // пустой), показываем последнюю существующую. Считаем это сразу при рендере,
-  // чтобы не было кадра с пустым списком
-  const currentPage = Math.min(page, totalPages);
+  useEffect(() => {
+    setTotalItems(experiences.length);
+  }, [experiences.length, setTotalItems]);
 
+
+  useEffect(() => {
+    resetPage();
+  }, [experiences.length, resetPage]);
+
+  
   const visible = useMemo(
-    () => experiences.slice((currentPage - 1) * limit, currentPage * limit),
-    [experiences, currentPage, limit],
+    () => experiences.slice((page - 1) * limit, page * limit),
+    [experiences, page, limit],
   );
 
-  const from = totalItems === 0 ? 0 : (currentPage - 1) * limit + 1;
-  const to = Math.min(currentPage * limit, totalItems);
 
-  // usePagination сам не знает, сколько у нас записей. Без этого его goToPage
-  // зажимает любую страницу до 1
-  useEffect(() => {
-    setTotalItems(totalItems);
-  }, [totalItems, setTotalItems]);
-
-  // Держим внутреннее состояние хука в согласии с тем, что реально показано
-  useEffect(() => {
-    if (page !== currentPage) goToPage(currentPage);
-  }, [page, currentPage, goToPage]);
+  const from = experiences.length === 0 ? 0 : (page - 1) * limit + 1;
+  const to = Math.min(page * limit, experiences.length);
 
   const handlePageChange = (target: number) => {
     goToPage(target);
-    // Пагинация внизу, а список начинается выше: возвращаем пользователя к началу списка
-    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
 
   if (experiences.length === 0) {
     return (
@@ -165,8 +152,7 @@ export const ExperienceList = ({
           </div>
           <div>
             <span className="text-gray-500">
-              {plural(companiesCount, ["Компания", "Компании", "Компаний"])}
-              :{" "}
+              {plural(companiesCount, ['Компания', 'Компании', 'Компаний'])}:{' '}
             </span>
             <span className="font-medium text-white tabular-nums">
               {companiesCount}
@@ -176,7 +162,7 @@ export const ExperienceList = ({
 
         {totalPages > 1 && (
           <span className="text-xs text-gray-500 tabular-nums">
-            Показано {from}–{to} из {totalItems}
+            Показано {from}–{to} из {experiences.length}
           </span>
         )}
       </div>
@@ -198,7 +184,7 @@ export const ExperienceList = ({
       {totalPages > 1 && (
         <div className="flex justify-center">
           <Pagination
-            page={currentPage}
+            page={page}
             totalPages={totalPages}
             onPageChange={handlePageChange}
             disabled={false}

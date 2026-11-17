@@ -12,9 +12,11 @@ import Link from "next/link";
 import { Project } from "@/api/project/types";
 
 export const DashboardHeader = ({ project }: { project: Project | null}) => {
+  
   if(!project){
     return null
   }
+
   const statusLabel = project.status.toLowerCase();
 
   return (

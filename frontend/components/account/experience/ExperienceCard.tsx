@@ -22,8 +22,8 @@ export const ExperienceCard = ({
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-white font-bold text-2xl first-letter:uppercase">
-                  {experience.companyName}
+                <h4 className="text-blue-500 font-bold text-2xl first-letter:uppercase">
+                  <a href={experience.companyUrl}>{experience.companyName}</a>
                 </h4>
                 {experience.isCurrent && (
                   <span className="px-2 py-0.5 bg-green-500/20 text-green-400 border border-green-500/30 rounded-full text-xs flex items-center gap-1">

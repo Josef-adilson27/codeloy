@@ -44,7 +44,7 @@ export const PrimaryTextarea = ({
         maxLength={maxLength}
         className={`
           ${className}
-           input-primary
+          
           `}
         value={value}
         {...props}

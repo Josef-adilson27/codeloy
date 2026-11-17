@@ -24,10 +24,15 @@ export const registerSchema = z
       .min(6, "Подтверждение пароля должно содержать минимум 6 символов")
       .max(50, "Подтверждение пароля не должно превышать 50 символов")
       .optional(),
+
+    consentToProcessing: z.boolean().refine((val) => val === true, {
+      message: "Необходимо согласие на обработку персональных данных",
+    }),
   })
+
   .refine((data) => data.password === data.confirmPassword, {
     message: "Пароли не совпадают",
     path: ["confirmPassword"],
   });
 
-export type RegistrFormData = z.infer<typeof registerSchema>;
+export type RegisterFormData = z.infer<typeof registerSchema>;

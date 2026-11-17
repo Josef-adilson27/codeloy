@@ -1,4 +1,4 @@
-import {  TaskPriority, TaskStatus, TaskType } from '@prisma/client';
+import {  TaskPriority, TaskStatus,  } from '@prisma/client';
 import { Transform } from 'class-transformer';
 import {
   IsString,
@@ -37,9 +37,6 @@ export class CreateTaskDto {
   @IsEnum(TaskPriority)
   priority?: TaskPriority;
 
-  @IsOptional()
-  @IsEnum(TaskType)
-  type?: TaskType;
 
   @IsOptional()
    @IsString()

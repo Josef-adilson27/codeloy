@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-
 const DEFAULT_REACTIONS = ["👍", "❤️", "😂", "😮", "🔥", "🙏"];
 
 interface ReactionPickerProps {
@@ -20,15 +19,16 @@ export const ReactionPicker = ({
   const ref = useRef<HTMLDivElement>(null);
 
   // Закрытие по клику вне
-useEffect(() => {
-  const handleClickOutside = (e: MouseEvent) => {
-    if (ref.current && !ref.current.contains(e.target as Node)) {
-      onClose();
-    }
-  };
-  document.addEventListener("click", handleClickOutside);   // ← click
-  return () => document.removeEventListener("click", handleClickOutside);
-}, [onClose]);
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    document.addEventListener("click", handleClickOutside); // ← click
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, [onClose]);
+
   // Собираем список: сначала уже поставленные, потом базовые (без дублей)
   const usedEmojis = existingReactions.map((r) => r.emoji);
   const emojis = [
@@ -39,10 +39,11 @@ useEffect(() => {
   return (
     <div
       ref={ref}
-      className=" absolute  z-999
-             flex items-center gap-0.5 px-2 py-1.5
-        bg-gray-900/95 border border-gray-700/60 rounded-full
-        shadow-xl shadow-black/40 backdrop-blur-md
+      className="
+        absolute z-[999] bottom-full left-0 mb-2
+        flex items-center gap-0.5 p-1
+        bg-gray-900 border border-gray-700/70 rounded-md
+        shadow-xl shadow-black/40
         animate-in fade-in zoom-in-95 duration-100
       "
     >
@@ -54,11 +55,12 @@ useEffect(() => {
             onSelect(emoji);
             onClose();
           }}
-          className="
-            w-8 h-8 flex items-center justify-center text-lg rounded-full
-            hover:bg-blue-950/60 hover:scale-125
+          className={`
+            flex h-8 w-8 items-center justify-center text-lg rounded
+            hover:bg-blue-950/60 hover:scale-110 active:scale-95
             transition-transform duration-100
-          "
+            ${usedEmojis.includes(emoji) ? "bg-blue-500/15" : ""}
+          `}
           aria-label={`Реакция ${emoji}`}
         >
           {emoji}
@@ -67,6 +69,3 @@ useEffect(() => {
     </div>
   );
 };
-
-
-

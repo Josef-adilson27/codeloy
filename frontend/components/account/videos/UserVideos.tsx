@@ -3,23 +3,18 @@
 import { useMemo, useState } from "react";
 import { FaEye, FaPlus, FaThumbsUp, FaVideo } from "react-icons/fa6";
 import type { VideoFilterValue } from "./constants";
-
 import { VideoCard } from "./VideoCard";
 import { VideoFilters } from "./VideoFilters";
-
 import { VideoPlayerModal } from "./VideoPlayerModal";
-import { countByType, formatViews, parseTags } from "./utils";
+import { countByType, formatViews} from "./utils";
 import { YouTubeVideoResponse } from "@/api/youTube_api/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
-  useAddUserVideo,
   useDeleteUserVideo,
   useGetUserVideos,
-  useUpdateUserVideo,
 } from "@/api/youTube_api/youTube.hooks";
-import { VideoFormModal, VideoFormValues } from "./AddVideoModal";
-import ModalWrapper from "@/components/modals/ModalWrapper";
-import { PrimaryButton } from "@/components/ui/PrimaryButton";
+
+import { useModal } from "@/contexts/ModalContext";
 
 const EMPTY_VIDEOS: YouTubeVideoResponse[] = [];
 
@@ -31,15 +26,14 @@ export const UserVideos = () => {
 
   const isOwner = !!user && data?.[0]?.userId === user.id;
 
-  const addVideo = useAddUserVideo();
-  const updateVideo = useUpdateUserVideo();
   const deleteVideo = useDeleteUserVideo();
+  const { openModal } = useModal();
 
   const [filter, setFilter] = useState<VideoFilterValue>("ALL");
   const [activeVideo, setActiveVideo] = useState<YouTubeVideoResponse | null>(
     null,
   );
-  const [isFormOpen, setIsFormOpen] = useState(false);
+
   const [editingVideo, setEditingVideo] = useState<YouTubeVideoResponse | null>(
     null,
   );
@@ -66,43 +60,11 @@ export const UserVideos = () => {
 
   const openAdd = () => {
     setEditingVideo(null);
-    setIsFormOpen(true);
+    openModal("youTubeVideoAddModal", { editingVideo: editingVideo });
   };
 
   const openEdit = (video: YouTubeVideoResponse) => {
     setEditingVideo(video);
-    setIsFormOpen(true);
-  };
-
-  const closeForm = () => {
-    setIsFormOpen(false);
-    setEditingVideo(null);
-  };
-  console.log(isFormOpen);
-  console.log(isOwner);
-  const handleSubmit = async (values: VideoFormValues) => {
-    if (editingVideo) {
-      await updateVideo.mutateAsync({
-        id: editingVideo.id,
-        data: {
-          title: values.title.trim(),
-          description: values.description?.trim() ?? "",
-          videoType: values.videoType,
-          tags: parseTags(values.tags),
-          isVisible: values.isVisible,
-        },
-      });
-    } else {
-      await addVideo.mutateAsync({
-        url: values.url,
-        title: values.title.trim(),
-        description: values.description?.trim() ?? "",
-        videoType: values.videoType,
-        tags: parseTags(values.tags),
-      });
-      setFilter("ALL"); // чтобы новое видео сразу было видно
-    }
-    closeForm(); // только при успехе, иначе введённое пропадёт
   };
 
   const confirmDelete = async () => {
@@ -172,8 +134,8 @@ export const UserVideos = () => {
             {visibleVideos.map((video) => (
               <VideoCard
                 key={video.id}
-                video={video}
                 onOpen={setActiveVideo}
+                video={video}
                 isOwner={isOwner}
                 onEdit={openEdit}
                 onDelete={setPendingDelete}
@@ -190,18 +152,7 @@ export const UserVideos = () => {
         />
       )}
 
-      
-      {isOwner && isFormOpen || videos.length==0 && (
-        <VideoFormModal
-          key={editingVideo?.id ?? "new"}
-          video={editingVideo}
-          onClose={closeForm}
-          onSubmit={handleSubmit}
-          isSaving={addVideo.isPending || updateVideo.isPending}
-        />
-      )}
-
-      {pendingDelete && (
+      {/* {pendingDelete && (
         <ModalWrapper
           title="Удалить видео?"
           desc={`«${pendingDelete.title}» исчезнет из вашего профиля. Само видео на YouTube останется на месте`}
@@ -229,7 +180,7 @@ export const UserVideos = () => {
             </PrimaryButton>
           </div>
         </ModalWrapper>
-      )}
+      )} */}
     </div>
   );
 };

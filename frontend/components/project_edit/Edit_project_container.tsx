@@ -3,7 +3,7 @@ import React, { use, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PrimaryInput } from "../ui/PrimaryInput";
-import { PrimarySelectInput } from "../ui/PrimarySelect";
+
 import { PrimaryButton } from "../ui/PrimaryButton";
 import {
   useUpdateProject,
@@ -14,7 +14,8 @@ import {  UpdateProjectSchema, ProjectUpdateFormData } from "@/schemas/project.s
 
 import { FiArrowLeft, FiCode, FiSave, FiStar, FiUsers } from "react-icons/fi";
 import { MarkdownEditor } from "../project_create/MarkdownEditor";
-import { Project, ProjectCreate } from "@/types/project";
+import { Project, ProjectCreate } from "@/api/project/types";
+
 
 const levelOptions = [
   { value: "JUNIOR", label: "Junior " },

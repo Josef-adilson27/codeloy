@@ -1,33 +1,32 @@
-/* app/styles/components/inputs.css */
 @layer components {
-  .input-primary {
-    height: 40px;
+  /* ============================================
+   ОБЩИЕ СТИЛИ ДЛЯ INPUT И TEXTAREA
+   ============================================ */
+  input,
+  textarea {
     width: 100%;
-    padding: 0 16px;
-    border-radius: 12px;
-    color: white;
-    background-color: #161618;
-    border: 1px solid #272a31;
-    transition: all 0.2s ease;
-    placeholder-color: #6b7280;
-  }
+    padding: 10px 12px;
+    box-sizing: border-box;
 
-  .input-primary:focus {
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+
+    color: #ffffff;
+    background-color: var(--input-primary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+
     outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.2);
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
   }
 
-  .input-primary.error {
-    border-color: #ef4444;
-  }
-
-  .input-primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .input-primary::placeholder {
-    color: #6b7280;
+  /* textarea-специфичное */
+  textarea {
+    min-height: 100px;
+    max-height: 400px;
+    resize: vertical;
   }
 }

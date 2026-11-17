@@ -5,8 +5,11 @@ import Link from "next/link";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { Notifications } from "../notification/Notifications";
 
+interface HeaderProps {
+  children?: React.ReactNode;
+}
 
-const Header = () => {
+const Header = ({ children }: HeaderProps) => {
   const { user } = useAppUserData();
 
   if (!user) {
@@ -18,11 +21,11 @@ const Header = () => {
   }
 
   return (
-    <div className="w-full z-50 w-[150px]  flex items-center justify-between py-3 ">
-      <div onClick={() => {}} className="cursor-pointer">
-        <FiMenu className="w-8 h-8 hidden max-md:block" />
+    <div className="w-full z-50   flex items-center justify-between py-3 ">
+      <div onClick={() => {}} className="cursor-pointer hidden max-md:block">
+        <FiMenu className="w-8 h-8 " />
       </div>
-
+      <div className="">{children}</div>
       <div className="flex items-center gap-5">
         <Notifications />
 

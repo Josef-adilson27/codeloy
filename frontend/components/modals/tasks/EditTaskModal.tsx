@@ -13,15 +13,18 @@ import {
 } from "@/schemas/projectTaskCreate.schema";
 import { PrimaryInput } from "@/components/ui/PrimaryInput";
 import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
-import { PrimarySelectInput } from "@/components/ui/PrimarySelect";
+;
 import {
   TASK_AREA_OPTIONS,
   TASK_STATUS_OPTIONS,
-  TASK_TYPE_OPTIONS,
+
 } from "@/api/taskboard/types";
 import { AssigneeSelect } from "./CreateTaskModal";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import ModalWrapper from "../ModalWrapper";
+import { PrimarySelectInput } from "@/components/ui/inputs/PrimarySelectInput";
+
+
 
 type Props = { taskId: string; onClose: () => void };
 
@@ -49,14 +52,12 @@ export const EditTaskModal = ({ taskId, onClose }: Props) => {
       description: task.description,
       priority: task.priority,
       area: task.area,
-      type: task.type,
-      status: task.status,
       assigneeId: task.assignee?.user.id ?? null,
       dueDate: task.dueDate
         ? new Date(task.dueDate).toISOString().split("T")[0]
         : undefined,
     });
-  }, [task?.id, reset]);
+  }, [task, reset]);
 
   const updateTask = useUpdateTask(taskId, projectId);
 
@@ -110,11 +111,6 @@ export const EditTaskModal = ({ taskId, onClose }: Props) => {
                 label="Область задачи"
                 options={TASK_AREA_OPTIONS}
                 {...register("area")}
-              />
-              <PrimarySelectInput
-                label="Тип задачи"
-                options={TASK_TYPE_OPTIONS}
-                {...register("type")}
               />
               <PrimarySelectInput
                 label="Статус задачи"

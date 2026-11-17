@@ -24,6 +24,7 @@ const TaskPriorityEnum = z.enum([
 ]) satisfies z.ZodType<TaskPriority>;
 
 const TaskAreaEnum = z.enum([
+  "ALL",
   "FRONTEND",
   "BACKEND",
   "DEVOPS",
@@ -34,12 +35,7 @@ const TaskAreaEnum = z.enum([
   "ANALYTICS",
 ]) satisfies z.ZodType<TaskArea>;
 
-const TaskTypeEnum = z.enum([
-  "BUG",
-  "TASK",
-  "EPIC",
-  "RESEARCH",
-]) satisfies z.ZodType<TaskType>;
+
 
 export const projectTaskCreateSchema = z.object({
   title: z
@@ -58,9 +54,8 @@ export const projectTaskCreateSchema = z.object({
 
   area: TaskAreaEnum,
 
-  type: TaskTypeEnum,
 
-assigneeId: z.string().nullable().optional(),
+  assigneeId: z.string().nullable().optional(),
 
   dueDate: z
     .string()

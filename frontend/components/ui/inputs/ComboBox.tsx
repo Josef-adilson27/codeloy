@@ -1,0 +1,166 @@
+import { useState, useRef, useEffect } from 'react';
+import { FiChevronDown, FiCheck } from 'react-icons/fi';
+
+type OnChangeHandler<T> = (value: Partial<T>) => void;
+
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface ComboBoxProps<T extends Record<string, unknown>> {
+  data: Option[];
+  value?: T;
+  onChange: OnChangeHandler<T>;
+  fieldName: keyof T;
+  placeholder?: string;
+  disabled?: boolean;
+  /** Заголовок над селектом (опционально) */
+  label?: string;
+  /** Показывать бейдж с количеством (опционально) */
+  showCount?: boolean;
+  /** Кастомный класс для контейнера (опционально) */
+  className?: string;
+}
+
+export function ComboBox<T extends Record<string, unknown>>({
+  data,
+  value,
+  onChange,
+  fieldName,
+  placeholder = 'Выберите...',
+  disabled = false,
+  label,
+  showCount = false,
+  className = '',
+}: ComboBoxProps<T>) {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const currentValue = String(value?.[fieldName] ?? '');
+  const selectedOption = data.find((opt) => opt.value === currentValue);
+
+  // Закрытие при клике вне
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Закрытие по Escape
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    if (isOpen) {
+      document.addEventListener('keydown', handleEscape);
+      return () => document.removeEventListener('keydown', handleEscape);
+    }
+  }, [isOpen]);
+
+  const handleSelect = (optionValue: string) => {
+    onChange({ [fieldName]: optionValue } as Partial<T>);
+    setIsOpen(false);
+  };
+
+  return (
+    <div className={`space-y-3 ${className}`}>
+      <div className="relative" ref={dropdownRef}>
+        <button
+          type="button"
+          onClick={() => !disabled && setIsOpen((prev) => !prev)}
+          disabled={disabled || data.length === 0}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          className={`
+            group w-full flex items-center justify-between gap-3
+            px-4 py-2
+            backdrop-blur-sm border rounded-xl
+            bg-gray-900/60 text-sm font-medium text-gray-200
+            hover:bg-gray-800/60 hover:border-gray-600
+            focus:outline-none focus:ring-2 focus:ring-sky-500/30
+            transition-all duration-200
+            disabled:opacity-50 disabled:cursor-not-allowed
+            ${isOpen ? 'border-sky-500 ring-1 ring-sky-500/20' : 'border-gray-700'}
+          `}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className={`truncate ${!selectedOption ? 'text-gray-500' : 'text-white'}`}
+            >
+              {selectedOption?.label ?? placeholder}
+            </span>
+          </div>
+
+          <FiChevronDown
+            className={`
+              w-4 h-4 text-gray-400 flex-shrink-0
+              transition-transform duration-200
+              group-hover:text-gray-300
+              ${isOpen ? 'rotate-180' : ''}
+            `}
+          />
+        </button>
+
+        {isOpen && (
+          <div
+            role="listbox"
+            className="
+              absolute top-full left-0 right-0 mt-2 z-50
+              min-w-full w-max max-w-[300px]
+              bg-gray-900 border border-gray-700 rounded-xl
+              shadow-2xl shadow-black/50
+              overflow-hidden
+              animate-slide-down
+            "
+          >
+            <div className="max-h-50 overflow-y-auto py-1">
+              {data.length === 0 ? (
+                <div className="px-3 py-2 text-xs text-gray-500 text-center">
+                  Нет вариантов
+                </div>
+              ) : (
+                data.map((option) => {
+                  const isSelected = option.value === currentValue;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => handleSelect(option.value)}
+                      className={`
+                        w-full flex items-center justify-between gap-2
+                        px-4 py-2.5 text-sm text-left
+                        transition-colors duration-150
+                        ${
+                          isSelected
+                            ? 'bg-sky-500/10 text-sky-300'
+                            : 'text-gray-300 hover:bg-gray-800/60 hover:text-white'
+                        }
+                      `}
+                    >
+                      <span className="truncate">{option.label}</span>
+                      {isSelected && (
+                        <FiCheck className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default ComboBox;

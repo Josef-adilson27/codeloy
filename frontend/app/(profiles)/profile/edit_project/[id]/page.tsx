@@ -1,7 +1,7 @@
 "use client";
 import { useGetProjectById } from "@/api/project/project.hooks";
 import { ErrorDisplay } from "@/components/common/ErrorDisplay";
-import { Loader } from "@/components/common/Loader";
+import { Loader } from "@/components/ui/Loader";
 import { EditProjectContainer } from "@/components/project_edit/Edit_project_container";
 import { Project } from "@/types/project";
 import React, { use } from "react";

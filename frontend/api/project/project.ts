@@ -6,14 +6,17 @@ import {
 } from "../auth/types";
 import { baseApi } from "../base_api/base_api";
 import { NotificationResponce } from "../notification/types";
-import { Task } from "../taskboard/types";
+
 import {
+  CreatePersonalProject,
   DeveloperRating,
   GetFilteredProjects,
   Link,
+  PersonalProjectResponse,
   Project,
   ProjectCreate,
   ProjectStatusChange,
+  UpdatePersonalProject,
 } from "./types";
 
 class Project_api {
@@ -39,8 +42,6 @@ class Project_api {
       },
     );
   };
-
-
 
   updateProject = async (
     data: Partial<ProjectCreate>,
@@ -150,6 +151,49 @@ class Project_api {
       method: "DELETE",
     });
   };
+
+  getPersonalProjects = (): Promise<PersonalProjectResponse[]> => {
+    return this.baseApi.request(`/api/personal-project`, {
+      method: "GET",
+    });
+  };
+
+  getPersonalProjectById = (
+    id: string,
+  ): Promise<{ project: PersonalProjectResponse }> => {
+    return this.baseApi.request(`/api/'personal-project/:${id}`, {
+      method: "GET",
+    });
+  };
+
+  createPersonalProject = (
+    data: CreatePersonalProject,
+  ): Promise<{ data: PersonalProjectResponse[] }> => {
+    return this.baseApi.request(`/api/personal-project`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  };
+
+  updatePersonalProject = ({
+    id,
+    data,
+  }: {
+    id: string;
+    data: UpdatePersonalProject;
+  }): Promise<PersonalProjectResponse> => {
+    return this.baseApi.request(`/api/personal-project/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  };
+
+  deletePersonalProject = (id: string): Promise<{ success: boolean }> => {
+    return this.baseApi.request(`/api/personal-project/:${id}`, {
+      method: "DELETE",
+    });
+  };
+
 }
 
 export const projectsApi = new Project_api();

@@ -49,7 +49,7 @@ export const useDeleteMessage = (projectId: string) => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["chats", "messages", projectId],
+        queryKey: ["chats", "messages", "pinned", projectId],
       });
       toast.success("Сообщение обновлено");
     },
@@ -120,6 +120,14 @@ export const useToggleReaction = () => {
   });
 };
 
+export function useProjectsChatCounts() {
+  return useQuery({
+    queryKey: ['chats', 'counts'],
+    queryFn: () => projectChat.getProjectsChatCounts(),
+    staleTime: 30_000,
+    refetchInterval: 60_000, // 👈 обновлять раз в минуту
+  })
+}
 // ============================================
 // 5. ОСНОВНОЙ ХУК
 // ============================================
@@ -232,7 +240,7 @@ export const useProjectChatStream = (projectId: string) => {
             [payload.messageId]: payload.reactions,
           }));
         }
-        
+
         if (payload.type === "new_message") {
           setNewMessages((prev) => [...prev, payload.message]);
         }
@@ -265,7 +273,58 @@ export const useProjectChatStream = (projectId: string) => {
     newMessages,
     reactionsByMessage,
     isConnected: connectionStatus === "connected",
-    connectionStatus, 
+    connectionStatus,
     clearNewMessages,
   };
+};
+
+// ============================================
+// 1. ПОЛУЧИТЬ ЗАКРЕПЛЁННОЕ
+// ============================================
+export const usePinnedMessage = (projectId: string) => {
+  return useQuery({
+    queryKey: ["chats", "pinned", "messages", projectId],
+    queryFn: async () => {
+      return await projectChat.getPinnedMessage(projectId);
+    },
+    enabled: !!projectId,
+    staleTime: 5 * 60_000,
+  });
+};
+
+// ============================================
+// 2. ЗАКРЕПИТЬ
+// ============================================
+export const usePinMessage = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: projectChat.pinMessage,
+    onSuccess: () => {
+      // Обновляем закреплённое
+      queryClient.invalidateQueries({
+        queryKey: ["chats", "pinned", "messages"],
+      });
+      toast.success("Сообщение закреплено");
+    },
+    onError: (error: any) =>
+      toast.error(error?.message || "Не удалось закрепить сообщение"),
+  });
+};
+
+// ============================================
+// 3. ОТКРЕПИТЬ
+// ============================================
+export const useUnpinMessage = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: projectChat.unpinMessage,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["chats", "pinned"] });
+      queryClient.invalidateQueries({ queryKey: ["chats", "messages"] });
+      toast.success("Сообщение откреплено");
+    },
+    onError: (error: any) =>
+      toast.error(error?.message || "Не удалось открепить сообщение"),
+  });
 };

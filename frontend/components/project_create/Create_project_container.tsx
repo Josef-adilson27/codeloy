@@ -6,7 +6,7 @@ import Link from "next/link";
 import { MarkdownEditor } from "./MarkdownEditor";
 
 import { PrimaryInput } from "../ui/PrimaryInput";
-import { PrimarySelectInput } from "../ui/PrimarySelect";
+
 import { PrimaryButton } from "../ui/PrimaryButton";
 
 import { useCreateProject } from "@/api/project/project.hooks";
@@ -30,6 +30,7 @@ import { DeveloperRoleReqiuredForProject, Project } from "@/api/project/types";
 import { DeveloperRolesCreator } from "./requireRolesCreate/DeveloperRolesCreator";
 import { PrimaryTextarea } from "../ui/PrimaryTextarea";
 import { areaOptions } from "./constants";
+import { PrimarySelectInput } from "../ui/inputs/PrimarySelectInput";
 
 export const CreateProjectContainer = () => {
   const router = useRouter();

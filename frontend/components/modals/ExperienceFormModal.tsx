@@ -49,7 +49,6 @@ type Props = ModalPropsMap["experienceFormModal"] & { onClose: () => void };
 
 export const ExperienceFormModal = ({
   experience,
-
   onClose,
   onSave,
   isSaving = false,

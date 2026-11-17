@@ -1,7 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { projectsApi } from "./project";
 import { toast } from "sonner";
-import { GetFilteredProjects, Project, ProjectCreate } from "./types";
+import {
+  GetFilteredProjects,
+  Project,
+  ProjectCreate,
+} from "./types";
+import { PersonalProjectFormValues } from "@/schemas/personal-project.schema";
+
 
 export function useCreateProject() {
   const queryClient = useQueryClient();
@@ -68,6 +74,57 @@ export function useGetCurrentUserProjects() {
   });
 }
 
+//////////
+export function useCreatePersonalProject() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: projectsApi.createPersonalProject,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["personal_projects"] });
+      toast.success("Проект добавлен");
+    },
+    onError: (error: any) =>
+      toast.error(error?.message || "Не удалось добавить проект"),
+  });
+}
+
+export function useGetPersonalProjects() {
+  return useQuery({
+    queryKey: ["personal_projects"],
+    queryFn: () => projectsApi.getPersonalProjects(),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useUpdatePersonalProject() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: projectsApi.updatePersonalProject,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["personal_projects"] });
+      toast.success("Проект обновлён");
+    },
+    onError: (error: any) =>
+      toast.error(error?.message || "Не удалось обновить проект"),
+  });
+}
+
+export function useDeletePersonalProject() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: projectsApi.deletePersonalProject,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["personal_projects"] });
+      toast.success("Проект удалён");
+    },
+    onError: (error: any) =>
+      toast.error(error?.message || "Не удалось удалить проект"),
+  });
+}
+//////////////
 export function useChangeProjectsStatus() {
   const queryClient = useQueryClient();
 

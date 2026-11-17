@@ -1,40 +1,64 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
-import { MdOutlineArrowForwardIos, MdClose, MdReply } from "react-icons/md";
-import { FiSend } from "react-icons/fi";
-
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MdClose } from "react-icons/md";
+import { CommentNode } from "../ui/comments/types";
 import { useTaskBoard } from "@/contexts/TaskBoardContext";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
-import { TaskProjectComment } from "@/api/task_chat/types";
 import {
-  useCreateComment,
+  useCreateTaskComment,
+  useDeleteTaskComment,
+  useMarkCommentsAsRead,
   useTaskCommentsById,
+  useUpdateTaskComment,
 } from "@/api/task_chat/task_chat.hooks";
+import { flattenComments } from "../ui/comments/utils";
+import { CommentThread } from "../ui/comments/CommentThread";
 
-// Форматирование даты
-const formatDate = (isoString: string) => {
-  const date = new Date(isoString);
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-};
+const EMPTY: CommentNode[] = [];
 
 const TaskSideMessageMenu = () => {
-  const { isTaskMenuOpen, setIsTaskMenuOpen, taskId } = useTaskBoard();
-  const { user } = useAppUserData();
-
-  const [inputValue, setInputValue] = useState("");
-  const [replyingTo, setReplyingTo] = useState<{
-    commentId: string;
-    userName: string;
-  } | null>(null);
+  const { isTaskMenuOpen, setIsTaskMenuOpen, taskId, task } = useTaskBoard();
+  const { user, activeProject } = useAppUserData();
 
   const menuRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const attemptedRef = useRef<string | null>(null);
 
-  // Получение данных с сервера
-  const { data: comments = [], isLoading } = useTaskCommentsById(taskId ?? "");
-  const createCommentMutation = useCreateComment();
+  const [newIds, setNewIds] = useState<ReadonlySet<string>>(new Set());
 
-  // Закрытие по клику снаружи
+  const currentTaskId = taskId ?? "";
+
+  // Опрос идёт только пока панель открыта
+  const { data, isLoading, isError, refetch } =
+    useTaskCommentsById(currentTaskId);
+  const createComment = useCreateTaskComment();
+  const updateComment = useUpdateTaskComment();
+  const deleteComment = useDeleteTaskComment();
+  const { mutate: markAsRead } = useMarkCommentsAsRead();
+
+  const comments: CommentNode[] = data ?? EMPTY;
+  const flat = useMemo(() => flattenComments(comments), [comments]);
+
+  const isTeamlead =
+    activeProject?.participants.find(
+      (p) => p.userId === user?.id && p.status === "ACTIVE",
+    )?.role === "TEAMLEAD";
+  const isAdmin = user?.role === "ADMIN";
+
+
+  // Запоминаем чужие непрочитанные, в том числе пришедшие при открытой панели
+  useEffect(() => {
+        if (!taskId) return;
+    if (!isTaskMenuOpen) return;
+    const unread = flat
+      .filter((c) => c.isUnread && c.authorId !== user?.id)
+      .map((c) => c.id);
+
+    setNewIds((prev) =>
+      unread.every((id) => prev.has(id)) ? prev : new Set([...prev, ...unread]),
+    );
+        markAsRead(taskId);
+  }, [isTaskMenuOpen, flat, user?.id,markAsRead,taskId]);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -52,194 +76,87 @@ const TaskSideMessageMenu = () => {
     };
   }, [isTaskMenuOpen, setIsTaskMenuOpen]);
 
-  const handleSendMessage = () => {
-    if (!inputValue.trim() || !taskId) return;
-
-    createCommentMutation.mutate(
-      {
-        taskId,
-        text: inputValue.trim(),
-        parentId: replyingTo?.commentId,
-      },
-      {
-        onSuccess: () => {
-          setInputValue("");
-          setReplyingTo(null);
-        },
-      },
-    );
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage();
-    }
-  };
-
-  const handleReplyClick = (commentId: string, userName: string) => {
-    setReplyingTo({ commentId, userName });
-    textareaRef.current?.focus();
-  };
-
-  // Рекурсивный компонент элемента комментария
-  const CommentItem: React.FC<{
-    comment: TaskProjectComment;
-    depth?: number;
-  }> = ({ comment, depth = 0 }) => {
-    const isOwn = comment.authorId === user?.id;
-
-    return (
-      <div
-        className={`flex flex-col ${depth > 0 ? "ml-4 pl-2 border-l border-gray-700/60" : ""}`}
-      >
-        <div className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}>
-          <span className="text-[11px] text-gray-400 mb-0.5 px-1 flex items-center gap-1">
-            {isOwn ? "Вы" : comment.user.name}
-            {comment.replyTo && (
-              <span className="text-gray-500 font-normal">
-                ответ для{" "}
-                <span className="text-blue-400">
-                  @{comment.replyTo.userName}
-                </span>
-              </span>
-            )}
-          </span>
-
-          <div className="group relative max-w-[85%] flex items-center gap-1">
-            {/* Кнопка "Ответить" для чужих или всех сообщений */}
-            <button
-              onClick={() => handleReplyClick(comment.id, comment.user.name)}
-              className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-white transition-opacity"
-              title="Ответить"
-            >
-              <MdReply className="w-4 h-4" />
-            </button>
-
-            <div
-              className={`rounded-lg px-3 py-2 text-sm break-words ${
-                isOwn
-                  ? "bg-blue-600 text-white rounded-br-sm"
-                  : "bg-gray-800 text-gray-100 rounded-bl-sm"
-              }`}
-            >
-              {comment.text}
-            </div>
-          </div>
-
-          <span className="text-[10px] text-gray-500 mt-1 px-1">
-            {formatDate(comment.createdAt)}
-          </span>
-        </div>
-
-        {/* Дочерние ответы */}
-        {comment.replies && comment.replies.length > 0 && (
-          <div className="mt-2 space-y-2">
-            {comment.replies.map((reply) => (
-              <CommentItem key={reply.id} comment={reply} depth={depth + 1} />
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
-    <div
+    <aside
       ref={menuRef}
+      aria-label="Обсуждение задачи"
+      aria-hidden={!isTaskMenuOpen}
       className={`
-        fixed right-0 top-0
-        h-full w-full sm:w-[420px] lg:w-[40%]
-        bg-gray-900 border-l border-gray-800 rounded-none p-0 flex flex-col
-        shadow-2xl z-40
+        fixed right-0 top-0 z-40 flex h-full w-full flex-col
+        border-l border-gray-800 bg-gray-900 shadow-2xl
         transition-all duration-300 ease-in-out
+        sm:w-[420px] lg:w-[40%]
         ${
           isTaskMenuOpen
             ? "translate-x-0 opacity-100"
-            : "translate-x-full opacity-0 pointer-events-none"
+            : "invisible translate-x-full opacity-0 pointer-events-none"
         }
       `}
     >
-      <div className="flex flex-col h-full">
-        {/* Заголовок */}
-        <div className="relative text-center py-3 border-b border-gray-800">
-          <small className="text-gray-400">
-            Только для обсуждения и объяснения конкретной задачи.
-          </small>
-        </div>
-
-        <div className="flex flex-1 overflow-hidden">
-          {/* Кнопка сворачивания */}
-          <div
-            onClick={() => setIsTaskMenuOpen(false)}
-            className="h-full pl-3 pr-1 flex items-center cursor-pointer group hover:bg-gray-800/40"
-            title="Свернуть"
-          >
-            <MdOutlineArrowForwardIos className="w-5 h-5 text-gray-400 transition-all duration-200 group-hover:scale-125 group-hover:text-white" />
-          </div>
-
-          {/* Список сообщений */}
-          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
-            {isLoading && (
-              <p className="text-sm text-gray-500 text-center mt-4">
-                Загрузка сообщений...
-              </p>
-            )}
-
-            {!isLoading && comments.length === 0 && (
-              <p className="text-sm text-gray-500 text-center mt-4">
-                Пока нет сообщений
-              </p>
-            )}
-
-            {comments.map((msg) => (
-              <CommentItem key={msg.id} comment={msg} />
-            ))}
-          </div>
-        </div>
-
-        {/* Форма отправки */}
-        <div className="border-t border-gray-800 p-3 flex flex-col gap-2 bg-gray-900">
-          {/* Плашка ответа */}
-          {replyingTo && (
-            <div className="flex items-center justify-between bg-gray-800 px-3 py-1.5 rounded text-xs text-gray-300">
-              <span>
-                Ответ для{" "}
-                <strong className="text-blue-400">
-                  @{replyingTo.userName}
-                </strong>
-              </span>
-              <button
-                onClick={() => setReplyingTo(null)}
-                className="text-gray-400 hover:text-white"
-              >
-                <MdClose className="w-4 h-4" />
-              </button>
-            </div>
+      <header className="flex items-center justify-between gap-3 border-b border-gray-800 px-4 py-3">
+        <div className="min-w-0">
+          <h3 className="truncate text-sm font-semibold text-gray-100">
+            Обсуждение задачи{task?.taskNumber ? ` #${task.taskNumber}` : ""}
+          </h3>
+          {task?.title && (
+            <p className="truncate text-[11px] text-gray-500">{task.title}</p>
           )}
-
-          <div className="flex items-end gap-2">
-            <button
-              onClick={handleSendMessage}
-              disabled={!inputValue.trim() || createCommentMutation.isPending}
-              className="shrink-0 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-800 disabled:text-gray-600 text-white rounded-md p-2 transition-colors"
-            >
-              <FiSend className="w-4 h-4" />
-            </button>
-            <textarea
-              ref={textareaRef}
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Напишите комментарий..."
-              rows={1}
-              className="flex-1 resize-none bg-gray-800 text-sm text-gray-100 placeholder-gray-500 rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500"
-            />
-          </div>
         </div>
-      </div>
-    </div>
+        <button
+          type="button"
+          onClick={() => setIsTaskMenuOpen(false)}
+          aria-label="Закрыть обсуждение"
+          className="shrink-0 rounded-md p-1.5 text-gray-400 transition hover:bg-gray-800 hover:text-white"
+        >
+          <MdClose className="h-5 w-5" />
+        </button>
+      </header>
+
+      {taskId && (
+        // key: черновик и режим ответа принадлежат задаче и не переезжают в другую
+        <CommentThread
+          key={taskId}
+          className="flex-1"
+          listClassName="flex-1 px-4 py-3"
+          composerClassName="border-t border-gray-800 bg-gray-900 p-3"
+          comments={comments}
+          currentUserId={user?.id ?? ""}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => refetch()}
+          newIds={newIds}
+          scrollKey={isTaskMenuOpen ? "open" : "closed"}
+          emptyText="Пока нет сообщений. Обсудите задачу с командой."
+          onCreate={async (text, parentId) => {
+            await createComment.mutateAsync({
+              taskId: currentTaskId,
+              text,
+              parentId,
+            });
+          }}
+          onUpdate={async (commentId, text) => {
+            await updateComment.mutateAsync({ commentId, text });
+          }}
+          onDelete={async (commentId) => {
+            await deleteComment.mutateAsync(commentId);
+          }}
+          canDelete={(c) => c.authorId === user?.id || isTeamlead || isAdmin}
+        />
+      )}
+    </aside>
   );
 };
 
 export default TaskSideMessageMenu;
+
+// const { mutate: markAsRead } = useMarkCommentsAsRead();
+// const markedRef = useRef<string | null>(null);
+
+// useEffect(() => {
+//   if (!isTaskMenuOpen) return;
+//   if (!taskId) return;
+//   if (markedRef.current === taskId) return;
+
+//   markedRef.current = taskId;
+//   markAsRead(taskId);
+// }, [isTaskMenuOpen, taskId, markAsRead]);

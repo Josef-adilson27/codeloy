@@ -1,16 +1,14 @@
 // components/profile/experience/UserExperience.tsx
 "use client";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+
 import { ExperienceSectionHeader } from "./ExperienceSectionHeader";
-import { ExperienceFormModal } from "../../modals/ExperienceFormModal";
-import { useAppUserData } from "@/contexts/AppUserDataContext";
+
 import {
   useCreateExperience,
   useDeleteExperience,
   useGetExperience,
   useUpdateExperience,
-  useUpdateUserProfile,
 } from "@/api/user/user.hooks";
 import { UserExperienceType } from "./types";
 import { ExperienceFormValues } from "@/schemas/experience.schema";

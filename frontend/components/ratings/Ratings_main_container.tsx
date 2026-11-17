@@ -29,7 +29,6 @@ export const RatingsMainContainer = () => {
   return (
     <div className="  flex flex-col gap-3 backdrop-blur-sm   h-full  overflow-hidden">
 
-
       <div className="card-primary p-6 flex flex-col gap-5">
         <div className="flex flex-col   sm:flex-row sm:items-center justify-between gap-4">
           <div>

@@ -1,39 +1,48 @@
 model User {
-  id                     String               @id @default(uuid())
+  id                     String         @id @default(uuid())
   name                   String
-  email                  String               @unique
+  email                  String         @unique
   github                 String?
   avatar                 String
   passwordHash           String
   refreshTokens          RefreshToken[]
-  role                   UserRole             @default(DEVELOPER)
-  rating                 Int                  @default(0)
-  techStack              String[]             @default([])
+  role                   UserRole       @default(DEVELOPER)
+  rating                 Int            @default(0)
+  techStack              String[]       @default([])
   location               String?
-  experience             Int                  @default(0)
-  isBusy                 Boolean              @default(false) // for offer
-  completedProjectsCount Int                  @default(0)
-  level                  Userlevel            @default(JUNIOR)
+  experience             Int            @default(0)
+  isBusy                 Boolean        @default(false) // for offer
+  completedProjectsCount Int            @default(0)
+  level                  Userlevel      @default(JUNIOR)
   bio                    String?
-  reviewsCount           Int                  @default(0)
+  reviewsCount           Int            @default(0)
   myWebSite              String?
-  languages              String[]             @default([])
+  languages              String[]       @default([])
   age                    String?
   specialization         String?
-  education              Json                 @default("{}")
-  joinedAt               DateTime             @default(now())
-  updatedAt              DateTime             @updatedAt
+  education              Json           @default("{}")
+  joinedAt               DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
   deletedAt              DateTime?
-  projectParticipants    ProjectParticipant[]
-  projectMessages        ProjectMessage[]
-  messageReaction        MessageReaction[]
-  vacancyApplication     VacancyApplication[]
-  UserYoutubeVideo       UserYoutubeVideo[]
-  userExperience         UserExperience[]
+
+  //  Согласие на обработку данных
+  consentToProcessing Boolean   
+  consentAt           DateTime? // когда дал
+  consentVersion      String?  // версия политики
+
+  projectParticipants ProjectParticipant[]
+  projectMessages     ProjectMessage[]
+  messageReaction     MessageReaction[]
+  vacancyApplication  VacancyApplication[]
+  UserYoutubeVideo    UserYoutubeVideo[]
+  userExperience      UserExperience[]
+  taskCommentRead     TaskCommentRead[]
+  personalProject     PersonalProject[]
+
   //таскборд
-  taskMessage            TaskMessage[]
-  taskComments           TaskComment[]
-  taskHistory            TaskHistory[]
+  taskMessage  TaskMessage[]
+  taskComments TaskComment[]
+  taskHistory  TaskHistory[]
 
   // голосования
   votes                  Votes[]

@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { FiCheck, FiDownload, FiFileText } from "react-icons/fi";
+import { FiCheck, FiCornerUpLeft, FiDownload, FiFileText } from "react-icons/fi";
 import { MessageEditForm } from "./MessageEditForm";
 import { MessageResponseDto } from "@/api/project_chat/types";
 import { OwnMessageActionsMenu } from "./OwnMessageActionsMenu";
@@ -11,6 +11,7 @@ import ForCertainRole from "@/components/common/ForCertainRole";
 import { ReactionBar } from "./ReactionBar";
 import { formatFileSize } from "../utils/utils";
 import { toast } from "sonner";
+import { MdOutlinePushPin, MdPushPin } from "react-icons/md";
 
 const wasEdited = (msg: MessageResponseDto): boolean => {
   return (
@@ -56,6 +57,24 @@ interface ContentProps {
   edited: boolean;
   isOwn: boolean;
 }
+const ROLE_BADGE_CLASS: Record<string, string> = {
+  TEAMLEAD: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  MENTOR: "bg-purple-500/15 text-purple-300 border-purple-500/30",
+  ADMIN: "bg-red-500/15 text-red-300 border-red-500/30",
+  DEVELOPER: "bg-blue-500/15 text-blue-300 border-blue-500/30",
+};
+const getRoleBadgeClass = (role?: string) =>
+  ROLE_BADGE_CLASS[role ?? ""] ?? ROLE_BADGE_CLASS.DEVELOPER;
+
+const getFileExt = (name?: string | null) => {
+  const ext = name?.split(".").pop();
+  return ext && ext !== name ? ext.toUpperCase().slice(0, 5) : null;
+};
+
+// Показывается только при наведении мышью или фокусе с клавиатуры.
+// На сенсорных экранах наведения нет, поэтому там панель видна всегда
+const HOVER_REVEAL =
+  "opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100";
 
 // ============================================
 // Компонент
@@ -103,6 +122,8 @@ const MessageContent = ({ message, edited, isOwn }: ContentProps) => {
     }
   };
 
+  const ext = getFileExt(message.fileName);
+
   return (
     <>
       {/* Изображение */}
@@ -115,7 +136,7 @@ const MessageContent = ({ message, edited, isOwn }: ContentProps) => {
             height={200}
             alt="Attached"
             className="
-              max-w-full max-h-60 rounded-xl object-cover
+              max-w-full max-h-60 rounded object-cover
               cursor-pointer transition hover:opacity-95
               border border-white/10
             "
@@ -131,17 +152,21 @@ const MessageContent = ({ message, edited, isOwn }: ContentProps) => {
           target="_blank"
           rel="noopener noreferrer"
           className={`
-            flex items-center gap-2.5 px-3 py-2 mb-1.5 rounded-xl
+            flex items-center gap-2.5 px-2.5 py-2 mb-1.5 rounded
             border transition cursor-pointer
             ${
               isOwn
-                ? "bg-black/15 border-white/10 hover:bg-black/25"
-                : "bg-gray-900/50 border-gray-700/50 hover:bg-gray-900/70"
+                ? "bg-black/20 border-white/10 hover:bg-black/30"
+                : "bg-gray-900/60 border-gray-700/60 hover:bg-gray-900/80"
             }
           `}
         >
-          <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-gray-800/60 flex items-center justify-center">
-            <FiFileText className="w-4 h-4 text-gray-300" />
+          <div
+            className={`flex-shrink-0 w-9 h-9 rounded flex items-center justify-center ${
+              isOwn ? "bg-white/10" : "bg-gray-800/70"
+            }`}
+          >
+            <FiFileText className="w-4 h-4 text-gray-200" />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -156,6 +181,7 @@ const MessageContent = ({ message, edited, isOwn }: ContentProps) => {
                 isOwn ? "text-blue-100/60" : "text-gray-500"
               }`}
             >
+              {ext && <span>{ext} · </span>}
               {formatFileSize(message.fileSize)}
             </p>
           </div>
@@ -167,7 +193,7 @@ const MessageContent = ({ message, edited, isOwn }: ContentProps) => {
             aria-label="Скачать файл"
             title="Скачать"
             className="
-              flex-shrink-0 p-1 rounded-md
+              flex-shrink-0 p-1.5 rounded
               hover:bg-white/10 transition
               disabled:opacity-60 disabled:cursor-not-allowed
             "
@@ -175,7 +201,7 @@ const MessageContent = ({ message, edited, isOwn }: ContentProps) => {
             {isDownloading ? (
               <span className="block w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
             ) : (
-              <FiDownload className="w-4 h-4 text-gray-400" />
+              <FiDownload className="w-4 h-4 text-gray-300" />
             )}
           </button>
         </a>
@@ -183,7 +209,9 @@ const MessageContent = ({ message, edited, isOwn }: ContentProps) => {
 
       {/* Текст */}
       {hasText && (
-        <p className="break-words whitespace-pre-wrap">{message.text}</p>
+        <p className="break-words whitespace-pre-wrap leading-relaxed">
+          {message.text}
+        </p>
       )}
 
       {/* Мета: свой / чужой */}
@@ -216,6 +244,8 @@ const OwnMessageBubble = ({
   onDelete,
   onReply,
   onJumpToMessage,
+  isPinned,
+  onTogglePin,
 }: {
   message: MessageResponseDto;
   isOwn: boolean;
@@ -227,6 +257,8 @@ const OwnMessageBubble = ({
   onDelete: () => void;
   onReply: () => void;
   onJumpToMessage: (id: string) => void;
+  isPinned: boolean;
+  onTogglePin: () => void;
 }) => {
   const hasImage = !!message.imageUrl;
   const edited = wasEdited(message);
@@ -238,15 +270,16 @@ const OwnMessageBubble = ({
     >
       <Avatar message={message} />
       <div
-        className={`max-w-[75%] relative flex items-center gap-2 flex-row-reverse ${
+        className={`max-w-[75%] min-w-0 relative flex items-center gap-2 flex-row-reverse ${
           isEditing ? "w-full" : ""
         }`}
       >
         <div
           className={`
-            relative px-3.5 py-2 text-sm leading-relaxed
+            relative px-3 py-2 text-sm leading-relaxed
             bg-gradient-to-br from-blue-600 to-blue-700
-            text-white rounded-2xl rounded-br-md
+            text-white rounded-md rounded-br-none
+            border border-blue-500/30
             shadow-md shadow-blue-950/40
             ${isEditing ? "flex-1" : ""}
           `}
@@ -261,6 +294,12 @@ const OwnMessageBubble = ({
             />
           ) : (
             <>
+              {isPinned && (
+                <div className="mb-1 flex items-center gap-1 text-[10px] font-medium text-blue-100/80">
+                  <MdPushPin className="h-3 w-3" />
+                  Закреплено
+                </div>
+              )}
               {message.replyTo && (
                 <ReplyPreviewInBubble
                   replyTo={message.replyTo}
@@ -278,13 +317,16 @@ const OwnMessageBubble = ({
             </>
           )}
         </div>
-
         {!isEditing && (
-          <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 shrink-0">
+          <div
+            className={`${HOVER_REVEAL} transition-opacity duration-150 shrink-0`}
+          >
             <OwnMessageActionsMenu
               onEdit={onStartEdit}
               onDelete={onDelete}
               onReply={onReply}
+              isPinned={isPinned}
+              onTogglePin={onTogglePin}
               align="right"
             />
           </div>
@@ -299,7 +341,6 @@ const OwnMessageBubble = ({
 // ============================================
 const OtherMessageBubble = ({
   message,
-  onDelete,
   onReply,
   onJumpToMessage,
   onToggleReaction,
@@ -307,7 +348,6 @@ const OtherMessageBubble = ({
   message: MessageResponseDto;
   onToggleReaction: (messageId: string, emoji: string) => void;
   onReply: () => void;
-  onDelete: () => void;
   onJumpToMessage: (id: string) => void;
 }) => {
   const edited = wasEdited(message);
@@ -324,15 +364,17 @@ const OtherMessageBubble = ({
       id={`msg-${message.id}`}
     >
       <Avatar message={message} />
-      <div className="max-w-[75%] relative flex flex-col items-start gap-0.5">
-        <div className="relative px-3.5 py-2 text-sm leading-relaxed bg-gray-800/90 text-gray-100 rounded-2xl rounded-bl-md border border-gray-700/50 shadow-sm">
+      <div className="max-w-[75%] min-w-0 relative flex flex-col items-start gap-0.5">
+        <div className="relative px-3 py-2 text-sm leading-relaxed bg-gray-800/90 text-gray-100 rounded-md rounded-bl-none border border-gray-700/50 shadow-sm">
           <div className="flex items-center gap-2 flex-wrap mb-1 justify-start">
             <span className="text-xs font-semibold text-blue-300/90">
               {message.author.name}
             </span>
             {roleLabel && (
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap border`}
+                className={`text-[10px] px-1.5 py-px rounded-sm font-medium whitespace-nowrap border ${getRoleBadgeClass(
+                  message.author.role,
+                )}`}
               >
                 {roleLabel}
               </span>
@@ -354,29 +396,32 @@ const OtherMessageBubble = ({
               onToggle={(emoji) => onToggleReaction(message.id, emoji)}
             />
           )}
-          <div className="flex items-end gap-3 gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+
+          {/* Плавающая панель действий: не занимает места внутри пузыря */}
+          <div
+            className={`
+              absolute -top-3 right-2 z-10
+              flex items-center gap-0.5 p-0.5
+              rounded border border-gray-700/70 bg-gray-900 shadow-lg shadow-black/40
+              transition-opacity duration-150
+              ${pickerOpen ? "opacity-100" : HOVER_REVEAL}
+            `}
+          >
             <button
               onClick={() => setPickerOpen((v) => !v)}
               aria-label="Поставить реакцию"
               title="Реакция"
-              className="w-6 h-6 flex items-center justify-center rounded-full bg-gray-900 border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 transition text-xs"
+              className="flex h-6 w-6 items-center justify-center rounded text-xs text-gray-400 transition hover:bg-gray-800 hover:text-white"
             >
               🙂
             </button>
             <button
               onClick={onReply}
-              className="hover:text-gray-200 text-gray-500 cursor-pointer select-none"
+              className="flex h-6 items-center gap-1 rounded px-1.5 text-[11px] text-gray-400 transition hover:bg-gray-800 hover:text-white select-none"
             >
+              <FiCornerUpLeft className="h-3 w-3" />
               Ответить
             </button>
-            <ForCertainRole role="TEAMLEAD">
-              <button
-                onClick={onDelete}
-                className="hover:text-gray-200 text-gray-500 cursor-pointer select-none"
-              >
-                Удалить
-              </button>
-            </ForCertainRole>
           </div>
 
           {pickerOpen && (
@@ -390,8 +435,9 @@ const OtherMessageBubble = ({
     </div>
   );
 };
+
 // ============================================
-// Публичный экспорт
+// Публичный экспорт: без изменений
 // ============================================
 export const MessageBubble = ({
   message,
@@ -405,6 +451,8 @@ export const MessageBubble = ({
   onDelete,
   onReply,
   onJumpToMessage,
+  isPinned,
+  onTogglePin,
 }: {
   message: MessageResponseDto;
   isOwn: boolean;
@@ -417,6 +465,8 @@ export const MessageBubble = ({
   onDelete: () => void;
   onReply: (message: MessageResponseDto) => void;
   onJumpToMessage: (id: string) => void;
+  isPinned: boolean;
+  onTogglePin: () => void;
 }) => {
   return isOwn ? (
     <OwnMessageBubble
@@ -430,13 +480,14 @@ export const MessageBubble = ({
       onReply={() => onReply(message)}
       onJumpToMessage={onJumpToMessage}
       isOwn={isOwn}
+      isPinned={isPinned}
+      onTogglePin={onTogglePin}
     />
   ) : (
     <OtherMessageBubble
       message={message}
       onReply={() => onReply(message)}
       onJumpToMessage={onJumpToMessage}
-      onDelete={onDelete}
       onToggleReaction={onToggleReaction}
     />
   );

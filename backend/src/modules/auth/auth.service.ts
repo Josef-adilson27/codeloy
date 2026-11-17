@@ -56,6 +56,9 @@ export class AuthService {
         avatar: avatarUrl,
         joinedAt: new Date(),
         role: registerDto.role || 'DEVELOPER',
+        consentToProcessing: registerDto.consentToProcessing,
+        consentAt: registerDto.consentToProcessing ? new Date() : null,
+        consentVersion: '1.0',
       },
     });
   }

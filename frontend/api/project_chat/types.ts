@@ -28,6 +28,7 @@ export interface MessageResponseDto {
     authorName: string;
   } | null;
   reactions?: { emoji: string; count: number; reactedByMe: boolean }[];
+
 }
 
 export interface MessageHistoryDto {
@@ -55,3 +56,8 @@ export interface SendMessageDto {
   projectId: string;
   replyToId?: string;
 }
+
+export type PinnedMessageDto = Pick<
+  MessageResponseDto,
+  "id" | "projectId" | "authorId" | "text" | "type" | "imageUrl" | "fileName" | "createdAt" | "author"
+> & { pinnedAt: string; pinnedBy: string };

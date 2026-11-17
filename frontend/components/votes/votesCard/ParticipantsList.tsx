@@ -1,5 +1,5 @@
 import { Votes } from "@/api/project_votes_api/types/types";
-import UserProfileLink from "@/components/common/UserProfileLink";
+import UserProfileLink from "@/components/ui/UserProfileLink";
 import Image from "next/image";
 import { FiUserPlus } from "react-icons/fi";
 

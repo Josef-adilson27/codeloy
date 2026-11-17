@@ -1,5 +1,8 @@
+"use client";
 import Image from "next/image";
 import { useState } from "react";
+
+import { FiCheck } from "react-icons/fi";
 
 interface MessageEditFormProps {
   initialText: string;
@@ -33,14 +36,19 @@ export const MessageEditForm = ({
           width={200}
           height={200}
           alt="Attached"
-          className="max-w-full max-h-40 rounded-lg object-cover opacity-60"
+          className="max-w-full max-h-40 rounded object-cover opacity-60"
         />
       )}
 
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="w-full px-2 py-1.5 bg-gray-900/50 border border-gray-600 rounded-md text-white text-sm resize-none focus:outline-none focus:ring-1 focus:ring-blue-400"
+        className="
+          w-full px-2.5 py-2 resize-none rounded
+          bg-black/30 border border-white/20
+          text-sm text-white placeholder-white/40
+          focus:outline-none focus:border-blue-200/60 focus:ring-1 focus:ring-blue-200/60
+        "
         rows={2}
         autoFocus
         placeholder="Редактировать сообщение..."
@@ -55,21 +63,27 @@ export const MessageEditForm = ({
         }}
       />
 
-      <div className="flex items-center gap-2 text-xs">
+      <div className="flex items-center gap-1.5 text-xs">
         <button
           onClick={handleSave}
           disabled={!text.trim() || isSaving}
-          className="px-2 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded transition disabled:opacity-50"
+          className="
+            flex items-center gap-1 px-2.5 py-1 rounded
+            bg-white font-medium text-blue-700
+            hover:bg-blue-50 transition
+            disabled:opacity-50 disabled:cursor-not-allowed
+          "
         >
+          {!isSaving && <FiCheck className="h-3 w-3" />}
           {isSaving ? "Сохранение..." : "Сохранить"}
         </button>
         <button
           onClick={onCancel}
-          className="px-2 py-1 text-gray-300 hover:text-white transition"
+          className="px-2 py-1 rounded text-blue-100/80 hover:bg-white/10 hover:text-white transition"
         >
           Отмена
         </button>
-        <span className="text-gray-500 ml-auto hidden sm:inline">
+        <span className="text-blue-100/50 ml-auto hidden sm:inline">
           Enter — сохранить, Esc — отмена
         </span>
       </div>

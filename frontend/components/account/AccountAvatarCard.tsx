@@ -7,6 +7,7 @@ import { getRoleColor, getRoleText } from "@/helpers/helpers";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { FiCamera } from "react-icons/fi";
+import AccountActionsButtons from "./AccountActionsButtons";
 
 
 export const AccountAvatarCard = () => {
@@ -123,6 +124,10 @@ export const AccountAvatarCard = () => {
             <p className="text-gray-500 text-xs mt-1">PR</p>
           </div>
         </div>
+      </div>
+      <div className="flex justify-start pt-3">
+
+          <AccountActionsButtons />
       </div>
     </div>
   );

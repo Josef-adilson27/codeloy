@@ -25,7 +25,7 @@ import {
   useTakeProjectByInitator,
   useTakeProjectByTemlead,
 } from "@/api/project_votes_api/project_votes.hooks";
-import { CommentsSection } from "./comments/CommentsSection";
+
 import { ActionButtons } from "./ActionButtons";
 import { ParticipantsList } from "./ParticipantsList";
 
@@ -33,10 +33,11 @@ import TechStackList from "@/components/user_profile/profiles/TechStackList";
 import { AuthorInfo } from "./AuthorInfo";
 import { ProjectDescription } from "./ProjectDescription";
 import {
-  useCreateComment,
-  useDeleteComment,
-  useProjectCommentsById,
+  useCreateVotingProjectComment,
+  useDeleteVotingProjectComment,
+  useVotingProjectCommentsById,
 } from "@/api/project_votes_api/chat/project_votes_comments.hooks";
+import { ProjectComments } from "../../ui/comments/ProjectComments";
 
 export const VotesCard = ({
   votingProject,
@@ -106,9 +107,9 @@ export const VotesCard = ({
 
   // Было useGetProjectCommentsById — такого хука не существует, был
   // объявлен useProjectCommentsById. Плюс исправлена переменная comments.
-  const { data: comments } = useProjectCommentsById(votingProject.id);
+  const { data: comments } = useVotingProjectCommentsById(votingProject.id);
 
-  const createComment = useCreateComment();
+  const createComment = useCreateVotingProjectComment();
 
   const handleSubmitComment = (
     projectId: string,
@@ -118,7 +119,7 @@ export const VotesCard = ({
     createComment.mutateAsync({ projectId, text, parentId });
   };
 
-  const deleteComment = useDeleteComment();
+  const deleteComment = useDeleteVotingProjectComment();
   const handleDeleteComment = (commentId: string) => {
     deleteComment.mutateAsync(commentId);
   };
@@ -163,12 +164,8 @@ export const VotesCard = ({
           handleRestoreFromArchive={handleRestoreFromArchive}
         />
       </div>
-      <CommentsSection
+      <ProjectComments
         projectId={votingProject.id}
-        comments={comments}
-        currentUserId={user.id}
-        onSubmitComment={handleSubmitComment}
-        onDeleteComment={handleDeleteComment}
       />
     </div>
   );

@@ -4,8 +4,9 @@ import { TeamleadProfileMainContainer } from "@/components/user_profile/profiles
 import DeveloperProfileMainContainer from "@/components/user_profile/profiles/developer_profile/Developer_profile_main_container";
 import MentorProfileMainContainer from "@/components/user_profile/profiles/mentor_profile/Mentor_profile_main_container";
 import { useGetUserById } from "@/api/user/user.hooks";
-import { ErrorDisplay } from "@/components/common/ErrorDisplay";
+
 import UserAccountPageSkeleton from "@/components/skeletons/UserAccountPageSkeleton";
+import { ErrorDisplay } from "@/components/common/ErrorDisplay";
 
 export default function Page() {
   

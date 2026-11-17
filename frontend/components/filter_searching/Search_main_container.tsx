@@ -3,7 +3,7 @@ import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { ProjectSearchFilters } from "./projectFilters/ProjectSearchFilters";
 import UsersSearchingList from "./lists/UsersSerchingList";
 import ProjectsSearchingList from "./lists/ProjectsSerchingList";
-import { ErrorDisplay } from "../common/ErrorDisplay";
+
 import { useGetUsersByFilters } from "@/api/user/user.hooks";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useGetProjectsByFilters } from "@/api/project/project.hooks";
@@ -16,6 +16,7 @@ import { GetFilteredUsers } from "@/api/user/types";
 import { GetFilteredProjects } from "@/api/project/types";
 import { usePagination } from "./usePagination";
 import SearchSkeleton from "../skeletons/SearchPageSkeleton";
+import { ErrorDisplay } from "../common/ErrorDisplay";
 
 export const SearchMainContainer = () => {
   const [activeTab, setActiveTab] = useState<"users" | "projects">("users");

@@ -1,19 +1,24 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, UseQueryResult } from "@tanstack/react-query";
 import { projectVoteCommentsApi } from "./project_votes_comments.api";
+import { VotingProjectComment } from "./types";
 
-export const useProjectCommentsById = (projectId: string) => {
+export const useVotingProjectCommentsById = (
+  projectId: string,
+): UseQueryResult<VotingProjectComment[], Error> => {
   return useQuery({
-    queryKey: ["project_comments", projectId],
-    queryFn: () => projectVoteCommentsApi.getProjectCommentsById(projectId),
-    enabled: !!projectId,
-    staleTime: 30 * 1000,
-    refetchInterval: 30 * 1000, // простое периодическое обновление, без оптимистики
+    queryKey: ["project_comments", projectId] as const,
+    queryFn: async () => {
+      const data = await projectVoteCommentsApi.getProjectCommentsById(projectId);
+      return data ?? []; 
+    },
+    enabled: Boolean(projectId),
+    staleTime: 30_000,
+    refetchInterval: 30_000,
   });
 };
 
-export const useCreateComment = () => {
+export const useCreateVotingProjectComment = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: projectVoteCommentsApi.createComment,
     onSuccess: (_data, variables) => {
@@ -24,9 +29,8 @@ export const useCreateComment = () => {
   });
 };
 
-export const useUpdateComment = () => {
+export const useUpdateVotingProjectComment = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: projectVoteCommentsApi.updateComment,
     onSuccess: () => {
@@ -35,7 +39,7 @@ export const useUpdateComment = () => {
   });
 };
 
-export const useDeleteComment = () => {
+export const useDeleteVotingProjectComment = () => {
   const queryClient = useQueryClient();
 
   return useMutation({

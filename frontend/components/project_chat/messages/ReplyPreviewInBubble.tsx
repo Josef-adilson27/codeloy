@@ -1,4 +1,5 @@
 import { MessageResponseDto } from "@/api/project_chat/types";
+import { FiCornerUpLeft } from "react-icons/fi";
 
 export const ReplyPreviewInBubble = ({
   replyTo,
@@ -10,23 +11,35 @@ export const ReplyPreviewInBubble = ({
   isOwn: boolean;
 }) => (
   <button
+    type="button"
     onClick={(e) => {
       e.stopPropagation();
       onJump(replyTo.id);
     }}
+    title="Перейти к сообщению"
     className={`
-      flex flex-col text-left w-full mb-1.5 px-2 py-1 rounded-lg
-      border-l-2 transition
-      ${isOwn
-        ? "bg-black/15 border-blue-200/60 hover:bg-black/25"
-        : "bg-black/25 border-blue-400/60 hover:bg-black/35"
+      mb-1.5 flex w-full min-w-0 flex-col text-left
+      rounded-sm border-l-[3px] px-2.5 py-1 transition
+      ${
+        isOwn
+          ? "border-blue-200/70 bg-black/20 hover:bg-black/30"
+          : "border-blue-400/70 bg-black/25 hover:bg-black/35"
       }
     `}
   >
-    <span className={`text-[10px] font-medium ${isOwn ? "text-blue-100" : "text-blue-300"}`}>
-      {replyTo.authorName}
+    <span
+      className={`flex items-center gap-1 text-[11px] font-semibold ${
+        isOwn ? "text-blue-100" : "text-blue-300"
+      }`}
+    >
+      <FiCornerUpLeft className="h-3 w-3 shrink-0" />
+      <span className="truncate">{replyTo.authorName}</span>
     </span>
-    <span className={`text-[11px] truncate ${isOwn ? "text-blue-100/70" : "text-gray-400"}`}>
+    <span
+      className={`line-clamp-2 break-words text-xs ${
+        isOwn ? "text-blue-100/70" : "text-gray-400"
+      }`}
+    >
       {replyTo.text || "📷 Изображение"}
     </span>
   </button>

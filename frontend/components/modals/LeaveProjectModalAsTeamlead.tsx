@@ -9,7 +9,7 @@ import ModalWrapper from "./ModalWrapper";
 import {
   UserSearchInput,
   UserSearchInputUser,
-} from "../common/UserSearchInput";
+} from "../ui/UserSearchInput";
 import { useState } from "react";
 
 type Props = ModalPropsMap["leaveProjectAsTeamlead"] & { onClose: () => void };

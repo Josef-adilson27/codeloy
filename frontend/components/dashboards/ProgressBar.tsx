@@ -3,69 +3,17 @@
 import { Project } from "@/api/project/types";
 import React from "react";
 
-// components/project/ProgressBar.tsx
-
 import { useEffect, useState } from "react";
 
-
-import { FiAlertCircle, FiCalendar, FiCheckCircle, FiClock, FiTarget, FiTrendingUp } from "react-icons/fi";
-
+import {
+  FiCalendar,
+  FiCheckCircle,
+  FiClock,
+  FiTarget,
+  FiTrendingUp,
+} from "react-icons/fi";
 
 const PLANNED_WEEKS = 4;
-const PLANNED_DAYS = PLANNED_WEEKS * 7;
-
-function CircularProgress({
-  progress,
-  isCompleted,
-}: {
-  progress: number;
-  isCompleted: boolean;
-}) {
-  const size = 60;
-  const strokeWidth = 5;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (progress / 100) * circumference;
-
-  return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          strokeWidth={strokeWidth}
-          fill="none"
-          stroke="currentColor"
-          className="text-gray-800"
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          strokeWidth={strokeWidth}
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          className={`transition-all duration-1000 ease-out ${
-            isCompleted ? "text-emerald-400" : "text-blue-400"
-          }`}
-        />
-      </svg>
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span
-          className={`text-sm font-bold ${
-            isCompleted ? "text-emerald-400" : "text-foreground"
-          }`}
-        >
-          {Math.round(progress)}%
-        </span>
-      </div>
-    </div>
-  );
-}
 
 export function ProgressBar({
   progress,
@@ -78,7 +26,10 @@ export function ProgressBar({
 
   // защита от некорректных данных сверху по дереву
   const clampedProgress = Math.min(100, Math.max(0, progress));
-  const remainingTasks = Math.max(0, project.tasksTotal - project.tasksCompleted);
+  const remainingTasks = Math.max(
+    0,
+    project.tasksTotal - project.tasksCompleted,
+  );
   const isCompleted = clampedProgress >= 100;
 
   const daysSinceStart = Math.max(
@@ -89,16 +40,6 @@ export function ProgressBar({
     ),
   );
 
-  // ожидаемый прогресс на текущий день плана — вместо плоского порога 50%
-  const expectedProgress = Math.min(
-    100,
-    (daysSinceStart / PLANNED_DAYS) * 100,
-  );
-  const isBehind =
-    !isCompleted &&
-    project.status === "ACTIVE" &&
-    clampedProgress < expectedProgress - 15; // допуск в 15%, чтобы не дёргаться от каждого дня
-
   const completedPercent =
     project.tasksTotal > 0
       ? Math.round((project.tasksCompleted / project.tasksTotal) * 100)
@@ -106,7 +47,9 @@ export function ProgressBar({
 
   // реальный темп вместо захардкоженного "+12%"
   const tasksPerDay =
-    daysSinceStart > 0 ? project.tasksCompleted / daysSinceStart : project.tasksCompleted;
+    daysSinceStart > 0
+      ? project.tasksCompleted / daysSinceStart
+      : project.tasksCompleted;
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -120,14 +63,6 @@ export function ProgressBar({
     if (clampedProgress >= 75) return "from-blue-500 to-indigo-500";
     if (clampedProgress >= 40) return "from-blue-500 to-purple-500";
     return "from-orange-500 to-red-500";
-  };
-
-  const getProgressMessage = () => {
-    if (isCompleted) return "Проект успешно завершён! 🎉";
-    if (isBehind) return "Отстаём от плана — стоит ускориться";
-    if (clampedProgress >= 75) return "Отличный темп! Осталось совсем немного";
-    if (clampedProgress >= 40) return "Хороший прогресс, продолжай в том же духе";
-    return "Проект только набирает обороты";
   };
 
   return (
@@ -153,8 +88,6 @@ export function ProgressBar({
             <p className="text-xs text-foreground-muted">{project.name}</p>
           </div>
         </div>
-
-        <CircularProgress progress={animatedProgress} isCompleted={isCompleted} />
       </div>
 
       {/* Прогресс-бар */}
@@ -168,51 +101,6 @@ export function ProgressBar({
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
             </div>
           </div>
-
-          {/* Маркеры — только absolute-позиционирование, без конфликтующего flex */}
-          <div className="absolute -bottom-1 left-0 right-0 h-2">
-            {[25, 50, 75].map((marker) => (
-              <div
-                key={marker}
-                className={`absolute top-0 w-0.5 h-2 rounded-full -translate-x-1/2 ${
-                  clampedProgress >= marker ? "bg-blue-400" : "bg-gray-700"
-                }`}
-                style={{ left: `${marker}%` }}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Сообщение о прогрессе */}
-      <div
-        className={`mx-5 mb-3 mt-2 p-2.5 rounded-lg ${
-          isCompleted
-            ? "bg-emerald-500/10 border border-emerald-500/20"
-            : isBehind
-              ? "bg-orange-500/10 border border-orange-500/20"
-              : "bg-blue-500/10 border border-blue-500/20"
-        }`}
-      >
-        <div className="flex items-center gap-2">
-          {isCompleted ? (
-            <FiCheckCircle className="w-4 h-4 text-emerald-400" />
-          ) : isBehind ? (
-            <FiAlertCircle className="w-4 h-4 text-orange-400" />
-          ) : (
-            <FiTrendingUp className="w-4 h-4 text-blue-400" />
-          )}
-          <p
-            className={`text-xs font-medium ${
-              isCompleted
-                ? "text-emerald-400"
-                : isBehind
-                  ? "text-orange-400"
-                  : "text-blue-400"
-            }`}
-          >
-            {getProgressMessage()}
-          </p>
         </div>
       </div>
 
@@ -293,7 +181,11 @@ export function ProgressBar({
           <div className="flex items-center gap-1 text-blue-400">
             <FiTrendingUp className="w-3 h-3" />
             <span className="text-[10px]">
-              ~{tasksPerDay < 1 ? tasksPerDay.toFixed(1) : Math.round(tasksPerDay)} задач/день
+              ~
+              {tasksPerDay < 1
+                ? tasksPerDay.toFixed(1)
+                : Math.round(tasksPerDay)}{" "}
+              задач/день
             </span>
           </div>
         )}

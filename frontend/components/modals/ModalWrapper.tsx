@@ -30,7 +30,7 @@ const ModalWrapper = ({
       {/* Modal */}
       <div className="card-modal relative animate-fade-zoom">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 mb-3 border-b border-gray-800">
+        <div className="flex gap-3 items-center justify-between pb-4 mb-3 border-b border-gray-800">
           <div className="flex items-center gap-3">
             {/* Иконка */}
             {Icon && (
@@ -43,7 +43,7 @@ const ModalWrapper = ({
             <div>
               <h2 className="text-xl font-semibold text-white">{title}</h2>
               {desc && (
-                <p className="text-sm text-gray-400 mt-0.5">{desc}</p>
+                <p className="text-sm  whitespace-pre-line text-gray-400 mt-0.5">{desc}</p>
               )}
             </div>
           </div>

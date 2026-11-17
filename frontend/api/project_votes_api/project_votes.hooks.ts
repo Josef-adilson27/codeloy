@@ -51,17 +51,17 @@ export const useCreateVotingProject = () => {
   });
 };
 
-// export const useUpdateVote = () => {
-//   const queryClient = useQueryClient();
+export const useUpdateVote = () => {
+  const queryClient = useQueryClient();
 
-//   return useMutation({
-//     mutationFn: projectVoteApi.updateVote,
-//     onSuccess: () => {
-//            queryClient.invalidateQueries({ queryKey: ["votes"] });
-//       queryClient.invalidateQueries({ queryKey: ["voting__projects"] });
-//     },
-//   });
-// };
+  return useMutation({
+    mutationFn: projectVoteApi.updateVote,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["votes"] });
+      queryClient.invalidateQueries({ queryKey: ["voting__projects"] });
+    },
+  });
+};
 
 export const useCreateVote = () => {
   const queryClient = useQueryClient();

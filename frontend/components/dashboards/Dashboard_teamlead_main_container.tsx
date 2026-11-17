@@ -1,10 +1,8 @@
 // components/teamlead/TeamleadProjectOverview.tsx
 "use client";
-import { useMemo, useState } from "react";
-import MetricCard from "./MetricCard";
-import ProgressBar from "./ProgressBar";
+import { useMemo } from "react";
+
 import DashboardHeader from "./DashboardHeader";
-import ProjectSwitchTabs from "./SwitchTabsts";
 import { ActionButtons } from "./ActionButtons";
 import { MetricsUtil } from "./MetricsUtil";
 import { TeamSection } from "./teamsection/TeamSection";
@@ -18,12 +16,14 @@ import {
   FiPlusCircle,
   FiUsers,
 } from "react-icons/fi";
-import { Taskboard } from "../task_board/TaskBoard";
+import { TaskBoardMainContainer } from "../task_board/TaskBoardMainContainer";
 
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { CopyLinkButton } from "./urlCopyBtns/CopyLinkButton";
 import { useModal } from "@/contexts/ModalContext";
 import { TaskHistoryListContainer } from "../task_board/TaskHistoryListContainer";
+import ProjectOverview from "./ProjectOverview";
+import ComboBox from "../ui/inputs/ComboBox";
 
 export function DashboardTeamleadMainContainer() {
   const { openModal } = useModal();
@@ -32,7 +32,7 @@ export function DashboardTeamleadMainContainer() {
     openModal("leaveProjectAsTeamlead", {});
   };
 
-  const { projects, activeProject } = useAppUserData();
+  const { projects, activeProject, setActiveProject } = useAppUserData();
 
   const metrics = useMemo(() => {
     const calculator = new MetricsUtil(activeProject);
@@ -75,12 +75,28 @@ export function DashboardTeamleadMainContainer() {
   return (
     <div className="w-full flex flex-col gap-5 ">
       <div className="flex   justify-between  max-sm:flex-col max-sm:gap-5 ">
-        <ProjectSwitchTabs projects={projects} />
+      
+        <ComboBox
+          data={projects.map((p) => ({ value: p.id, label: p.name }))}
+          value={{ projectId: activeProject?.id ?? "" }}
+          onChange={(patch) => {
+            const project = projects.find((p) => p.id === patch.projectId);
+            if (project) setActiveProject(project);
+          }}
+          fieldName="projectId"
+          placeholder="Выберите проект..."
+          label="Проекты"
+          showCount
+        />
+
         <div className="flex items-center gap-3">
           <Link
             href="/profile/create_project"
             className="flex items-end max-sm:hidden"
           >
+
+             {/* disabled={projects.length >= 3} */}
+
             <PrimaryButton variant="primary">
               <FiPlusCircle className="w-4 h-4" />
               <p>Новый проект</p>
@@ -96,39 +112,14 @@ export function DashboardTeamleadMainContainer() {
         <ActionButtons project={activeProject} />
       </div>
 
-      <div className="grid grid-cols-4 max-lg:grid-cols-2 max-[400px]:grid-cols-1 gap-4 max-sm:gap-2">
-        <MetricCard
-          icon={<FiUsers className="w-5 h-5" />}
-          label="В команде"
-          value={`${metrics.developers.length} разработчиков`}
-          subtext={`+${metrics.mentors.length} ментор${metrics.mentors.length !== 1 ? "ов" : ""}`}
-          color="primary"
-        />
-        <MetricCard
-          icon={<FiCheckCircle className="w-5 h-5" />}
-          label="Выполнено задач"
-          value={`${metrics.completedTasks}/${metrics.totalTasks}`}
-          subtext={`${Math.round(metrics.progress)}% завершено`}
-          color="green"
-        />
-        <MetricCard
-          icon={<FiGitPullRequest className="w-5 h-5" />}
-          label="Pull Requests"
-          value={`${metrics.mergedPRs} влито`}
-          subtext={`${metrics.openPRs} открыто`}
-          color="accent"
-        />
-        <MetricCard
-          icon={<FiActivity className="w-5 h-5" />}
-          label="Активность"
-          value={`${metrics.reviewTasks} на ревью`}
-          subtext={`${metrics.inProgressTasks} в работе`}
-          color="yellow"
-        />
-      </div>
-      <ProgressBar progress={activeProject.progress} project={activeProject} />
+      <ProjectOverview
+        progress={activeProject.progress}
+        project={activeProject}
+        metrics={metrics}
+      />
+
       <LinksNav activeProject={activeProject} />
-      <Taskboard />
+      <TaskBoardMainContainer />
       <TaskHistoryListContainer projectId={activeProject.id} />
       <TeamSection />
     </div>

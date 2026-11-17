@@ -1,5 +1,6 @@
 model Project {
     id               String               @id @default(uuid())
+    lastTaskNumber   Int                  @default(0) // для номеров задач
     name             String
     description      String               @db.Text
     techStack        String[]             @default([])

@@ -24,28 +24,8 @@
     border-radius: 4px;
   }
 
-  /* Автозаполнение */
-  input:autofill {
-    background-color: transparent !important;
-    color: #ffffff !important;
-  }
 
-  input:-webkit-autofill,
-  input:-webkit-autofill:hover,
-  input:-webkit-autofill:focus,
-  input:-webkit-autofill:active {
-    -webkit-text-fill-color: #ffffff !important;
-    background-color: transparent !important;
-    transition: background-color 5000s ease-in-out 0s;
-  }
 
-  input:-moz-autofill {
-    background-color: transparent !important;
-    color: #ffffff !important;
-  }
 
-  input:-ms-autofill {
-    background-color: transparent !important;
-    color: #ffffff !important;
-  }
+  
 }

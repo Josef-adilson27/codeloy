@@ -8,10 +8,13 @@ class ProjectVoteCommentsApi {
     this.baseApi = baseApi;
   }
 
-  getProjectCommentsById = async (projectId: string) => {
-    return this.baseApi.request<VotingProjectComment[]>(`/api/votes_comments/${projectId}`, {
-      method: "GET",
-    });
+  getProjectCommentsById = async (
+    projectId: string,
+  ): Promise<VotingProjectComment[] | null> => {
+    return this.baseApi.request<VotingProjectComment[] | null>(
+      `/api/votes_comments/${projectId}`,
+      { method: "GET" },
+    );
   };
 
   createComment = async (data: {

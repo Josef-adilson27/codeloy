@@ -1,29 +1,28 @@
-
 export type TaskStatus =
-  | 'BACKLOG'
-  | 'TODO'
-  | 'IN_PROGRESS'
-  | 'REVIEW'
-  | 'COMPLETED'
-  | 'OVERDUE'
-  | 'DEFERRED';
+  | "BACKLOG"
+  | "TODO"
+  | "IN_PROGRESS"
+  | "REVIEW"
+  | "COMPLETED"
+  | "OVERDUE"
+  | "DEFERRED";
 
-export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
-
-export type TaskType = 'BUG' | 'TASK' | 'EPIC' | 'RESEARCH';
+export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 
 export type TaskArea =
-  | 'BACKEND'
-  | 'FRONTEND'
-  | 'DEVOPS'
-  | 'QA'
-  | 'SECURITY'
-  | 'MOBILE'
-  | 'AI'
-  | 'ANALYTICS';
+  | "ALL"
+  | "BACKEND"
+  | "FRONTEND"
+  | "DEVOPS"
+  | "QA"
+  | "SECURITY"
+  | "MOBILE"
+  | "AI"
+  | "ANALYTICS";
 
 // Приводим value строго к значениям типов TaskArea, TaskStatus, TaskType
 export const TASK_AREA_OPTIONS: { value: TaskArea; label: string }[] = [
+  { value: "ALL", label: "All" },
   { value: "FRONTEND", label: "Frontend" },
   { value: "BACKEND", label: "Backend" },
   { value: "MOBILE", label: "Mobile" },
@@ -42,25 +41,20 @@ export const TASK_STATUS_OPTIONS: { value: TaskStatus; label: string }[] = [
   { value: "COMPLETED", label: "Completed" },
 ];
 
-export const TASK_TYPE_OPTIONS: { value: TaskType; label: string }[] = [
-  { value: "BUG", label: "Bug" },
-  { value: "TASK", label: "Task" },
-  { value: "EPIC", label: "Epic" },
-  { value: "RESEARCH", label: "Research" },
-];
+
 
 // ============================================
 // Task
 // ============================================
+
 export interface Task {
   id: string;
   title: string;
-  taskNumber: number
-  creatorId:string
+  taskNumber: number;
+  creatorId: string;
   description: string;
   status: TaskStatus;
   priority: TaskPriority;
-  type: TaskType;
   area: TaskArea;
   dueDate: string | null;
   estimatedHours: number | null;
@@ -72,8 +66,8 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
   isOverdue: boolean;
-  assigneeId:number,
-  projectId:number,
+  assigneeId: number;
+  projectId: number;
   assignee?: {
     id: string;
     user: {
@@ -82,10 +76,9 @@ export interface Task {
       avatar: string;
     };
   } | null;
-  
+
   _count?: {
     comments: number;
-    taskMessages: number;
   };
 }
 
@@ -97,11 +90,9 @@ export interface CreateTask {
   description: string;
   status: TaskStatus;
   priority: TaskPriority;
-  type: TaskType;
   area: TaskArea;
-  assigneeId: string|null;
+  assigneeId: string | null;
   dueDate?: string;
-
 }
 
 export type UpdateTask = Partial<CreateTask>;
@@ -111,11 +102,10 @@ export interface UpdateTaskStatus {
   comment?: string;
 }
 
-
-
- export interface TaskHistoryItem {
+export interface TaskHistoryItem {
   id: string;
   taskId: string;
+  task: { id: string; title: string; taskNumber: number };
   changedBy: string;
   fieldName: string;
   oldValue: string | null;
@@ -128,7 +118,6 @@ export interface UpdateTaskStatus {
     role: string;
   };
 }
-
 
 export interface TaskHistoryResponse {
   items: TaskHistoryItem[];

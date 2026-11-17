@@ -115,18 +115,17 @@ export type PullRequest = {
   createdAt: string;
 };
 
-export type TaskStatus =
-  | "backlog"
-  | "todo"
-  | "in_progress"
-  | "review"
-  | "completed"
-  | "overdue"
-  | "deferred";
+// export type TaskStatus =
+//   | "backlog"
+//   | "todo"
+//   | "in_progress"
+//   | "review"
+//   | "completed"
+//   | "overdue"
+//   | "deferred";
 
 export type TaskPriority = "low" | "medium" | "high" | "urgent";
 
-export type ProjectLevel = "JUNIOR" | "MIDDLE" | "SENIOR";
 export type ProjectStatus = "PAUSED" | "ACTIVE" | "COMPLETED";
 
 export type ProjectSideLink = {
@@ -271,4 +270,31 @@ export interface DeveloperRating {
   projectId: string;
   criteria: Record<string, number>;
   teamleadReview: string;
+}
+
+
+export interface PersonalProjectResponse {
+  id: string;
+  name: string;
+  url: string;
+  githubUrl: string;
+  description: string | null;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+// Тело запроса на создание
+export interface CreatePersonalProject {
+  name: string;
+  url: string;
+  githubUrl: string;
+  description?: string;
+}
+
+// Тело запроса на изменение: id теперь не здесь, а в UpdatePersonalProjectVars
+export type UpdatePersonalProject = Partial<CreatePersonalProject>;
+
+export interface UpdatePersonalProjectVars {
+  id: string;
+  data: UpdatePersonalProject;
 }

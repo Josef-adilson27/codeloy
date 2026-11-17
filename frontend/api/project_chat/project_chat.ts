@@ -5,6 +5,7 @@ import {
   SendMessageDto,
   ProjectWithChatDto,
   MessageHistoryDto,
+  PinnedMessageDto,
 } from "./types";
 
 class ProjectChat {
@@ -91,6 +92,32 @@ class ProjectChat {
       },
     );
   };
+
+  async getProjectsChatCounts(): Promise<
+    Array<{ projectId: string; projectName: string; count: number }>
+  > {
+    return baseApi.request("/api/project_chat/counts", { method: "GET" });
+  }
+  // ============================================
+  // ПИН СООБЩЕНИЙ
+  // ============================================
+  pinMessage = (messageId: string) =>
+    this.baseApi.request<PinnedMessageDto>(
+      `/api/project_chat/pin/${messageId}/to_pin`,
+      { method: "PATCH" },
+    );
+
+  unpinMessage = (messageId: string) =>
+    this.baseApi.request<{ success: boolean; messageId: string }>(
+      `/api/project_chat/pin/${messageId}/un_pin`,
+      { method: "PATCH" },
+    );
+
+  getPinnedMessage = (projectId: string) =>
+    this.baseApi.request<MessageResponseDto | null>(
+      `/api/project_chat/${projectId}/pinned`,
+      { method: "GET" },
+    );
 }
 
 export const projectChat = new ProjectChat();

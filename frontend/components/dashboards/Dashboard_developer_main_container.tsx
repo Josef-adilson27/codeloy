@@ -7,7 +7,6 @@ import MetricCard from "./MetricCard";
 import ProgressBar from "./ProgressBar";
 import DashboardHeader from "./DashboardHeader";
 
-import ProjectSwitchTabs from "./SwitchTabsts";
 
 import { MetricsUtil } from "./MetricsUtil";
 
@@ -28,11 +27,13 @@ import { TeamSection } from "./teamsection/TeamSection";
 
 import { useModal } from "@/contexts/ModalContext";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
-import { Taskboard } from "../task_board/TaskBoard";
+import { TaskBoardMainContainer } from "../task_board/TaskBoardMainContainer";
+import ComboBox from "../ui/inputs/ComboBox";
 
 export function DashboardDeveloperMainContainer() {
-  const { projects, activeProject } = useAppUserData();
 
+  const { projects, activeProject,setActiveProject } = useAppUserData();
+ 
   const { openModal } = useModal();
 
   const leftModalOpen = () => {
@@ -62,7 +63,18 @@ export function DashboardDeveloperMainContainer() {
   return (
     <div className="w-full flex flex-col gap-5 ">
       <div className="flex   justify-between  max-sm:flex-col max-sm:gap-5 ">
-        <ProjectSwitchTabs projects={projects} />
+            <ComboBox
+                  data={projects.map((p) => ({ value: p.id, label: p.name }))}
+                  value={{ projectId: activeProject?.id ?? "" }}
+                  onChange={(patch) => {
+                    const project = projects.find((p) => p.id === patch.projectId);
+                    if (project) setActiveProject(project);
+                  }}
+                  fieldName="projectId"
+                  placeholder="Выберите проект..."
+                  label="Проекты"
+                  showCount
+                />
       </div>
 
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 lg:gap-5 card-primary">
@@ -101,7 +113,7 @@ export function DashboardDeveloperMainContainer() {
         />
       </div>
       <ProgressBar progress={activeProject.progress} project={activeProject} />
-     <Taskboard />
+     <TaskBoardMainContainer />
       <LinksNav activeProject={activeProject} />
       <TeamSection />
     </div>

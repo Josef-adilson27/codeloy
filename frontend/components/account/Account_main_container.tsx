@@ -18,6 +18,7 @@ import AccountActionsButtons from "./AccountActionsButtons";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { UserVideos } from "./videos/UserVideos";
 import { UserExperience } from "./experience/UserExperience";
+import CompletedProjectsContainer from "./projects/CompletedProjectsContainer";
 
 const tabs = [
   {
@@ -82,29 +83,23 @@ export function Account_main_container() {
           <div className="flex flex-col gap-5 w-70   max-xl:w-full">
             <AccountAvatarCard />
             <TechnologiesList techStack={user.techStack} />
-            <div className="max-xl:hidden w-max ">
-              <div className="max-w-2xl mx-auto p-6">
-                <AccountActionsButtons />
-              </div>
-            </div>
           </div>
 
           <div className="flex-1 min-w-0">
-            <div className="card-primary p-1 mb-6 overflow-hidden">
+            <div className="bg-card-secondary  p-1 mb-6 overflow-hidden">
               <TabSlider visibleCount={3} gap={2}>
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={`
-                           flex justify-center whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition-all
+                           flex justify-center whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium
                          ${
                            activeTab === tab.id
                              ? "bg-blue-600 text-white"
                              : "text-gray-400 hover:text-white hover:bg-gray-800/50"
                          }
                                `}
-                    style={{ scrollSnapAlign: "center" }}
                   >
                     <span className="flex items-center gap-2">{tab.label}</span>
                   </button>
@@ -113,7 +108,7 @@ export function Account_main_container() {
             </div>
             <>
               {activeTab === "main" && <EditableInfoContainer />}
-              {activeTab === "projects" && <CompletedProjectsList />}
+              {activeTab === "projects" && <CompletedProjectsContainer />}
               {activeTab === "photos" && <ProfilePhotos />}
               {activeTab === "education" && <EditableEducationContainer />}
               {activeTab === "subscription" && <Subscription />}
@@ -121,7 +116,7 @@ export function Account_main_container() {
             </>
           </div>
         </div>
-        <UserVideos />
+        {/* <UserVideos /> */}
       </div>
 
       <div className=" xl:hidden max-xl:block ">
@@ -132,7 +127,6 @@ export function Account_main_container() {
     </div>
   );
 }
-
 
 // const CompletedProjects = ({ user }: { user: User }) => {
 //   if (user.role == "DEVELOPER") {

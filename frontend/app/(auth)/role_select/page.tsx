@@ -8,7 +8,7 @@ import { useUpdateUserProfile } from "@/api/user/user.hooks";
 import { useRouter } from "next/navigation";
 import { FiCheck, FiCode, FiLoader, FiUsers } from "react-icons/fi";
 import { FaArrowRight, FaGraduationCap } from "react-icons/fa6";
-import { Loader } from "@/components/common/Loader";
+import { Loader } from "@/components/ui/Loader";
 import { UserRole } from "@/api/auth/types";
 
 export default function ChooseRolePage() {

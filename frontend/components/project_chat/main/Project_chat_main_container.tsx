@@ -1,8 +1,6 @@
 "use client";
-
 import ProjectChatSidebar from "../sidebar/ProjectChatSidebar";
 import { ChatContainer } from "./ChatContainer";
-
 
 export default function ProjectChatMainContainer() {
   return (

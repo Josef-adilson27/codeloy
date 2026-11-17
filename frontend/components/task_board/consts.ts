@@ -33,7 +33,6 @@ export const areas: {
 ];
 
 
-
 export const tasksStatuses: {
   id: string;
   label: string;

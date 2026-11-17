@@ -15,7 +15,6 @@ import { Project, ProjectSideLink } from "@/api/project/types";
 import ForCertainRole from "../common/ForCertainRole";
 
 export const LinksNav = ({ activeProject }: { activeProject: Project }) => {
-  
   const { openModal } = useModal();
 
   const handleOpen = () => {
@@ -40,14 +39,6 @@ export const LinksNav = ({ activeProject }: { activeProject: Project }) => {
     <>
       <div className="flex justify-between card-primary rounded-sm text-md p-2">
         <div className="flex flex-wrap items-center text-foreground-muted max-md:justify-around gap-3 min-h-[40px]">
-          <button className="flex items-center gap-3 h-[40px]  btn-blue-secondary rounded-sm max-md:px-4 px-7 rounded  transition-all">
-            <FiGitPullRequest className="w-5 h-5" />
-            <span className="max-md:hidden">Проверить PR</span>
-          </button>
-          <button className="flex items-center gap-3 h-[40px] btn-blue-secondary rounded-sm max-md:px-4 px-7  transition-all">
-            <FiMessageCircle className="w-5 h-5" />
-            <span className="max-md:hidden">Написать в чат</span>
-          </button>
           <button className="flex items-center gap-3 h-[40px] btn-blue-secondary rounded-sm  max-md:px-4 px-7 transition-all">
             <LuFolderGit className="w-5 h-5" />
             <span className="max-md:hidden">Репозиторий</span>

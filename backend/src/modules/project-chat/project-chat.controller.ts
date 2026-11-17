@@ -131,41 +131,41 @@ export class ProjectChatController {
     );
   }
 
-  @Patch('messages/:messageId')
+
+
+  // ============================================
+  // ПИН СООБЩЕНИЯ
+  // ============================================
+
+  @Patch('pin/:messageId/to_pin')
   @HttpCode(HttpStatus.OK)
-  async updateMessage(
+  async pinMessage(
     @Param('messageId') messageId: string,
     @CurrentUser() user: UserJwtType,
-    @Body() dto: { text: string },
   ) {
-    return this.chatService.updateMessage(messageId, user.id, dto.text);
+    return this.chatService.pinMessage(messageId, user.id);
   }
 
-  @Post(':messageId/reactions')
+  @Patch('pin/:messageId/un_pin')
   @HttpCode(HttpStatus.OK)
-  async toggleReaction(
+  async unpinMessage(
     @Param('messageId') messageId: string,
-    @Body('emoji') emoji: string,
     @CurrentUser() user: UserJwtType,
   ) {
-    await this.chatService.toggleReaction(messageId, user.id, emoji);
-    return { success: true };
+    return this.chatService.unpinMessage(messageId, user.id);
   }
 
-  // Удалить сообщение (специфичный роут — /messages/)
-  @Delete('messages/:messageId')
+  @Get(':projectId/pinned')
   @HttpCode(HttpStatus.OK)
-  async deleteMessage(
-    @Param('messageId') messageId: string,
-    @CurrentUser() user: UserJwtType,
+  async getPinnedMessage(
+    @Param('projectId') projectId: string,
   ) {
-    return this.chatService.deleteMessage(messageId, user.id, user.role);
+    return this.chatService.getPinnedMessage(projectId);
   }
 
   // ============================================
   // 2. ДИНАМИЧЕСКИЕ РОУТЫ (В КОНЦЕ)
   // ============================================
-
   // История сообщений
   @Get(':projectId/messages')
   @HttpCode(HttpStatus.OK)

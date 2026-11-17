@@ -216,6 +216,7 @@ export type RegisterData = {
   password: string;
   name: string;
   role: UserRole;
+   consentToProcessing: boolean
 };
 
 export type LoginData = {

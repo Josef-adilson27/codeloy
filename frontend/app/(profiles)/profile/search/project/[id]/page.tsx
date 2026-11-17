@@ -2,8 +2,9 @@
 import { use } from "react";
 import { useGetProjectById } from "@/api/project/project.hooks";
 import { SearchingProjectContainer } from "@/components/project_profile/Searching_project_container";
-import { ErrorDisplay } from "@/components/common/ErrorDisplay";
+
 import ProjectPageSketeton from "@/components/skeletons/ProjectPageSketeton";
+import { ErrorDisplay } from "@/components/common/ErrorDisplay";
 
 interface PageProps {
   params: Promise<{ id: string }>;

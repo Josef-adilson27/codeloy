@@ -17,8 +17,7 @@ export function TeamSection() {
 
   const developers = activeProjectParticipants.filter(
     (p) => p.role == "DEVELOPER"
-  );
-  console.log(developers);
+  )
   const mentors = activeProjectParticipants.filter((p) => p.role == "MENTOR");
   const teamlead = activeProjectParticipants.find((p) => p.role == "TEAMLEAD");
 
