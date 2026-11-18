@@ -1,5 +1,6 @@
+import { ProjectParticipant } from "@/api/project/types";
 import MentorCard from "./MentorCard";
-import { ProjectParticipant } from "@/types/project";
+
 
 function MentorsSection({ mentors }: { mentors: ProjectParticipant[] }) {
   return (

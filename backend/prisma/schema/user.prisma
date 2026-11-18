@@ -39,6 +39,10 @@ model User {
   taskCommentRead     TaskCommentRead[]
   personalProject     PersonalProject[]
 
+
+  sentDirectMessages     DirectMessage[]      @relation("SentDirectMessages")
+  receivedDirectMessages DirectMessage[]      @relation("ReceivedDirectMessages")
+
   //таскборд
   taskMessage  TaskMessage[]
   taskComments TaskComment[]

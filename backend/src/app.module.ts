@@ -25,6 +25,7 @@ import { JoinInvitigsModule } from './modules/join-invitations/join-invitations.
 import { PhotosModule } from './modules/photos/photos.module';
 import { YouTubeVideoServiceModule } from './modules/youtube-video-service/youTubeVideo.module';
 import { PersonalProjectsModule } from './modules/project/personal-projects/personal-projects.module';
+import { DirectChatModule } from './modules/direct-chat/direct-chat.module';
 
 const envFilePath = `.env.${process.env.NODE_ENV || 'development'}`;
 
@@ -77,6 +78,7 @@ const envFilePath = `.env.${process.env.NODE_ENV || 'development'}`;
     PhotosModule,
     YouTubeVideoServiceModule,
     PersonalProjectsModule,
+    DirectChatModule,
   ],
   controllers: [],
   providers: [],

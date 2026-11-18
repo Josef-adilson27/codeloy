@@ -1,0 +1,29 @@
+model DirectMessage {
+  id            String             @id @default(cuid())
+  senderId      String
+  receiverId    String
+  projectId     String?
+  text          String?            @db.Text
+  imageUrl      String?
+  imagePublicId String?
+  fileUrl       String?
+  filePublicId  String?
+  fileName      String?
+  fileSize      Int?
+  fileMimeType  String?
+  type          ProjectMessageType @default(TEXT)
+  isRead        Boolean            @default(false)
+  readAt        DateTime?
+  replyToId     String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  sender   User            @relation("SentDirectMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User            @relation("ReceivedDirectMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  replyTo  DirectMessage?  @relation("DirectMessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies  DirectMessage[] @relation("DirectMessageReplies")
+
+  @@index([senderId, receiverId, createdAt])
+  @@index([receiverId, isRead])
+  @@map("direct_messages")
+}

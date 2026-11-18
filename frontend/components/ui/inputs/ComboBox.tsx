@@ -1,5 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import { FiChevronDown, FiCheck } from 'react-icons/fi';
+
+
 
 type OnChangeHandler<T> = (value: Partial<T>) => void;
 
@@ -37,6 +39,10 @@ export function ComboBox<T extends Record<string, unknown>>({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const baseId = useId();
+  const labelId = `${baseId}-label`;
+  const listboxId = `${baseId}-listbox`;
+
   const currentValue = String(value?.[fieldName] ?? '');
   const selectedOption = data.find((opt) => opt.value === currentValue);
 
@@ -71,14 +77,28 @@ export function ComboBox<T extends Record<string, unknown>>({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={className}>
+      {label && (
+        <label
+          id={labelId}
+          htmlFor={baseId}
+          className="mb-1.5 block text-sm font-medium text-gray-300"
+        >
+          {label}
+        </label>
+      )}
+
       <div className="relative" ref={dropdownRef}>
         <button
+          id={baseId}
           type="button"
           onClick={() => !disabled && setIsOpen((prev) => !prev)}
           disabled={disabled || data.length === 0}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
+          aria-labelledby={label ? labelId : undefined}
+          aria-label={label ? undefined : placeholder}
+          aria-controls={isOpen ? listboxId : undefined}
           className={`
             group w-full flex items-center justify-between gap-3
             px-4 py-2
@@ -97,9 +117,21 @@ export function ComboBox<T extends Record<string, unknown>>({
             >
               {selectedOption?.label ?? placeholder}
             </span>
+
+            {showCount && (
+              <span
+                className="
+                  flex-shrink-0 rounded-full bg-sky-500/15 px-2 py-0.5
+                  text-xs font-semibold text-sky-300 tabular-nums
+                "
+              >
+                {data.length}
+              </span>
+            )}
           </div>
 
           <FiChevronDown
+            aria-hidden="true"
             className={`
               w-4 h-4 text-gray-400 flex-shrink-0
               transition-transform duration-200
@@ -111,7 +143,9 @@ export function ComboBox<T extends Record<string, unknown>>({
 
         {isOpen && (
           <div
+            id={listboxId}
             role="listbox"
+            aria-labelledby={label ? labelId : undefined}
             className="
               absolute top-full left-0 right-0 mt-2 z-50
               min-w-full w-max max-w-[300px]
@@ -140,6 +174,7 @@ export function ComboBox<T extends Record<string, unknown>>({
                         w-full flex items-center justify-between gap-2
                         px-4 py-2.5 text-sm text-left
                         transition-colors duration-150
+                        focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/40
                         ${
                           isSelected
                             ? 'bg-sky-500/10 text-sky-300'
@@ -149,7 +184,10 @@ export function ComboBox<T extends Record<string, unknown>>({
                     >
                       <span className="truncate">{option.label}</span>
                       {isSelected && (
-                        <FiCheck className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
+                        <FiCheck
+                          aria-hidden="true"
+                          className="w-3.5 h-3.5 text-sky-400 flex-shrink-0"
+                        />
                       )}
                     </button>
                   );

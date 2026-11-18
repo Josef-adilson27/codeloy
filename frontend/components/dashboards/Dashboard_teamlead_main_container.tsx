@@ -24,6 +24,7 @@ import { useModal } from "@/contexts/ModalContext";
 import { TaskHistoryListContainer } from "../task_board/TaskHistoryListContainer";
 import ProjectOverview from "./ProjectOverview";
 import ComboBox from "../ui/inputs/ComboBox";
+import { Loader } from "../ui/Loader";
 
 export function DashboardTeamleadMainContainer() {
   const { openModal } = useModal();
@@ -88,7 +89,7 @@ export function DashboardTeamleadMainContainer() {
           label="Проекты"
           showCount
         />
-
+      
         <div className="flex items-center gap-3">
           <Link
             href="/profile/create_project"

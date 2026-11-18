@@ -1,6 +1,6 @@
-import { ProjectParticipant } from "@/types/project";
-import { User } from "@/types/user";
 
+
+import { ProjectParticipant } from "@/api/project/types";
 import Image from "next/image";
 import { FiStar } from "react-icons/fi";
 
