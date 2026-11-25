@@ -19,11 +19,12 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { PinnedBar } from "../ui/PinnedBar";
-import { getDayKey } from "../utils/utils";
-import { DayDivider } from "../messages/DayDivider";
-import { MessageBubble } from "../messages/MessageBubble";
-import { ChatEmptyState } from "../ui/ChatEmptyState";
-import { MessageInput } from "../ui/input/MessageInput";
+import { ChatMessage } from "@/components/ui/chat/types";
+import { getDayKey } from "@/components/ui/chat/input/utils";
+import { DayDivider } from "@/components/ui/chat/input/DayDivider";
+import { MessageBubble } from "@/components/ui/chat/MessageBubble";
+import { ChatEmptyState } from "@/components/ui/chat/ChatEmptyState";
+import { MessageInput } from "@/components/ui/chat/input/MessageInput";
 
 const MAX_JUMP_PAGES = 10;
 
@@ -54,7 +55,7 @@ export const ChatContainer = () => {
 
   const { user } = useAppUserData();
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [replyingTo, setReplyingTo] = useState<MessageResponseDto | null>(null);
+  const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
 
@@ -207,7 +208,7 @@ export const ChatContainer = () => {
     }
   };
 
-  const handleReply = (message: MessageResponseDto) => {
+  const handleReply = (message: ChatMessage) => {
     setReplyingTo(message);
   };
 
@@ -320,8 +321,7 @@ export const ChatContainer = () => {
       </div>
 
       <MessageInput
-        projectId={projectId}
-        onSendMessage={sendMessage}
+        onSendMessage={(data) => sendMessage({ ...data, projectId })}
         isDisabled={!isConnected}
         isSending={isSending}
         placeholder={
@@ -337,3 +337,4 @@ export const ChatContainer = () => {
     </div>
   );
 };
+

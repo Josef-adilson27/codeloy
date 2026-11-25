@@ -37,11 +37,11 @@ export const VideoPlayerModal = ({ video, onClose }: VideoPlayerModalProps) => {
       role="dialog"
       aria-modal="true"
       aria-label={video.title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="max-w-4xl w-full max-h-full overflow-y-auto bg-gray-900 rounded-2xl shadow-2xl"
+        className="max-w-4xl w-full max-h-[92vh] overflow-y-auto custom-scroll bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="aspect-video bg-black">
@@ -55,48 +55,49 @@ export const VideoPlayerModal = ({ video, onClose }: VideoPlayerModalProps) => {
           />
         </div>
 
-        <div className="p-5 space-y-3">
-          <div className="flex items-start justify-between gap-4">
-            <h3 className="text-lg font-semibold text-white flex-1">
+        <div className="p-4 sm:p-5 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="text-base sm:text-lg font-semibold text-white flex-1">
               {video.title}
             </h3>
             <button
               type="button"
               onClick={onClose}
               aria-label="Закрыть"
-              className="p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-gray-800 transition"
+              className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition shrink-0"
             >
               <FaXmark className="w-4 h-4" />
             </button>
           </div>
 
           {video.description && (
-            <p className="text-sm text-gray-400">{video.description}</p>
+            <p className="text-sm text-gray-300 leading-relaxed whitespace-pre-line">
+              {video.description}
+            </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 pt-2 border-t border-gray-700/30">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-gray-400 pt-2 border-t border-gray-800 tabular-nums">
             <span className="flex items-center gap-1.5">
-              <FaEye className="w-4 h-4" />
+              <FaEye className="w-3.5 h-3.5" />
               {video.viewsCount.toLocaleString("ru-RU")}
             </span>
             <span className="flex items-center gap-1.5">
-              <FaThumbsUp className="w-4 h-4" />
+              <FaThumbsUp className="w-3.5 h-3.5" />
               {video.likesCount}
             </span>
             <span className="flex items-center gap-1.5">
-              <FaComment className="w-4 h-4" />
+              <FaComment className="w-3.5 h-3.5" />
               {video.commentsCount}
             </span>
             <span className="flex items-center gap-1.5">
-              <FaCalendar className="w-4 h-4" />
+              <FaCalendar className="w-3.5 h-3.5" />
               {formatDate(video.createdAt)}
             </span>
-            {/* Запасной вариант, если у видео запрещено встраивание */}
             <a
               href={`https://www.youtube.com/watch?v=${video.youtubeId}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-auto text-blue-400 hover:text-blue-300 transition"
+              className="sm:ml-auto text-blue-400 hover:text-blue-300 transition"
             >
               Открыть на YouTube
             </a>
@@ -107,7 +108,7 @@ export const VideoPlayerModal = ({ video, onClose }: VideoPlayerModalProps) => {
               {video.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-2 py-1 bg-blue-500/10 border border-blue-500/20 rounded text-xs text-blue-400"
+                  className="px-2 py-0.5 bg-blue-500/10 border border-blue-500/20 rounded text-xs text-blue-400"
                 >
                   #{tag}
                 </span>

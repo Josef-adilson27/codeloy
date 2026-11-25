@@ -1,18 +1,19 @@
-// guards/admin.guard.ts
-import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
+import { UserRole } from '@prisma/client';
 
 @Injectable()
 export class AdminGuard implements CanActivate {
-  constructor(private reflector: Reflector) {}
-
-  async canActivate(context: ExecutionContext): Promise<boolean> {
+  canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
     const user = request.user;
 
-    // Проверяем, является ли пользователь админом
-    if (!user || user.role !== 'admin') {
-      throw new ForbiddenException('Access denied. Admin only.');
+    if (!user || user.role !== UserRole.ADMIN) {
+      throw new ForbiddenException('Доступ запрещён. Требуются права администратора.');
     }
 
     return true;

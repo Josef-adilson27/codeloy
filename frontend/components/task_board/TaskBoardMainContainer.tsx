@@ -10,6 +10,7 @@ import { TASK_AREA_OPTIONS } from "@/api/taskboard/types";
 import { useTaskUnreadCount } from "@/api/task_chat/task_chat.hooks";
 import ComboBox from "../ui/inputs/ComboBox";
 import { TASK_STATUS_ORDER } from "./taskCard/constants";
+import { TaskBoardSkeleton } from "@/components/skeletons/TaskBoardSkeleton";
 
 export const TaskBoardMainContainer = () => {
   const { activeProject } = useAppUserData();
@@ -20,7 +21,7 @@ export const TaskBoardMainContainer = () => {
     activeProject?.id ?? "",
   );
 
-  const { data: tasks = [] } = useTasks(activeProject?.id ?? "");
+  const { data: tasks = [], isLoading } = useTasks(activeProject?.id ?? "");
 
   
   useTaskboardStream(activeProject?.id ?? "");
@@ -116,7 +117,11 @@ const filteredTasks = useMemo(() => {
       </div>
 
       {/* CONTENT */}
-      {filteredTasks.length === 0 ? (
+      {isLoading ? (
+        <div className="p-5 max-sm:p-2">
+          <TaskBoardSkeleton />
+        </div>
+      ) : filteredTasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 px-4">
           <div className="w-16 h-16 rounded-full bg-gray-800/50 flex items-center justify-center mb-4">
             <FiFolder className="w-8 h-8 text-gray-600" />

@@ -3,8 +3,9 @@ import { useGetProjectById } from "@/api/project/project.hooks";
 import { ErrorDisplay } from "@/components/common/ErrorDisplay";
 import { Loader } from "@/components/ui/Loader";
 import { EditProjectContainer } from "@/components/project_edit/Edit_project_container";
-import { Project } from "@/types/project";
+
 import React, { use } from "react";
+import { Project } from "@/api/project/types";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -22,7 +23,7 @@ const Page = ({ params }: PageProps) => {
   if (error) {
     return <ErrorDisplay />;
   }
-  const projectData = data?.projectData ?? [];
+  const projectData = data ?? [];
 
   return (
     <div className="min-h-[calc(100vh-100px)] p-10 max-lg:p-5 max-md:p-2 gap-3 flex flex-wrap">

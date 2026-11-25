@@ -1,156 +1,157 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  FiChevronLeft,
-  FiClock,
-  FiGithub,
-  FiLayout,
-  FiMessageCircle,
-  FiSearch,
-  FiStar,
-} from "react-icons/fi";
-import NavItem from "./NavItem";
-
-import { useHeaderNavbar } from "@/contexts/HeaderNavbarContext";
-import { FaChevronLeft } from "react-icons/fa6";
+import { FiHelpCircle, FiX } from "react-icons/fi";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { useHeaderNavbar } from "@/contexts/HeaderNavbarContext";
+import { useModal } from "@/contexts/ModalContext";
+import { useSidebar } from "@/contexts/SidebarBagesContext";
+import NavItem from "./NavItem";
+import {
+  formatBadgeCount,
+  isSidebarRouteActive,
+  SIDEBAR_NAV_ITEMS,
+} from "./sidebarConfig";
 
 export function MobileSideBar() {
   const { user } = useAppUserData();
-
   const pathname = usePathname();
+  const { isNavbarOpen, closeNavbar } = useHeaderNavbar();
+  const { data } = useSidebar();
+  const { openModal } = useModal();
 
-  const { isNavbarOpen, toggleNavbar, closeNavbar } = useHeaderNavbar();
+  const touchStartX = useRef(0);
 
-  const touchStartX = useRef<number>(0);
-  const touchEndX = useRef<number>(0);
-
-  // Обработка свайпа для закрытия
   const handleTouchStart = (e: React.TouchEvent) => {
-    e.stopPropagation();
     touchStartX.current = e.touches[0].clientX;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    e.stopPropagation();
-    touchEndX.current = e.changedTouches[0].clientX;
-    const swipeDistance = touchEndX.current - touchStartX.current;
-
-    // Свайп влево больше 50px — закрываем
+    const swipeDistance = e.changedTouches[0].clientX - touchStartX.current;
     if (swipeDistance < -50) {
       closeNavbar();
     }
   };
 
-  // Закрытие по Escape
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isNavbarOpen) {
-        closeNavbar();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isNavbarOpen, closeNavbar]);
+    if (!isNavbarOpen) return;
 
-  // Блокировка скролла body
-  useEffect(() => {
-    if (isNavbarOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeNavbar();
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isNavbarOpen]);
+  }, [isNavbarOpen, closeNavbar]);
 
   if (!isNavbarOpen) return null;
 
-  if (!user) {
-    return (
-      <div className=" flex justify-end items-center p-[15px] 12 h-[100px] w-full">
-        <div className=" bg-gray-300/12 w-[50px] h-[50px] rounded-full"></div>
-      </div>
-    );
-  }
+
 
   return (
     <>
       <div
-        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm  animate-fade-in md:hidden"
+        className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
         onClick={closeNavbar}
+        aria-hidden="true"
       />
-      <div
-        className="fixed flex flex-col card-primary rounded-none h-full items-center  justify-between top-0 left-0  z-50  w-35 bg-primary-card shadow-xl md:hidden animate-slide-in"
+
+      <aside
+        aria-label="Мобильное меню"
+        className="fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] h-full flex flex-col md:hidden bg-[var(--card-primary)] backdrop-blur-xl border-r border-[var(--border-card)] shadow-2xl"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="flex justify-center p-4">
+        <div className="shrink-0 flex items-center justify-between px-4 py-3.5 border-b border-white/[0.08]">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-semibold text-white tracking-wide">
+              Навигация
+            </span>
+         
+        
+          </div>
+
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              closeNavbar();
-            }}
-            className=" rounded-lg hover:bg-secondary transition "
+            type="button"
+            onClick={closeNavbar}
             aria-label="Закрыть меню"
+            className="w-10 h-10 flex items-center justify-center rounded-xl text-white/70 hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
           >
-            <FaChevronLeft className="w-6 h-6" />
+            <FiX className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="flex flex-col justify-between gap-2 py-6 flex-1 w-full px-2.5">
-          <Link onClick={closeNavbar} className="text-center" href="/profile">
-            Обзор
-          </Link>
-          <Link
-            onClick={closeNavbar}
-            className="text-center"
-            href="/profile/search"
-          >
-            Поиск
-          </Link>
-          <Link
-            onClick={closeNavbar}
-            className="text-center"
-            href="/profile/chat"
-          >
-            Чаты
-          </Link>
-          <Link
-            onClick={closeNavbar}
-            className="text-center"
-            href="/profile/chat"
-          >
-            Чаты
-          </Link>
-          <Link
-            onClick={closeNavbar}
-            className="text-center"
-            href="/profile/ratings"
-          >
-            Рейтинг
-          </Link>
-          <Link onClick={closeNavbar} className="text-center" href="/#">
-            GitHub
-          </Link>
-        </nav>
-        <Link href="/profile/account" onClick={closeNavbar}>
-          <div className="relative w-14 h-14 rounded-full  border-3  hover:scale-105 transition-all cursor-pointer overflow-hidden bg-gray-800">
-            <Image
-              src={user.avatar}
-              alt={user.name || "Аватар"}
-              width={56}
-              height={56}
-              className="w-full h-full object-cover"
-              unoptimized
+        <nav className="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 py-3 flex flex-col gap-1">
+          {SIDEBAR_NAV_ITEMS.map((item) => (
+            <NavItem
+              key={item.href}
+              href={item.href}
+              iconSrc={item.iconSrc}
+              label={item.label}
+              external={item.external}
+              variant="mobile"
+              isActive={isSidebarRouteActive(pathname, item)}
+          
+              onClick={closeNavbar}
             />
-          </div>
-        </Link>
-      </div>
+          ))}
+        </nav>
+
+        <div className="shrink-0 p-3 border-t border-white/[0.08] space-y-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              closeNavbar();
+              openModal("question", {});
+            }}
+            className="w-full min-h-[40px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-white/75 hover:text-white transition cursor-pointer"
+          >
+            <FiHelpCircle className="w-4 h-4 text-indigo-400" />
+            <span>Вопросы?</span>
+          </button>
+
+          {user && (
+            <Link
+              href="/profile/account"
+              onClick={closeNavbar}
+              className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/[0.06] transition"
+            >
+              <div className="relative w-10 h-10 shrink-0 rounded-full overflow-hidden bg-gray-800 border border-white/15 flex items-center justify-center">
+                {user.avatar ? (
+                  <Image
+                    src={user.avatar}
+                    alt={user.name || "Аватар"}
+                    width={40}
+                    height={40}
+                    className="w-full h-full object-cover"
+                    unoptimized
+                  />
+                ) : (
+                  <span className="text-xs font-semibold text-white/80">
+                    {(user.name?.[0] || "U").toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-white truncate">
+                  {user.name || "Профиль"}
+                </p>
+                <p className="text-[11px] text-white/45 truncate">
+                  Настройки аккаунта
+                </p>
+              </div>
+            </Link>
+          )}
+        </div>
+      </aside>
     </>
   );
 }

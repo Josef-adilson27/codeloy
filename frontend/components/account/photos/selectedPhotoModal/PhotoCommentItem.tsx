@@ -1,5 +1,5 @@
 
-import { PhotoComment } from "@/api/photosApi/dto/photo-response.dto";
+import { PhotoComment } from "@/api/photosApi/photo-response.dto";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 
 import { formatDate } from "@/helpers/helpers";

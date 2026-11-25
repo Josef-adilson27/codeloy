@@ -14,7 +14,7 @@ import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { getDetailedProject } from "@/helpers/helpers";
 
 import React, { use } from "react";
-import { FiLoader } from "react-icons/fi";
+import ProjectPageSketeton from "@/components/skeletons/ProjectPageSketeton";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -25,7 +25,7 @@ const Page = ({ params }: PageProps) => {
   const { user, detailedProjects } = useAppUserData();
 
   if (detailedProjects.length == 0) {
-    return <FiLoader />;
+    return <ProjectPageSketeton />;
   }
 
   const detailedProject = getDetailedProject(detailedProjects, user.role, id);

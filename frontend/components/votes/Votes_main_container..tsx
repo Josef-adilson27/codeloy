@@ -1,4 +1,3 @@
-// components/bounty/DeveloperBountiesMainContainer.tsx
 "use client";
 import {
   FiArrowDown,
@@ -18,10 +17,11 @@ import ForCertainRole from "../common/ForCertainRole";
 import { useEffect, useState } from "react";
 import { VotingProjectStatus } from "@/api/project_votes_api/types/types";
 import { Pagination } from "../ui/Pagination";
-import { usePagination } from "../filter_searching/usePagination";
+import { usePagination } from "../../hooks/usePagination";
 import { useDebounce } from "@/hooks/data/useDebounce";
 import { VotingFilters } from "./VotesFilters";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
+import VotesPagesSkeleton from "../skeletons/VotesPagesSkeleton";
 
 const CreateVoteButton = () => {
   const { openModal } = useModal();
@@ -134,7 +134,7 @@ const VotingMainContainer = () => {
   };
 
   if (isLoading && !data) {
-    return <p>Загрузка...</p>;
+    return <VotesPagesSkeleton />;
   }
 
   return (

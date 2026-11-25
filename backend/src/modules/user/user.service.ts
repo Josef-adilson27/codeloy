@@ -96,19 +96,137 @@ export class UsersService {
     });
   }
 
-  async findById(id: string): Promise<Omit<User, 'passwordHash'>> {
+  async findById(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
+      include: {
+        teamleadProjectsDetails: {
+          include: { project: true },
+        },
+        developerProjectsDetails: {
+          include: { project: true },
+        },
+        mentorProjectsDetails: {
+          include: { project: true },
+        },
+        userExperience: {
+          orderBy: [{ isCurrent: 'desc' }, { startDate: 'desc' }],
+        },
+        personalProject: {
+          orderBy: { createdAt: 'desc' },
+        },
+        photos: {
+          orderBy: { createdAt: 'desc' },
+        },
+        projectParticipants: {
+          include: {
+            project: {
+              include: {
+                requiredRoles: true,
+                links: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!user) {
       throw new NotFoundException(`User with id "${id}" not found`);
     }
 
-    // Исключаем ненужные поля
-    const { passwordHash, ...userWithoutSensitiveData } = user;
+    const userAny = user as Record<string, any>;
 
-    return userWithoutSensitiveData;
+    // Гарантируем заполнение связей в том числе в in-memory mock-режиме Prisma
+    const [
+      teamleadProjectsDetails,
+      developerProjectsDetails,
+      mentorProjectsDetails,
+      userExperience,
+      personalProject,
+      photos,
+      participants,
+    ] = await Promise.all([
+      Array.isArray(userAny.teamleadProjectsDetails) &&
+      userAny.teamleadProjectsDetails.length > 0
+        ? Promise.resolve(userAny.teamleadProjectsDetails)
+        : this.prisma.teamleadProjectsDetails.findMany({
+            where: { teamlead_UserId: id },
+            include: { project: true },
+            orderBy: { teamlead_ProjectCreatedAt: 'desc' },
+          }),
+      Array.isArray(userAny.developerProjectsDetails) &&
+      userAny.developerProjectsDetails.length > 0
+        ? Promise.resolve(userAny.developerProjectsDetails)
+        : this.prisma.developerProjectsDetails.findMany({
+            where: { developer_UserId: id },
+            include: { project: true },
+            orderBy: { developer_ProjectCreatedAt: 'desc' },
+          }),
+      Array.isArray(userAny.mentorProjectsDetails) &&
+      userAny.mentorProjectsDetails.length > 0
+        ? Promise.resolve(userAny.mentorProjectsDetails)
+        : this.prisma.mentorProjectsDetails.findMany({
+            where: { mentor_UserId: id },
+            include: { project: true },
+            orderBy: { mentor_CreatedAt: 'desc' },
+          }),
+      Array.isArray(userAny.userExperience) && userAny.userExperience.length > 0
+        ? Promise.resolve(userAny.userExperience)
+        : this.prisma.userExperience.findMany({
+            where: { userId: id },
+            orderBy: [{ isCurrent: 'desc' }, { startDate: 'desc' }],
+          }),
+      Array.isArray(userAny.personalProject) &&
+      userAny.personalProject.length > 0
+        ? Promise.resolve(userAny.personalProject)
+        : this.prisma.personalProject.findMany({
+            where: { userId: id },
+            orderBy: { createdAt: 'desc' },
+          }),
+      Array.isArray(userAny.photos) && userAny.photos.length > 0
+        ? Promise.resolve(userAny.photos)
+        : this.prisma.photo.findMany({
+            where: { userId: id },
+            orderBy: { createdAt: 'desc' },
+          }),
+      Array.isArray(userAny.projectParticipants) &&
+      userAny.projectParticipants.length > 0
+        ? Promise.resolve(userAny.projectParticipants)
+        : this.prisma.projectParticipant.findMany({
+            where: { userId: id },
+            include: { project: true },
+          }),
+    ]);
+
+    const projectsMap = new Map<string, any>();
+    for (const p of participants || []) {
+      if (p?.project?.id) {
+        projectsMap.set(p.project.id, p.project);
+      }
+    }
+
+    const { passwordHash, projectParticipants, ...userWithoutSensitiveData } =
+      userAny;
+
+    return {
+      ...userWithoutSensitiveData,
+      teamleadProjectsDetails: teamleadProjectsDetails ?? [],
+      developerProjectsDetails: developerProjectsDetails ?? [],
+      mentorProjectsDetails: mentorProjectsDetails ?? [],
+      userExperience: userExperience ?? [],
+      personalProject: personalProject ?? [],
+      photos: photos ?? [],
+      projects: Array.from(projectsMap.values()),
+    } as Omit<User, 'passwordHash'> & {
+      teamleadProjectsDetails: any[];
+      developerProjectsDetails: any[];
+      mentorProjectsDetails: any[];
+      userExperience: UserExperience[];
+      personalProject: any[];
+      photos: any[];
+      projects: any[];
+    };
   }
 
   async findByEmail(email: string) {
@@ -155,7 +273,7 @@ export class UsersService {
       throw new NotFoundException('Пользователь не найден');
     }
 
-    const updatedUser = this.prisma.user.update({
+    const updatedUser = await this.prisma.user.update({
       where: { id: user.id },
       data: {
         name: updateProfileDto.name,
@@ -174,7 +292,8 @@ export class UsersService {
         languages: updateProfileDto.languages,
       },
     });
-    return updatedUser;
+    const { passwordHash, ...safeUser } = updatedUser;
+    return safeUser;
   }
 
   async uploadAvatar(userId: string, avatarUrl: string) {

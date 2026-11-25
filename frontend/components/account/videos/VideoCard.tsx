@@ -61,17 +61,15 @@ export const VideoCard = memo(function VideoCard({
       onClick={() => onOpen(video)}
       onKeyDown={handleKeyDown}
       className="
-        group relative bg-gray-800/30 border border-gray-700/30 rounded-xl
-        overflow-hidden transition-all duration-200
-        hover:border-blue-500/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/20
+        group relative bg-gray-900/50 border border-gray-800 rounded-xl
+        overflow-hidden transition-all duration-200 flex flex-col
+        hover:border-blue-500/50 hover:shadow-lg hover:shadow-black/25
         focus-visible:border-blue-500/50 focus-visible:ring-2 focus-visible:ring-blue-500/40
         outline-none cursor-pointer
       "
     >
-      {/* ============================================
-      ПРЕВЬЮ
-      ============================================ */}
-      <div className="relative aspect-video bg-gray-900 overflow-hidden">
+      {/* Превью */}
+      <div className="relative aspect-video bg-gray-950 overflow-hidden">
         {thumbnailFailed || !video.thumbnail ? (
           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
             <FaYoutube className="w-10 h-10 text-gray-700" />
@@ -79,7 +77,7 @@ export const VideoCard = memo(function VideoCard({
         ) : (
           <img
             src={video.thumbnail}
-            alt=""
+            alt={video.title}
             loading="lazy"
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
             onError={() => setThumbnailFailed(true)}
@@ -87,15 +85,15 @@ export const VideoCard = memo(function VideoCard({
         )}
 
         {/* Оверлей с кнопкой Play */}
-        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
-          <div className="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/50 transform scale-90 group-hover:scale-100 transition-transform">
-            <FaCirclePlay className="w-6 h-6 text-white ml-1" />
+        <div className="absolute inset-0 bg-black/35 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity pointer-events-none">
+          <div className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/40 transform scale-90 group-hover:scale-100 transition-transform">
+            <FaCirclePlay className="w-5 h-5 text-white ml-0.5" />
           </div>
         </div>
 
         {/* Длительность */}
         {video.duration > 0 && (
-          <div className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/80 rounded text-xs text-white font-medium flex items-center gap-1">
+          <div className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/80 rounded text-xs text-white font-medium flex items-center gap-1 tabular-nums">
             <FaClock className="w-2.5 h-2.5" />
             {formatDuration(video.duration)}
           </div>
@@ -104,7 +102,7 @@ export const VideoCard = memo(function VideoCard({
         {/* Тип видео */}
         <div
           className={`
-            absolute top-2 left-2 px-2 py-0.5 rounded text-xs font-medium border
+            absolute top-2 left-2 px-2 py-0.5 rounded-md text-xs font-medium border backdrop-blur-sm
             ${VIDEO_TYPE_COLORS[video.videoType]}
           `}
         >
@@ -112,7 +110,7 @@ export const VideoCard = memo(function VideoCard({
         </div>
 
         {isOwner && !video.isVisible && (
-          <div className="absolute top-2 right-2 px-2 py-0.5 bg-gray-900/90 border border-gray-600 rounded text-xs text-gray-400 flex items-center gap-1">
+          <div className="absolute top-2 right-2 px-2 py-0.5 bg-gray-900/90 border border-gray-700 rounded-md text-xs text-gray-300 flex items-center gap-1">
             <FaEyeSlash className="w-3 h-3" />
             Скрыто
           </div>
@@ -121,77 +119,78 @@ export const VideoCard = memo(function VideoCard({
         {isOwner && (onEdit || onDelete || onToggleVisibility) && (
           <div
             className="
-              absolute bottom-2 left-2 flex gap-1
-              opacity-0 group-hover:opacity-100 transition-opacity
+              absolute bottom-2 left-2 flex gap-1.5
+              opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity
             "
             onClick={(e) => e.stopPropagation()}
           >
             {onToggleVisibility && (
               <button
+                type="button"
                 onClick={(e) =>
                   handleAction(e, () => onToggleVisibility(video))
                 }
-                className="p-1.5 bg-black/80 hover:bg-gray-800 rounded text-gray-400 hover:text-white transition"
+                className="p-2 bg-black/80 hover:bg-gray-800 rounded-lg text-gray-300 hover:text-white transition"
                 title={video.isVisible ? "Скрыть видео" : "Показать видео"}
+                aria-label={video.isVisible ? "Скрыть видео" : "Показать видео"}
               >
                 {video.isVisible ? (
-                  <FaEyeSlash className="w-3 h-3" />
+                  <FaEyeSlash className="w-3.5 h-3.5" />
                 ) : (
-                  <FaCheck className="w-3 h-3" />
+                  <FaCheck className="w-3.5 h-3.5 text-emerald-400" />
                 )}
               </button>
             )}
             {onEdit && (
               <button
+                type="button"
                 onClick={(e) => handleAction(e, () => onEdit(video))}
-                className="p-1.5 bg-black/80 hover:bg-gray-800 rounded text-gray-400 hover:text-blue-400 transition"
+                className="p-2 bg-black/80 hover:bg-gray-800 rounded-lg text-gray-300 hover:text-blue-400 transition"
                 title="Редактировать"
+                aria-label={`Редактировать ${video.title}`}
               >
-                <FaPen className="w-3 h-3" />
+                <FaPen className="w-3.5 h-3.5" />
               </button>
             )}
             {onDelete && (
               <button
+                type="button"
                 onClick={(e) => handleAction(e, () => onDelete(video))}
-                className="p-1.5 bg-black/80 hover:bg-red-500/20 rounded text-gray-400 hover:text-red-400 transition"
+                className="p-2 bg-black/80 hover:bg-red-600/80 rounded-lg text-gray-300 hover:text-white transition"
                 title="Удалить"
+                aria-label={`Удалить ${video.title}`}
               >
-                <FaTrash className="w-3 h-3" />
+                <FaTrash className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
         )}
       </div>
 
-      {/* ============================================
-      ИНФО
-      ============================================ */}
-      <div className="p-3 space-y-2">
-        {/* Заголовок */}
+      {/* Инфо */}
+      <div className="p-3.5 space-y-2 flex-1 flex flex-col">
         <h4 className="text-sm font-medium text-white line-clamp-2 leading-snug">
           {video.title}
         </h4>
 
-        {/* Описание */}
         {video.description && (
-          <p className="text-xs text-gray-500 line-clamp-1">
+          <p className="text-xs text-gray-400 line-clamp-2">
             {video.description}
           </p>
         )}
 
-        {/* Теги */}
         {video.tags.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {video.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag}
-                className="px-1.5 py-0.5 bg-gray-700/30 rounded text-xs text-gray-500"
+                className="px-1.5 py-0.5 bg-gray-800/80 rounded text-xs text-gray-400"
               >
                 #{tag}
               </span>
             ))}
             {video.tags.length > 3 && (
-              <span className="px-1.5 py-0.5 text-xs text-gray-600">
+              <span className="px-1.5 py-0.5 text-xs text-gray-500">
                 +{video.tags.length - 3}
               </span>
             )}
@@ -199,7 +198,7 @@ export const VideoCard = memo(function VideoCard({
         )}
 
         {/* Метрики */}
-        <div className="flex items-center gap-3 text-xs text-gray-500 pt-1 border-t border-gray-700/30">
+        <div className="flex items-center gap-3 text-xs text-gray-500 pt-2 mt-auto border-t border-gray-800 tabular-nums">
           <span className="flex items-center gap-1" title="Просмотры">
             <FaEye className="w-3 h-3" />
             {formatViews(video.viewsCount)}

@@ -7,12 +7,13 @@ interface TechStackListProps {
   maxVisible?: number; // сколько тегов показывать до "+N"
 }
 
-const TechStackList = ({ techStack, maxVisible = 20 }: TechStackListProps) => {
+const TechStackList = ({
+  techStack = [],
+  maxVisible = 20,
+}: TechStackListProps) => {
   const [showAllHidden, setShowAllHidden] = useState(false);
   // Строка -> массив: разбиваем по запятой, убираем пробелы и пустые значения
-  const technologies =
-    techStack.map((tech) => tech.trim())
-      .filter(Boolean) ?? [];
+  const technologies = techStack.map((tech) => tech.trim()).filter(Boolean);
 
   if (technologies.length === 0) return null;
 

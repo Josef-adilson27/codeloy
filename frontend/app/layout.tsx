@@ -1,6 +1,4 @@
-// app/layout.tsx
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import QueryProvider from "./QueryProvider";
 import { Toaster } from "sonner";
@@ -8,16 +6,16 @@ import { Toaster } from "sonner";
 
 
 export const metadata: Metadata = {
-  title: "TeamUp Dev — Командная разработка для джунов",
+  title: "Codeloy — Командная разработка для джунов",
   description:
     "Платформа, где тимлиды создают учебные проекты, а разработчики получают реальный командный опыт",
   keywords: "разработка, IT, обучение, проекты, командная работа",
-  authors: [{ name: "TeamUp Dev" }],
+  authors: [{ name: "Codeloy" }],
   openGraph: {
-    title: "TeamUp Dev",
+    title: "Codeloy",
     description: "Командная разработка для джунов",
     url: "https://teamup.dev",
-    siteName: "TeamUp Dev",
+    siteName: "Codeloy",
     images: [
       {
         url: "/og-image.png",

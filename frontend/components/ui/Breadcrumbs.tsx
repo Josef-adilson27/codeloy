@@ -57,7 +57,7 @@ export const Breadcrumbs = ({
 }: BreadcrumbsProps) => {
 
   const pathname = usePathname();
-  const nonClickableSegments: string[] = ["user", "project"];
+  const nonClickableSegments: string[] = ["user", "project", "edit_project"];
   
   const items = useMemo(() => {
     // Убираем пустые сегменты

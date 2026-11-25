@@ -1,16 +1,13 @@
 "use client";
-import { useAcceptInvitation, useGetAllInvitings, useRejectInvitation } from "@/api/project/teamlead_inviting_requests/invitings.hooks";
-import { useAcceptJoinRequest } from "@/api/join_requests/requests.hooks";
 import {
-
-
- 
-
-
-} from "@/api/project/project.hooks";
+  useAcceptInvitationByDeveloper,
+  useGetJoinInvitations,
+  useRejectInvitationByDeveloper,
+} from "@/api/join_invitations/inviting.hooks";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { NotificationType } from "@/types/notification";
 import { toast } from "sonner";
+import { JoinRequestsSkeleton } from "@/components/skeletons/JoinRequestsSkeleton";
 
 
 export function InviteRequestsList() {
@@ -18,11 +15,10 @@ export function InviteRequestsList() {
     data: requests,
     isLoading,
     refetch,
-  } = useGetAllInvitings();
+  } = useGetJoinInvitations();
 
-  //const acceptMutation = useAcceptJoinInvitation();
-  const rejectMutation = useRejectInvitation();
- const acceptMutation = useAcceptInvitation();
+  const rejectMutation = useRejectInvitationByDeveloper();
+  const acceptMutation = useAcceptInvitationByDeveloper();
 
  const pendingRequests =
     requests?.filter(
@@ -54,12 +50,7 @@ export function InviteRequestsList() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent" />
-        <span className="ml-3 text-muted-foreground">Загрузка заявок...</span>
-      </div>
-    );
+    return <JoinRequestsSkeleton count={3} />;
   }
 
 

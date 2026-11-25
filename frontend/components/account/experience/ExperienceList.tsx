@@ -6,13 +6,15 @@ import { UserExperienceType } from "./types";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FiBriefcase, FiPlus } from "react-icons/fi";
-import { usePagination } from "@/components/filter_searching/usePagination";
+import { usePagination } from "@/hooks/usePagination";
+
 
 interface ExperienceListProps {
   experiences: UserExperienceType[];
-  onEdit: (exp: UserExperienceType, id: string) => void;
-  onDelete: (id: string) => void;
+  onEdit?: (exp: UserExperienceType, id: string) => void;
+  onDelete?: (id: string) => void;
   onAdd?: () => void;
+  readOnly?: boolean;
 }
 
 const MS_IN_MONTH = 30.4375 * 24 * 60 * 60 * 1000;
@@ -79,15 +81,15 @@ export const ExperienceList = ({
   experiences,
   onEdit,
   onDelete,
+  onAdd,
+  readOnly = false,
 }: ExperienceListProps) => {
   const listRef = useRef<HTMLUListElement>(null);
-
 
   const pagination = usePagination({ initialLimit: PAGE_SIZE });
   const { page, limit, totalPages, goToPage, setTotalItems, resetPage } =
     pagination;
 
- 
   const totalMonths = useMemo(() => calcTotalMonths(experiences), [experiences]);
   const companiesCount = useMemo(
     () =>
@@ -95,46 +97,53 @@ export const ExperienceList = ({
     [experiences],
   );
 
-
   useEffect(() => {
     setTotalItems(experiences.length);
   }, [experiences.length, setTotalItems]);
-
 
   useEffect(() => {
     resetPage();
   }, [experiences.length, resetPage]);
 
-  
   const visible = useMemo(
     () => experiences.slice((page - 1) * limit, page * limit),
     [experiences, page, limit],
   );
-
 
   const from = experiences.length === 0 ? 0 : (page - 1) * limit + 1;
   const to = Math.min(page * limit, experiences.length);
 
   const handlePageChange = (target: number) => {
     goToPage(target);
-    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-
 
   if (experiences.length === 0) {
     return (
-      <div className="flex flex-col items-center text-center gap-3 py-10 px-4 rounded-xl border border-dashed border-gray-700/60 bg-gray-800/20">
+      <div className="flex flex-col items-center text-center gap-3 py-10 px-4 rounded-xl border border-dashed border-gray-800 bg-gray-900/30">
         <div className="w-12 h-12 rounded-full bg-gray-800/70 flex items-center justify-center">
           <FiBriefcase className="w-5 h-5 text-gray-500" />
         </div>
         <div>
-          <p className="text-sm font-medium text-gray-300">
+          <p className="text-sm font-medium text-gray-200">
             Опыт работы пока не добавлен
           </p>
           <p className="text-xs text-gray-500 mt-1 max-w-xs">
-            Добавьте места работы, чтобы другие видели ваш путь и стек
+            {readOnly
+              ? "Пользователь ещё не добавил записи об опыте работы"
+              : "Добавьте места работы, чтобы другие видели ваш путь и стек"}
           </p>
         </div>
+        {!readOnly && onAdd && (
+          <button
+            type="button"
+            onClick={onAdd}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 mt-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition"
+          >
+            <FiPlus className="w-4 h-4" />
+            Добавить место работы
+          </button>
+        )}
       </div>
     );
   }

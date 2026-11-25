@@ -17,9 +17,7 @@ import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
 import {
   TASK_AREA_OPTIONS,
   TASK_STATUS_OPTIONS,
-
 } from "@/api/taskboard/types";
-import { AssigneeSelect } from "./CreateTaskModal";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import ModalWrapper from "../ModalWrapper";
 import { PrimarySelectInput } from "@/components/ui/inputs/PrimarySelectInput";

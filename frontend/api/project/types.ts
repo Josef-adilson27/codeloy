@@ -127,6 +127,7 @@ export type PullRequest = {
 export type TaskPriority = "low" | "medium" | "high" | "urgent";
 
 export type ProjectStatus = "PAUSED" | "ACTIVE" | "COMPLETED";
+export type ProjectLevel = "JUNIOR" | "MIDDLE" | "SENIOR";
 
 export type ProjectSideLink = {
   id: string;
@@ -227,10 +228,30 @@ export interface ProjectCreate {
   name: string;
   description: string;
   techStack: string;
-  area:string,
+  area: string;
+  githubUrl?: string;
   githubRepo?: string;
   liveUrl?: string;
   requiredRoles: Omit<DeveloperRoleReqiuredForProject, "id">[];
+}
+
+export interface ProjectUpdateRolePayload {
+  position: UserPosition | string;
+  level: UserLevel;
+  techStack: string[];
+  count: number;
+  filledCount: number;
+  requirements?: string;
+}
+
+export interface ProjectUpdate {
+  name?: string;
+  description?: string;
+  techStack?: string | string[];
+  area?: string;
+  githubUrl?: string;
+  liveUrl?: string;
+  requiredRoles?: ProjectUpdateRolePayload[];
 }
 
 export interface ProjectStatusChange {

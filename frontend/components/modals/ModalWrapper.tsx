@@ -17,7 +17,7 @@ const ModalWrapper = ({
   onClose,
   title,
   desc,
-  icon: Icon, // 👈 Переименовываем в Icon (с большой буквы)
+  icon: Icon, 
 }: ModalWrapperProps) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">

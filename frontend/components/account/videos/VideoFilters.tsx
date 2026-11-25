@@ -1,9 +1,4 @@
-import {
-  VIDEO_TYPES,
-  VIDEO_TYPE_LABELS,
-  type VideoFilterValue,
-  type VideoType,
-} from "./constants";
+import { VIDEO_TYPE_LABELS, VIDEO_TYPES, VideoFilterValue, VideoType } from "./constants";
 
 interface VideoFiltersProps {
   total: number;
@@ -31,20 +26,20 @@ export const VideoFilters = ({
   if (options.length <= 2) return null;
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex items-center gap-2 overflow-x-auto sm:flex-wrap pb-1 no-scrollbar">
       {options.map(({ key, label, count }) => (
         <button
           key={key}
           type="button"
           aria-pressed={active === key}
           onClick={() => onChange(key)}
-          className={`px-3 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 border ${
+          className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 border ${
             active === key
-              ? "bg-blue-500/20 text-blue-400 border-blue-500/30"
-              : "bg-gray-800/50 text-gray-400 border-gray-700 hover:text-white hover:border-gray-600"
+              ? "bg-blue-600/20 text-blue-400 border-blue-500/40"
+              : "bg-gray-900/60 text-gray-400 border-gray-800 hover:text-white hover:border-gray-700"
           }`}
         >
-          {label}
+          <span>{label}</span>
           <span className="text-xs opacity-70 tabular-nums">({count})</span>
         </button>
       ))}

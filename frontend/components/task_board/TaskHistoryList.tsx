@@ -11,6 +11,7 @@ import {
 } from 'react-icons/fi';
 import { Pagination } from '../ui/Pagination';
 import { TaskHistoryItem } from '@/api/taskboard/types';
+import { TaskHistorySkeleton } from '@/components/skeletons/TaskBoardSkeleton';
 
 // ============================================
 // КОНСТАНТЫ (без изменений)
@@ -116,12 +117,7 @@ export const TaskHistoryList = ({
   // ЗАГРУЗКА
   // ============================================
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-12 gap-3">
-        <span className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-        <span className="text-sm text-gray-500">Загрузка истории...</span>
-      </div>
-    );
+    return <TaskHistorySkeleton />;
   }
 
   // ============================================

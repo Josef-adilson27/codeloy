@@ -37,7 +37,13 @@ class UsersApi {
     });
   };
 
-  updateUserProfile = async (data: Partial<User>): Promise<User> => {
+  updateUserProfile = async (
+    data: Partial<Omit<User, "experience" | "languages" | "techStack">> & {
+      experience?: number | string;
+      languages?: string[] | string;
+      techStack?: string[] | string;
+    },
+  ): Promise<User> => {
     return this.baseApi.request("/api/users/update_user", {
       method: "PATCH",
       body: JSON.stringify(data),
@@ -100,6 +106,12 @@ class UsersApi {
 
   getExperience = async (): Promise<UserExperienceType[]> => {
     return this.baseApi.request(`/api/users/experience`, {
+      method: "GET",
+    });
+  };
+
+  getUserExperience = async (userId: string): Promise<UserExperienceType[]> => {
+    return this.baseApi.request(`/api/users/experience/${userId}`, {
       method: "GET",
     });
   };

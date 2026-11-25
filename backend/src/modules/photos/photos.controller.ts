@@ -36,6 +36,11 @@ export class PhotosController {
     return this.photosService.getUserPhotos(user.id);
   }
 
+  @Get('user/:userId')
+  getPhotosByUserId(@Param('userId') userId: string) {
+    return this.photosService.getUserPhotos(userId);
+  }
+
   @Patch('upload_avatar')
   @UseInterceptors(
     FileInterceptor('avatar', {
@@ -86,6 +91,7 @@ export class PhotosController {
   async addPhoto(
     @CurrentUser() user: UserJwtType,
     @UploadedFile() file: Express.Multer.File,
+    @Body('description') description?: string,
   ) {
     if (!file) {
       console.error('No file received!');
@@ -98,7 +104,7 @@ export class PhotosController {
 
     const avatarUrl = await this.cloudinaryService.uploadProfilePhoto(file, user.id);
 
-    await this.photosService.addPhoto(user.id, avatarUrl.url);
+    await this.photosService.addPhoto(user.id, avatarUrl.url, description);
 
     return { avatar: avatarUrl.url };
   }

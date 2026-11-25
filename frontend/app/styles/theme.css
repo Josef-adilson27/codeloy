@@ -43,7 +43,4 @@
   --text-landing-blue: oklch(61.969% 0.1348 239.618);
   --landing-icon-blue-bg: oklch(68.5% 0.169 237.323 / 0.1);
   --landing-border: oklch(45.057% 0.09831 237.708);
-
-  /* Системные */
-  --ring: oklch(54.6% 0.245 262.881 / 0.3);
 }

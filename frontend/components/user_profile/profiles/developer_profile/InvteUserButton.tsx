@@ -1,26 +1,31 @@
 "use client";
-import { FiUserPlus } from "react-icons/fi";
 
+import { FiUserPlus } from "react-icons/fi";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useModal } from "@/contexts/ModalContext";
 
-const InviteUserButton = () => {
-  const { openModal} = useModal();
+interface InviteUserButtonProps {
+  userId?: string;
+}
 
+const InviteUserButton = ({ userId }: InviteUserButtonProps) => {
+  const { openModal } = useModal();
+  const { user: currentUser } = useAppUserData();
 
   return (
-    <>
-      {/* Кнопка открытия модалки */}
-      <button
-        type="button"
-        onClick={()=>openModal("invite", {})}
-        className="
-          flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5 font-medium
-          transition-all duration-200 bg-blue-600 hover:bg-blue-700 text-white"
-      >
-        <FiUserPlus className="h-4 w-4" />
-        Пригласить в проект
-      </button>
-    </>
+    <button
+      type="button"
+      onClick={() =>
+        openModal("invite", {
+          userId: userId ?? "",
+          teamleadProjects: currentUser?.teamleadProjectsDetails ?? [],
+        })
+      }
+      className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap"
+    >
+      <FiUserPlus className="h-4 w-4 shrink-0" />
+      Пригласить в проект
+    </button>
   );
 };
 

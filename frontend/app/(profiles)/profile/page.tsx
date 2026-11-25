@@ -12,27 +12,43 @@ import Link from "next/link";
 import DashboardAdminMainContainer from "@/components/dashboards/admin/Dashboard_admin_main_container";
 import DashboardMentorMainContainer from "@/components/dashboards/Dashboard_mentor_main_container";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
+import DashboardSkeleton from "@/components/skeletons/DashboardSkeletons";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 
 const Page = () => {
+  const router = useRouter();
   const { user } = useAppUserData();
+  const isBlocked = user.status === "BLOCKED";
 
+
+  useEffect(() => {
+    if (isBlocked) {
+      router.replace('/blocked');
+    }
+  }, [isBlocked, router]);
+
+  //  Скелетон пока грузится
   if (!user) {
-    return (
-      <div className="relative h-[calc(100vh-100px)] flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-neutral-700 border-t-white rounded-full animate-spin" />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
+
+  //  Пока идёт редирект — ничего не рендерим
+  if (isBlocked) {
+    return null;
+  }
+
+  //  Рендер по роли
   const renderOverview = () => {
     switch (user.role) {
-      case "TEAMLEAD":
+      case 'TEAMLEAD':
         return <DashboardTeamleadMainContainer />;
-      case "DEVELOPER":
+      case 'DEVELOPER':
         return <DashboardDeveloperMainContainer />;
-      case "MENTOR":
+      case 'MENTOR':
         return <DashboardMentorMainContainer />;
-      case "ADMIN":
+      case 'ADMIN':
         return <DashboardAdminMainContainer />;
       default:
         return <RoleNotFound />;

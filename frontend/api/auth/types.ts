@@ -1,14 +1,10 @@
 import { NotificationResponce } from "@/api/notification/types";
-import { PhotoResponse } from "@/api/photosApi/dto/photo-response.dto";
-import {
-  Project,
-  ProjectLevel,
-  ProjectStatus,
-  Reviewer,
-} from "../project/types";
+
+import { PersonalProjectResponse, Project, ProjectStatus, Reviewer } from "../project/types";
 import { InvitationResponse } from "../join_invitations/types";
 import { JoinRequestResponce } from "../join_requests/types.ts/JoinRequestResponse";
-import {UserExperienceType } from "@/components/account/experience/types";
+import { UserExperienceType } from "@/components/account/experience/types";
+import { PhotoResponse } from "../photos/types";
 
 export type UserRole = "DEVELOPER" | "TEAMLEAD" | "MENTOR" | "ADMIN";
 export type UserStatus = "ACTIVE" | "INACTIVE" | "BLOCKED";
@@ -21,7 +17,7 @@ export type User = {
   github: string;
   avatar: string;
   location: string;
-  experience: string;
+  experience: string | number;
   reviewsCount: number;
   status: UserStatus;
   role: UserRole;
@@ -30,7 +26,7 @@ export type User = {
   bio: string;
 
   myWebSite: string;
-  languages: string;
+  languages: string | string[];
   age: string;
   specialization: string;
   joinedAt: string;
@@ -41,11 +37,15 @@ export type User = {
   education: Education;
   teamleadProjectsDetails: TeamleadProjectsDetails[];
   developerProjectsDetails: DeveloperProjectsDetails[];
+  mentorProjectsDetails: MentorProjectsDetails[];
+  personalProject?: PersonalProjectResponse[];
+  userExperience?: UserExperienceType[];
   notifications: NotificationResponce[];
   invitations: InvitationResponse[];
   joinRequests: JoinRequestResponce[];
   photos: PhotoResponse[];
 };
+
 
 export type Developer_UserStatus =
   | "ACTIVE"
@@ -59,13 +59,14 @@ export type DeveloperProjectsDetails = {
   id: string;
   developer_ProjectId: string;
   developer_UserId: string;
+  project?: Partial<Project> | null;
 
   // Статусы и причины
   developer_UserKickOutReason?: string | null;
   developer_UserLeftOutReason?: string | null;
   developer_PausedReason?: string | null;
   developer_ProjectStatus: ProjectDetailstStatus;
-  developer_UserStatus: Developer_UserStatus; 
+  developer_UserStatus: Developer_UserStatus;
 
   // Снапшот данных проекта на момент завершения
   developer_ProjectName: string;
@@ -87,7 +88,7 @@ export type DeveloperProjectsDetails = {
   developer_Accomplishments: string[];
   developer_TechStackUsed: string[];
 
-  // Оценки Тимлида (Soft / Hard Skills)
+  // Оценки Тимлида (добавляются после завершения проекта)
   developer_Technical: number;
   developer_Motivation: number;
   developer_Learning: number;
@@ -103,48 +104,53 @@ export type DeveloperProjectsDetails = {
   developer_SelfReview?: string | null;
   developer_MyContribution?: string | null;
 
-  // Отзывы от команды 
-  developer_TeamReviews: string[]; 
+  // Отзывы от команды
+  developer_TeamReviews: string[];
 };
 
 export type TeamleadProjectsDetails = {
-  //данные проекта
-  teamlead_ProjectId: number;
-  teamlead_ProjectName: string;
-  teamlead_ProjectDescription: string;
-  teamlead_ProjectLevel: ProjectLevel;
-  teamlead_ProjectStatus: ProjectStatus;
-  teamlead_ProjectGitHubUrl: string;
-  teamlead_ProjectLiveUrl?: string;
+  id?: string;
+  teamlead_UserId?: string;
+  // данные проекта
+  teamlead_ProjectId: string | number;
+  project?: Partial<Project> | null;
+  teamlead_ProjectName?: string;
+  teamlead_ProjectDescription?: string;
+
+  teamlead_ProjectStatus: ProjectStatus | ProjectDetailstStatus;
+  teamlead_ProjectGitHubUrl?: string | null;
+  teamlead_ProjectLiveUrl?: string | null;
   teamlead_ProjectTeamSize: number;
   teamlead_ProjectTasksCount: number;
   teamlead_ProjectTasksCompleted: number;
+  teamlead_SelfReview?: string | null;
 
-  // Оценка от ментора
-  teamlead_ProjectMentorMark: number;
-  teamlead_ProjectMentorReview: Reviewer;
+  // Оценка от ментора (добавляется после завершения проекта)
+  teamlead_ProjectMentorMark?: number | null;
+  teamlead_ProjectMentorReview?: Partial<Reviewer> | Record<string, unknown> | null;
 
   // Отзывы от команды
   teamlead_ProjectTeamReviews: Reviewer[];
-  teamlead_ProjectTeamMark?: number;
+  teamlead_ProjectTeamMark?: number | null;
 
   // Метрики управления
   teamlead_ProjectTotalCheckedPR: number;
   teamlead_ProjectCodeReviewsDone: number;
-  teamlead_ProjectCompletionRate: number;
+  teamlead_ProjectCompletionRate?: number | null;
   teamlead_ProjectTotalPRsChecked?: number;
 
   // Метрики управления
-  teamlead_ProjectOnTimeDeliveryRate: number;
-  teamlead_ProjectTeamRetentionRate: number;
+  teamlead_ProjectOnTimeDeliveryRate?: number | null;
+  teamlead_ProjectTeamRetentionRate?: number | null;
   teamlead_ProjectMeetingsConducted: number;
 
   // Даты
-  teamlead_ProjectStartedAt: Date;
-  teamlead_ProjectCompletedAt?: Date;
-  teamlead_ProjectPausedAt?: Date;
-  teamlead_ProjectResumedAt?: Date;
-  teamlead_ProjectPausedReason?: string;
+  teamlead_ProjectCreatedAt?: Date | string;
+  teamlead_ProjectStartedAt?: Date | string;
+  teamlead_ProjectCompletedAt?: Date | string | null;
+  teamlead_ProjectPausedAt?: Date | string | null;
+  teamlead_ProjectResumedAt?: Date | string | null;
+  teamlead_ProjectPausedReason?: string | null;
 };
 
 export type MentorProjectsDetails = {
@@ -153,36 +159,40 @@ export type MentorProjectsDetails = {
   mentor_ProjectId: string;
   mentor_UserId: string;
   mentor_TeamleadId: string;
+  project?: Partial<Project> | null;
 
   // Данные проекта
   mentor_ProjectName: string;
   mentor_ProjectDescription: string;
-  mentor_ProjectLevel: string;
-  mentor_ProjectStatus: ProjectStatus;
+  mentor_ProjectLevel?: string;
+  mentor_ProjectStatus: ProjectStatus | ProjectDetailstStatus;
   mentor_TeamList: User[];
   mentor_TeamSize: number;
-  mentor_GithubRepo: string;
+  mentor_GithubRepo?: string | null;
 
-  mentor_CreatedAt: Date;
-  mentor_CompletedAt: Date;
+  mentor_CreatedAt: Date | string;
+  mentor_CompletedAt?: Date | string | null;
+  mentor_ProjectCreatedAt?: Date | string;
+  mentor_ProjectCompletedAt?: Date | string | null;
 
-  // Оценка деятельности ментора
-  mentor_MentorMark: number;
-  mentor_MentorReview: string;
-  mentor_TeamleadReview: string;
+  // Оценка деятельности ментора (добавляется после завершения проекта)
+  mentor_MentorMark?: number | null;
+  mentor_MentorReview?: string | null;
+  mentor_TeamleadReview?: string | null;
   mentor_TeamReviews: Reviewer[];
+  mentor_SelfReview?: string | null;
 
   // Менторская деятельность
   mentor_ArchitectureReviews: number;
   mentor_CodeReviewsDone: number;
   mentor_TotalAdvicesGiven: number;
   mentor_MeetingsConducted: number;
-  mentor_TeamSatisfaction: number;
+  mentor_TeamSatisfaction?: number | null;
 
   // Влияние ментора
-  mentor_AverageTeamImprovement: number;
-  mentor_TeamGrowth: number;
-  mentor_ProjectCompletionRate: number;
+  mentor_AverageTeamImprovement?: number | null;
+  mentor_TeamGrowth?: number | null;
+  mentor_ProjectCompletionRate?: number | null;
 
   // Метрики проекта
   mentor_TasksCompleted: number;
@@ -216,7 +226,7 @@ export type RegisterData = {
   password: string;
   name: string;
   role: UserRole;
-   consentToProcessing: boolean
+  consentToProcessing: boolean;
 };
 
 export type LoginData = {

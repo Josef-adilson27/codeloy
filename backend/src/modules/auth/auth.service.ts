@@ -79,6 +79,10 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user) return null;
 
+    if (user.deletedAt) {
+      throw new UnauthorizedException('Ваш аккаунт заблокирован администратором');
+    }
+
     const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
     if (!isPasswordValid) return null;
 

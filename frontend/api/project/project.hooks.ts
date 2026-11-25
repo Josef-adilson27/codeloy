@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { projectsApi } from "./project";
+import { projectsApi } from "./project_api";
 import { toast } from "sonner";
 import {
   GetFilteredProjects,
   Project,
-  ProjectCreate,
+  ProjectUpdate,
 } from "./types";
 import { PersonalProjectFormValues } from "@/schemas/personal-project.schema";
 
@@ -27,17 +27,20 @@ export function useUpdateProject() {
       data,
       projectId,
     }: {
-      data: Partial<ProjectCreate>;
+      data: ProjectUpdate;
       projectId: string;
     }) => projectsApi.updateProject(data, projectId),
 
     onSuccess: (data, variables) => {
-      // Обновляем кеш текущего пользователя
+      queryClient.setQueryData(["get_project_by_Id", variables.projectId], data);
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-
-      // Обновляем конкретный проект в кеше
+      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       queryClient.invalidateQueries({
         queryKey: ["project", variables.projectId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["get_project_by_Id", variables.projectId],
       });
 
       toast.success("Проект успешно обновлен!");
@@ -93,6 +96,15 @@ export function useGetPersonalProjects() {
   return useQuery({
     queryKey: ["personal_projects"],
     queryFn: () => projectsApi.getPersonalProjects(),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useGetPersonalProjectsByUserId(userId: string) {
+  return useQuery({
+    queryKey: ["personal_projects", "user", userId],
+    queryFn: () => projectsApi.getPersonalProjectsByUserId(userId),
+    enabled: Boolean(userId),
     staleTime: 5 * 60_000,
   });
 }
@@ -178,8 +190,9 @@ export function useGetProjectById(id: string) {
   return useQuery<Project>({
     queryKey: ["get_project_by_Id", id],
     queryFn: () => projectsApi.getProjectById(id),
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
     gcTime: 60 * 1000,
+    refetchOnMount: "always",
     enabled: !!id,
   });
 }

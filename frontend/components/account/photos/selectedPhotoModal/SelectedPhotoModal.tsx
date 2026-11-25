@@ -1,11 +1,4 @@
-import {
-  useCreateComment,
-  useDeleteComment,
-  useDeletePhoto,
-  useLikePhoto,
-  useUpdateComment,
-  useUpdatePhotoDescription,
-} from "@/api/photosApi/photos.hooks";
+
 
 import { useEffect, useState } from "react";
 import { FiX } from "react-icons/fi";
@@ -15,8 +8,10 @@ import { PhotoLikes } from "./PhotoLikes";
 import { PhotoDescription } from "./PhotoDescription";
 import { PhotoComments } from "./PhotoCommentsList";
 import { PhotoImage } from "./PhotoImage";
-import { PhotoResponse } from "@/api/photosApi/dto/photo-response.dto";
+
 import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { PhotoResponse } from "@/api/photos/types";
+import { useCreateComment, useDeleteComment, useDeletePhoto, useLikePhoto, useUpdateComment, useUpdatePhotoDescription } from "@/api/photos/photos.hooks";
 
 export function SelectedPhotoModal({
   selectedPhoto,
@@ -92,21 +87,26 @@ export function SelectedPhotoModal({
     setLocalPhoto(commentUpdatePhoto);
   };
 
-  const handlePhotoDelete = async () => {
-    const isConfirmed = confirm("Удалить фото без возможности восстановления?");
-    if (!isConfirmed) return;
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
+  const handlePhotoDelete = () => {
+    setConfirmDeleteOpen(true);
+  };
+
+  const confirmPhotoDelete = async () => {
     await deletePhoto.mutateAsync(localPhoto.id);
-
+    setConfirmDeleteOpen(false);
     onClose();
   };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#08080a]/80 backdrop-blur-md p-4 animate-[fadeIn_0.2s_ease-out]">
-      <div className="card-modal overflow-hidden  p-0 p relative w-full max-w-5xl h-[88vh]   flex flex-col md:flex-row animate-[scaleIn_0.25s_cubic-bezier(0.16,1,0.3,1)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#08080a]/80 backdrop-blur-md p-2 sm:p-4 animate-[fadeIn_0.2s_ease-out]">
+      <div className="card-modal overflow-hidden p-0 relative w-full max-w-5xl h-[92vh] sm:h-[88vh] flex flex-col md:flex-row animate-[scaleIn_0.25s_cubic-bezier(0.16,1,0.3,1)]">
         <button
+          type="button"
           onClick={onClose}
           aria-label="Закрыть"
-          className="absolute top-[2] right-[2] z-10 p-2.5 rounded-full bg-black/40 hover:bg-black/65 text-white/80 hover:text-white backdrop-blur-sm border border-white/10 transition-all duration-200"
+          className="absolute top-2.5 right-2.5 z-10 p-2.5 rounded-full bg-black/50 hover:bg-black/75 text-white/85 hover:text-white backdrop-blur-sm border border-white/10 transition-all duration-200"
         >
           <FiX className="w-4 h-4" />
         </button>
@@ -115,6 +115,7 @@ export function SelectedPhotoModal({
           onHandlePhotoDelete={handlePhotoDelete}
           url={localPhoto.url}
           alt="фото"
+          canDelete={isOwnPhoto}
         />
 
         <div className="flex-1 flex flex-col min-h-0 border-t md:border-t-0 md:border-l border-white/[0.06]">
@@ -154,6 +155,46 @@ export function SelectedPhotoModal({
           />
         </div>
       </div>
+
+      {confirmDeleteOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => !deletePhoto.isPending && setConfirmDeleteOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-gray-800 bg-gray-900 p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <h3 className="text-base font-semibold text-white">
+                Удалить фотографию?
+              </h3>
+              <p className="text-sm text-gray-400 mt-1">
+                Фотография и все комментарии к ней будут удалены без возможности
+                восстановления.
+              </p>
+            </div>
+            <div className="flex flex-col-reverse sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteOpen(false)}
+                disabled={deletePhoto.isPending}
+                className="flex-1 py-2.5 px-4 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm font-medium text-gray-200 transition disabled:opacity-50"
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                onClick={confirmPhotoDelete}
+                disabled={deletePhoto.isPending}
+                className="flex-1 py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-sm font-medium text-white transition disabled:opacity-50"
+              >
+                {deletePhoto.isPending ? "Удаление..." : "Удалить"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,14 +1,14 @@
 "use client";
 
-import { useGetAllJoinRequests } from "@/api/project/project.hooks";
 import { NotificationType } from "@/types/notification";
 import { toast } from "sonner";
-import { FiLoader } from "react-icons/fi";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import {
+  useGetJoinRequests,
   useAcceptJoinRequest,
   useRejectJoinRequest,
 } from "@/api/join_requests/requests.hooks";
+import { JoinRequestsSkeleton } from "@/components/skeletons/JoinRequestsSkeleton";
 
 export function JoinRequestsList() {
 
@@ -16,7 +16,7 @@ export function JoinRequestsList() {
     data: requests = [],
     isLoading,
     refetch,
-  } = useGetAllJoinRequests();
+  } = useGetJoinRequests();
 
   const acceptMutation = useAcceptJoinRequest();
   const rejectMutation = useRejectJoinRequest();
@@ -28,12 +28,7 @@ export function JoinRequestsList() {
 
   // Обработка загрузки
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <FiLoader className="animate-spin h-6 w-6 text-primary" />
-        <span className="ml-3 text-muted-foreground">Загрузка заявок...</span>
-      </div>
-    );
+    return <JoinRequestsSkeleton count={3} />;
   }
 
   // Нет заявок

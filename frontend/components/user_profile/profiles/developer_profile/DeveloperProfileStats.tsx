@@ -1,59 +1,24 @@
+"use client";
 
-import { User } from '@/types/user';
+import { DeveloperProjectsDetails, User } from "@/api/auth/types";
+import { UserProfileStatsCard } from "../UserProfileStatsCard";
 
-import React from 'react';
-import { FiBarChart, FiCheckCircle, FiGitPullRequest, FiMessageSquare } from 'react-icons/fi';
- 
-const DeveloperProfileStats = ({ user }: { user: User }) => {
-  const stats = [
-    {
-      label: 'Проектов завершено',
-      value: user.completedProjectsCount || 0,
-      icon: FiCheckCircle,
-      color: 'text-green-400',
-    },
-    {
-      label: 'Задач выполнено',
-      value: user.tasksCompleted || 0,
-      icon: FiBarChart,
-      color: 'text-blue-400',
-    },
-    {
-      label: 'PR создано',
-      value: user.totalPRsCreated || 0,
-      icon: FiGitPullRequest,
-      color: 'text-purple-400',
-    },
-    {
-      label: 'Код-ревью проведено',
-      value: user.codeReviewsDone || 0,
-      icon: FiMessageSquare,
-      color: 'text-yellow-400',
-    },
-  ];
+interface DeveloperProfileStatsProps {
+  user: User;
+  projects?: DeveloperProjectsDetails[];
+}
 
+const DeveloperProfileStats = ({
+  user,
+  projects,
+}: DeveloperProfileStatsProps) => {
+  const details = projects ?? user.developerProjectsDetails ?? [];
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 xl:gap-5">
-      {stats.map((stat) => (
-        <div
-          key={stat.label}
-          className="card-primary"
-        >
-          <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg bg-gray-700/30 ${stat.color}`}>
-              <stat.icon className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xl font-bold text-white">{stat.value}</p>
-              <p className="text-xs text-gray-500">{stat.label}</p>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
+    <UserProfileStatsCard
+      user={user}
+      roleProjects={{ role: "DEVELOPER", projects: details }}
+    />
   );
 };
 
- 
- export default DeveloperProfileStats;
- 
+export default DeveloperProfileStats;

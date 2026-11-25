@@ -1,4 +1,5 @@
-import { DeveloperProjectsDetails, MentorProjectsDetails, TeamleadProjectsDetails } from "@/types/user";
+import { DeveloperProjectsDetails, MentorProjectsDetails, TeamleadProjectsDetails } from "@/api/auth/types";
+
 
 export const MOCK_TEAMLEAD_PROJECT_DETAILS_COMPLETED: TeamleadProjectsDetails = {
   // Данные проекта

@@ -3,7 +3,7 @@ import { UserCard } from "@/components/common/cards/filterList/UserCard";
 import EmptyState from "../EmptyState";
 import Link from "next/link";
 import { LuFolderGit } from "react-icons/lu";
-import { usePagination } from "@/components/filter_searching/usePagination";
+import { usePagination } from "@/hooks/usePagination";
 import { Pagination } from "@/components/ui/Pagination";
 import { User } from "@/api/auth/types";
 import UserProfileLink from "@/components/ui/UserProfileLink";

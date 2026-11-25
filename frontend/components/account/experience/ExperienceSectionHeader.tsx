@@ -1,7 +1,7 @@
-// components/profile/experience/ExperienceSectionHeader.tsx
 "use client";
 
-import { FaPlus } from "react-icons/fa6";
+import { FiBriefcase, FiPlus } from "react-icons/fi";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
 
 interface ExperienceSectionHeaderProps {
   count: number;
@@ -10,24 +10,25 @@ interface ExperienceSectionHeaderProps {
 
 export const ExperienceSectionHeader = ({
   count,
-
   onAdd,
 }: ExperienceSectionHeaderProps) => {
   return (
-    <div className="flex items-center justify-between">
-      <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-        💼 Опыт работы
-        <span className="text-sm text-gray-500">({count})</span>
+    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-800">
+      <h3 className="text-base font-semibold text-white flex items-center gap-2">
+        <FiBriefcase className="w-4 h-4 text-blue-400 shrink-0" />
+        <span>Опыт работы</span>
+        <span className="text-xs text-gray-500 tabular-nums">({count})</span>
       </h3>
 
-      <button
+      <PrimaryButton
         type="button"
+        variant="primary"
         onClick={onAdd}
-        className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition"
+        className="!py-1.5 !px-3 text-xs sm:text-sm"
       >
-        <FaPlus className="w-3.5 h-3.5" />
+        <FiPlus className="w-3.5 h-3.5" />
         Добавить
-      </button>
+      </PrimaryButton>
     </div>
   );
 };

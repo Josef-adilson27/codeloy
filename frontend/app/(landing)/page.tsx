@@ -1,5 +1,6 @@
-import { MainLanding } from "@/components/landing/main-landing/main-landing";
+
 import React from "react";
+import { MainLanding } from "./main-landing/MainLanding";
 
 const Page = () => {
   return <MainLanding />;

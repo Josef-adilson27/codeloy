@@ -28,11 +28,13 @@ export class PhotosService {
     });
   }
 
-  async addPhoto(userId: string, photoUrl: string): Promise<any> {
+
+  async addPhoto(userId: string, photoUrl: string, description?: string): Promise<any> {
     await this.prisma.photo.create({
       data: {
         url: photoUrl,
         userId,
+        discription: description?.trim() || null,
       },
       include: {
         user: {
@@ -50,7 +52,6 @@ export class PhotosService {
       },
     });
   }
-
   async getUserPhotos(userId: string): Promise<PhotoResponseDto[]> {
     return await this.prisma.photo.findMany({
       where: { userId },

@@ -5,7 +5,7 @@ import Link from "next/link";
 import ProjectCard from "@/components/common/cards/filterList/ProjectCard";
 import { LuFolderGit } from "react-icons/lu";
 
-import { usePagination } from "@/components/filter_searching/usePagination";
+import { usePagination } from "@/hooks/usePagination";
 import { Pagination } from "@/components/ui/Pagination";
 import { Project } from "@/api/project/types";
 

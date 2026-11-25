@@ -1,15 +1,14 @@
 "use client";
 import { useParams } from "next/navigation";
-import { TeamleadProfileMainContainer } from "@/components/user_profile/profiles/teamlead_profile/Teamlead_profile_main_container";
 import DeveloperProfileMainContainer from "@/components/user_profile/profiles/developer_profile/Developer_profile_main_container";
 import MentorProfileMainContainer from "@/components/user_profile/profiles/mentor_profile/Mentor_profile_main_container";
 import { useGetUserById } from "@/api/user/user.hooks";
 
 import UserAccountPageSkeleton from "@/components/skeletons/UserAccountPageSkeleton";
 import { ErrorDisplay } from "@/components/common/ErrorDisplay";
+import { TeamleadProfileMainContainer } from "@/components/user_profile/profiles/teamlead_profile/Teamlead_profile_main_container";
 
 export default function Page() {
-  
   const params = useParams();
   const userId = params?.id as string;
 

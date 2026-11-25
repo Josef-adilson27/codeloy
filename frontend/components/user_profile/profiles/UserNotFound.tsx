@@ -1,5 +1,6 @@
-import { User } from 'lucide-react';
+
 import React from 'react';
+import { FaUser } from 'react-icons/fa';
 
 const UserNotFound = () => {
     return (
@@ -7,7 +8,7 @@ const UserNotFound = () => {
         <div className="container mx-auto px-4 max-w-4xl">
           
           <div className="text-center py-20">
-            <User className="w-16 h-16 text-gray-600 mx-auto mb-4" />
+            <FaUser className="w-16 h-16 text-gray-600 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-white mb-2">Пользователь не найден</h2>
             <p className="text-gray-400">Пользователь не существует</p>
           </div>
@@ -17,3 +18,4 @@ const UserNotFound = () => {
 }
 
 export default UserNotFound;
+

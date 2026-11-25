@@ -1,9 +1,13 @@
+"use client"
 import { ProjectParticipant } from "@/api/project/types";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { FiSearch, FiUser, FiX } from "react-icons/fi";
-import { getRoleLabel } from "../project_chat/utils/utils";
+
 import Image from "next/image";
+import { getRoleLabel } from "../ui/chat/input/utils";
+
+
 
 interface AssigneeSelectProps {
   participants: ProjectParticipant[] | undefined;

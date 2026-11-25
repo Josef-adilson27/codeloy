@@ -11,7 +11,7 @@ import {
 
 import { countComments } from "./utils";
 import { CommentThread } from "./CommentThread";
-import { useDeleteComment } from "@/api/photosApi/photos.hooks";
+import { useDeleteComment } from "@/api/photos/photos.hooks";
 
 const EMPTY: CommentNode[] = [];
 

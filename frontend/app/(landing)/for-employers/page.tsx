@@ -1,5 +1,6 @@
-import { MainEmpoyerLanding } from '@/components/landing/employer-landing/main-empoyer-landing';
+
 import React from 'react';
+import { MainEmpoyerLanding } from './MainEmpoyerLanding';
 
 const Page = () => {
     return (

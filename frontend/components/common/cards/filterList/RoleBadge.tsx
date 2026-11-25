@@ -1,22 +1,31 @@
-import { UserRole } from "@/types/user"; 
-import { FaCode } from "react-icons/fa6";
-import { FiEye, FiUser, FiUsers } from "react-icons/fi";
+import { UserRole } from "@/api/auth/types";
 
+const ROLE_META: Record<UserRole, { label: string; textClass: string }> = {
+  DEVELOPER: {
+    label: "Разработчик",
+    textClass: "text-sky-400",
+  },
+  TEAMLEAD: {
+    label: "Тимлид",
+    textClass: "text-purple-400",
+  },
+  MENTOR: {
+    label: "Ментор",
+    textClass: "text-emerald-400",
+  },
+  ADMIN: {
+    label: "Администратор",
+    textClass: "text-amber-400",
+  },
+};
 
-export function RoleBadge({ role }: {role:UserRole}) {
-  const config = {
-    DEVELOPER: { label: "Разработчик", icon: <FaCode className="w-3 h-3" />, className: "bg-purple-600/20 text-purple-400" },
-    TEAMLEAD: { label: "Тимлид", icon: <FiUsers className="w-3 h-3" />, className: "bg-blue-600/20 text-blue-400" },
-    MENTOR: { label: "Ментор", icon: <FiEye className="w-3 h-3" />, className: "bg-rose-500/20 text-rose-400" },
-    ADMIN: { label: "Ментор", icon: <FiEye className="w-3 h-3" />, className: "bg-rose-500/20 text-rose-400" },
-  };
-  const { label, icon, className } = config[role];
+export function RoleBadge({ role }: { role: UserRole }) {
+  const meta = ROLE_META[role] ?? ROLE_META.DEVELOPER;
   return (
-    <div className={`flex items-center gap-1 px-2 py-0.5 text-xs rounded-full ${className}`}>
-      {icon}<span>{label}</span>
-    </div>
+    <span className={`text-xs font-medium whitespace-nowrap ${meta.textClass}`}>
+      {meta.label}
+    </span>
   );
 }
-
 
 export default RoleBadge;

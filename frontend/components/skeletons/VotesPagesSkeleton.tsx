@@ -1,163 +1,104 @@
-import React from "react";
+import {
+  SkeletonBlock,
+  SkeletonCircle,
+  SkeletonSurface,
+} from "./SkeletonBase";
 
 const VotesPagesSkeleton = () => {
   return (
-    <div className="w-full h-full flex flex-col gap-6 p-6 animate-pulse">
-      {/* 1. Заголовок и статистика */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          {/* Иконка кубика */}
-          <div className="h-10 w-10 rounded-xl bg-neutral-800" />
-          <div className="h-8 w-56 rounded-md bg-neutral-800" />{" "}
-          {/* Голосование за проекты */}
-          <div className="h-6 w-20 rounded-full bg-neutral-800" />{" "}
-          {/* Бейдж Активно */}
+    <div
+      aria-hidden="true"
+      className="max-w-7xl mx-auto px-4 py-8 flex flex-col gap-6"
+    >
+      {/* Header + Stats strip */}
+      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+        <div className="flex-1 space-y-3">
+          <div className="flex items-center gap-3 flex-wrap">
+            <SkeletonBlock className="h-8 w-64 rounded-lg" />
+            <SkeletonBlock className="h-5 w-20 opacity-65" />
+          </div>
+          <div className="space-y-2 max-w-2xl">
+            <SkeletonBlock className="h-4 w-full opacity-75" />
+            <SkeletonBlock className="h-4 w-3/4 opacity-65" />
+          </div>
         </div>
 
-        {/* Статистика справа */}
-        <div className="flex gap-2">
-          {["готовы", "заявок", "в процессе"].map((_, i) => (
-            <div
-              key={i}
-              className="h-8 w-24 rounded-lg bg-neutral-900 border border-neutral-800 flex items-center gap-2 px-3"
-            >
-              <div className="h-2 w-2 rounded-full bg-neutral-700" />
-              <div className="h-3 w-12 rounded bg-neutral-800" />
+        <SkeletonSurface className="px-4 py-3 flex items-center gap-4 rounded-xl shrink-0">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex items-center gap-2">
+              <SkeletonBlock className="h-4 w-6" />
+              <SkeletonBlock className="h-3 w-12 opacity-65" />
             </div>
           ))}
+        </SkeletonSurface>
+      </div>
+
+      {/* CTA row */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        <SkeletonBlock className="h-10 w-48 rounded-xl" />
+        <SkeletonBlock className="h-3.5 w-56 opacity-55" />
+      </div>
+
+      {/* Filters panel */}
+      <SkeletonSurface className="p-4 space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <SkeletonBlock className="lg:col-span-5 h-10 rounded-xl" />
+          <SkeletonBlock className="lg:col-span-3 h-10 rounded-xl" />
+          <SkeletonBlock className="lg:col-span-4 h-10 rounded-xl" />
         </div>
-      </div>
-
-      {/* 2. Описание */}
-      <div className="space-y-3 max-w-4xl">
-        <div className="h-4 w-11/12 rounded bg-neutral-800 opacity-70" />
-        <div className="h-4 w-3/5 rounded bg-neutral-800 opacity-70" />
-      </div>
-
-      {/* 3. Желтое информационное окно */}
-      <div className="max-w-4xl w-full bg-neutral-900/50 border border-neutral-800 rounded-xl p-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <div className="h-5 w-5 rounded-full bg-neutral-800" />{" "}
-          {/* Иконка лампочки */}
-          <div className="h-4 w-32 rounded bg-neutral-800" />{" "}
-          {/* Голос = обязательства */}
+        <div className="flex flex-wrap gap-2">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <SkeletonBlock key={i} className="h-7 w-16 rounded-md" />
+          ))}
         </div>
-        <div className="space-y-2">
-          <div className="h-3 w-full rounded bg-neutral-800 opacity-60" />
-          <div className="h-3 w-full rounded bg-neutral-800 opacity-60" />
-          <div className="h-3 w-2/3 rounded bg-neutral-800 opacity-60" />
-        </div>
-      </div>
+      </SkeletonSurface>
 
-      {/* 4. Кнопка и текст */}
-      <div className="flex items-center gap-4">
-        <div className="h-11 w-52 rounded-lg bg-neutral-800" />{" "}
-        {/* Предложить проект */}
-        <div className="h-3 w-48 rounded bg-neutral-800 opacity-50" />{" "}
-        {/* создайте заявку... */}
-      </div>
+      {/* Vote cards */}
+      <div className="space-y-4">
+        {[0, 1, 2].map((cardIdx) => (
+          <SkeletonSurface key={cardIdx} className="p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+              <div className="flex items-start gap-4 flex-1 min-w-0">
+                <SkeletonCircle className="h-12 w-12" />
+                <div className="space-y-2.5 flex-1 min-w-0">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <SkeletonBlock className="h-5 w-52 max-w-full" />
+                    <SkeletonBlock className="h-4 w-16 opacity-65" />
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <SkeletonBlock className="h-3.5 w-24 opacity-65" />
+                    <SkeletonBlock className="h-3.5 w-20 opacity-65" />
+                    <SkeletonBlock className="h-3.5 w-16 opacity-65" />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {[0, 1, 2, 3].map((t) => (
+                      <SkeletonBlock key={t} className="h-6 w-16 rounded-md" />
+                    ))}
+                  </div>
+                </div>
+              </div>
 
-      {/* 5. Поиск и фильтры */}
-      <div className="flex flex-col lg:flex-row gap-4">
-        <div className="flex-1 h-12 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center gap-3 px-4">
-          <div className="h-4 w-4 rounded-full bg-neutral-700" />{" "}
-          {/* Иконка лупы */}
-          <div className="h-4 w-64 rounded bg-neutral-800" />
-        </div>
-        <div className="flex gap-3">
-          <div className="h-12 w-40 rounded-xl bg-neutral-900 border border-neutral-800" />
-          <div className="h-12 w-40 rounded-xl bg-neutral-900 border border-neutral-800" />
-        </div>
-      </div>
-
-      {/* 6. Заголовок списка */}
-      <div className="flex items-center gap-2 mt-2">
-        <div className="h-5 w-24 rounded bg-neutral-800" /> {/* Найдено */}
-        <div className="h-5 w-12 rounded bg-neutral-800 opacity-50" /> {/* 3 */}
-        <div className="h-5 w-16 rounded bg-neutral-800" /> {/* заявок */}
-      </div>
-
-      {/* 7. Карточка заявки (Имитируем одну, можно несколько) */}
-      <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 space-y-5">
-        {/* Верхняя часть: Аватар, Инфо, Кнопка */}
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-          <div className="flex items-start gap-4">
-            {/* Аватар */}
-            <div className="h-14 w-14 rounded-full bg-neutral-800 shrink-0" />
+              <SkeletonBlock className="h-10 w-32 rounded-xl shrink-0" />
+            </div>
 
             <div className="space-y-2">
-              {/* Название и бейдж */}
-              <div className="flex items-center gap-2">
-                <div className="h-5 w-56 rounded bg-neutral-800" />{" "}
-                {/* Telegram Бот... */}
-                <div className="h-5 w-14 rounded-full bg-neutral-800 opacity-50" />{" "}
-                {/* Открытая */}
-              </div>
+              <SkeletonBlock className="h-3.5 w-full opacity-75" />
+              <SkeletonBlock className="h-3.5 w-5/6 opacity-65" />
+            </div>
 
-              {/* Метаданные (Автор, дата, голоса) */}
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="flex items-center gap-1.5">
-                  <div className="h-3 w-3 rounded-full bg-neutral-800" />
-                  <div className="h-3 w-20 rounded bg-neutral-800" />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="h-3 w-3 rounded-full bg-neutral-800" />
-                  <div className="h-3 w-16 rounded bg-neutral-800" />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="h-3 w-3 rounded-full bg-neutral-800" />
-                  <div className="h-3 w-8 rounded bg-neutral-800" />
-                </div>
-              </div>
-
-              {/* Теги */}
-              <div className="flex gap-2 pt-2">
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="h-6 w-14 rounded-md bg-neutral-800" />
+            <div className="border-t border-white/[0.06] pt-4 flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center -space-x-1.5">
+                {[0, 1, 2, 3, 4].map((a) => (
+                  <SkeletonCircle
+                    key={a}
+                    className="h-8 w-8 ring-2 ring-[var(--card-primary)]"
+                  />
                 ))}
               </div>
+              <SkeletonBlock className="h-3.5 w-32 opacity-60" />
             </div>
-          </div>
-
-          {/* Кнопка принять проект */}
-          <div className="h-10 w-32 rounded-lg bg-neutral-800 self-start" />
-        </div>
-
-        {/* Описание (Текст) */}
-        <div className="space-y-2">
-          <div className="h-3.5 w-full rounded bg-neutral-800 opacity-70" />
-          <div className="h-3.5 w-full rounded bg-neutral-800 opacity-70" />
-          <div className="h-3.5 w-4/5 rounded bg-neutral-800 opacity-70" />
-        </div>
-
-        {/* Ссылка Читать далее */}
-        <div className="h-4 w-24 rounded bg-neutral-800 opacity-50" />
-
-        {/* Разделитель и участники */}
-        <div className="border-t border-neutral-800 pt-4 space-y-3">
-          {/* Заголовок участников */}
-          <div className="flex items-center gap-2">
-            <div className="h-4 w-4 rounded-full bg-neutral-800" />{" "}
-            {/* Иконка людей */}
-            <div className="h-3 w-24 rounded bg-neutral-800" />
-          </div>
-
-          {/* Аватарки участников */}
-          <div className="flex gap-2">
-            {[...Array(6)].map((_, i) => (
-              <div
-                key={i}
-                className="h-9 w-9 rounded-full bg-neutral-800 border-2 border-neutral-900"
-              />
-            ))}
-            <div className="h-9 w-9 rounded-full bg-neutral-800 border-2 border-neutral-900 flex items-center justify-center">
-              <div className="h-3 w-3 rounded bg-neutral-700" /> {/* +1 */}
-            </div>
-          </div>
-
-          {/* Текст готовы участвовать */}
-          <div className="h-3 w-24 rounded bg-neutral-800 opacity-50" />
-        </div>
+          </SkeletonSurface>
+        ))}
       </div>
     </div>
   );

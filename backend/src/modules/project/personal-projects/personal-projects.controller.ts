@@ -32,6 +32,14 @@ export class PersonalProjectsController {
     return this.personalProjectsService.getAll(user.id);
   }
 
+  @Get('user/:userId')
+  @HttpCode(HttpStatus.OK)
+  async getUserPersonalProjects(
+    @Param('userId') userId: string,
+  ): Promise<PersonalProjectResponseDto[]> {
+    return this.personalProjectsService.getAll(userId);
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   async getById(

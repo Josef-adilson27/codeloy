@@ -1,7 +1,7 @@
 
 import { FiMessageCircle } from "react-icons/fi";
 import { PhotoCommentItem } from "./PhotoCommentItem";
-import { PhotoComment } from "@/api/photosApi/dto/photo-response.dto";
+import { PhotoComment } from "@/api/photosApi/photo-response.dto";
 
 interface PhotoCommentsProps {
   comments: PhotoComment[];

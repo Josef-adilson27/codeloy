@@ -42,7 +42,7 @@ export class UserController {
     private readonly userService: UsersService,
     private readonly cloudinaryService: CloudinaryService,
   ) {}
-  
+
   @Patch('update_user')
   @HttpCode(HttpStatus.OK)
   async updateProfile(
@@ -137,7 +137,6 @@ export class UserController {
     return this.userService.findByName(username, role);
   }
 
-
   @Post('experience')
   @HttpCode(HttpStatus.CREATED)
   async createExperience(
@@ -172,9 +171,11 @@ export class UserController {
     return await this.userService.getExperience(user.id);
   }
 
-  //////
-  //  videos
-  //////
-
-
+  @Get('experience/:userId')
+  async getExperienceByUserId(
+    @Param('userId') userId: string,
+  ): Promise<UserExperience[]> {
+    return await this.userService.getExperience(userId);
+  }
+  
 }

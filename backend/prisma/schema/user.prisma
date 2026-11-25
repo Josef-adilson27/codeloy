@@ -24,24 +24,23 @@ model User {
   joinedAt               DateTime       @default(now())
   updatedAt              DateTime       @updatedAt
   deletedAt              DateTime?
+  status   UserStatus  @default(ACTIVE)
 
   //  Согласие на обработку данных
   consentToProcessing Boolean   
   consentAt           DateTime? // когда дал
   consentVersion      String?  // версия политики
 
-  projectParticipants ProjectParticipant[]
-  projectMessages     ProjectMessage[]
-  messageReaction     MessageReaction[]
+  projectParticipants    ProjectParticipant[]
+  projectMessages        ProjectMessage[]
+  sentDirectMessages     DirectMessage[]      @relation("SentDirectMessages")
+  receivedDirectMessages DirectMessage[]      @relation("ReceivedDirectMessages")
+  messageReaction        MessageReaction[]
   vacancyApplication  VacancyApplication[]
   UserYoutubeVideo    UserYoutubeVideo[]
   userExperience      UserExperience[]
   taskCommentRead     TaskCommentRead[]
   personalProject     PersonalProject[]
-
-
-  sentDirectMessages     DirectMessage[]      @relation("SentDirectMessages")
-  receivedDirectMessages DirectMessage[]      @relation("ReceivedDirectMessages")
 
   //таскборд
   taskMessage  TaskMessage[]
@@ -74,8 +73,19 @@ model User {
   developerProjectsDetails DeveloperProjectsDetails[]
   mentorProjectsDetails    MentorProjectsDetails[]
 
+  // Идеи проектов
+  ideaProjects        IdeaProject[]        @relation("UserIdeaProjects")
+  ideaProjectRatings  IdeaProjectRating[]  @relation("UserIdeaProjectRatings")
+  ideaProjectComments IdeaProjectComment[] @relation("UserIdeaProjectComments")
+
+  // Статьи
+  articles            Article[]            @relation("UserArticles")
+  articleLikes        ArticleLike[]        @relation("UserArticleLikes")
+  articleComments     ArticleComment[]     @relation("UserArticleComments")
+
   @@map("users")
 }
+
 
 enum ProjectDetailstStatus {
   ACTIVE

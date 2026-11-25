@@ -5,6 +5,12 @@ enum UserRole {
   ADMIN
 }
 
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+  INACTIVE
+}
+
 enum ProjectStatus {
   ACTIVE
   COMPLETED
@@ -43,15 +49,12 @@ enum TaskPriority {
   URGENT
 }
 
-
 enum Developer_UserStatus {
   ACTIVE
   KICKED_OUT
   LEFT
   COMPLETED
 }
-
-
 
 enum PullRequestStatus {
   OPEN
@@ -72,8 +75,6 @@ enum Userlevel {
   LEAD
   ARCHTECT
 }
-
-
 
 enum UserPosition {
   // ============================================
@@ -140,4 +141,3 @@ enum UserPosition {
   SUPPORT_ENGINEER
   CUSTOMER_SUCCESS
 }
-

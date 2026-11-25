@@ -1,5 +1,5 @@
 import { useTasksHistory } from "@/api/taskboard/taskboard.hooks";
-import { usePagination } from "../filter_searching/usePagination";
+import { usePagination } from "../../hooks/usePagination";
 import { TaskHistoryList } from "./TaskHistoryList";
 import { useEffect, useState } from "react";
 import { FiChevronDown, FiChevronUp, FiClock } from "react-icons/fi";

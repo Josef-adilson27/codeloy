@@ -1,0 +1,65 @@
+model IdeaProject {
+  id            String   @id @default(cuid())
+  authorId      String
+  author        User     @relation("UserIdeaProjects", fields: [authorId], references: [id], onDelete: Cascade)
+
+  title         String
+  description   String   @db.Text
+  githubUrl     String?
+  liveUrl       String?
+  category      String?
+  techStack     String[] @default([])
+  imageUrl      String?
+
+  averageRating Float    @default(0)
+  ratingsCount  Int      @default(0)
+
+  ratings       IdeaProjectRating[]
+  comments      IdeaProjectComment[]
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([category])
+  @@index([averageRating])
+  @@index([createdAt])
+  @@map("idea_projects")
+}
+
+model IdeaProjectRating {
+  id        String      @id @default(cuid())
+  ideaId    String
+  userId    String
+  value     Int
+
+  idea      IdeaProject @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  user      User        @relation("UserIdeaProjectRatings", fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@unique([ideaId, userId])
+  @@index([ideaId])
+  @@map("idea_project_ratings")
+}
+
+model IdeaProjectComment {
+  id        String   @id @default(cuid())
+  text      String   @db.Text
+  userId    String
+  ideaId    String
+  parentId  String?
+
+  parent    IdeaProjectComment?  @relation("IdeaCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   IdeaProjectComment[] @relation("IdeaCommentReplies")
+
+  user      User        @relation("UserIdeaProjectComments", fields: [userId], references: [id], onDelete: Cascade)
+  idea      IdeaProject @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ideaId])
+  @@map("idea_project_comments")
+}

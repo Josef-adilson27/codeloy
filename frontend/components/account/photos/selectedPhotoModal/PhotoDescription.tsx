@@ -1,11 +1,12 @@
 // components/photo-modal/PhotoDescription.tsx
+import { PhotoResponse } from '@/api/photosApi/photo-response.dto';
 import { formatDate } from '@/helpers/helpers';
-import { Photo } from '@/types/photo';
+
 import { FiEdit2, FiCheck, FiCalendar } from 'react-icons/fi';
 
 
 interface PhotoDescriptionProps {
-  photo: Photo ;
+  photo: PhotoResponse ;
   isOwnPhoto: boolean;
   isEditing: boolean;
   descriptionDraft: string;

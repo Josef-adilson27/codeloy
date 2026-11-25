@@ -14,7 +14,7 @@ import { BackButton } from "../ui/BackButton";
 import { UserSearchFilters } from "./userFilters/UserSearchFilters";
 import { GetFilteredUsers } from "@/api/user/types";
 import { GetFilteredProjects } from "@/api/project/types";
-import { usePagination } from "./usePagination";
+import { usePagination } from "../../hooks/usePagination";
 import SearchSkeleton from "../skeletons/SearchPageSkeleton";
 import { ErrorDisplay } from "../common/ErrorDisplay";
 

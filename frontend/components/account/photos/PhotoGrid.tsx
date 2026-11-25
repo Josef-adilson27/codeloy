@@ -1,4 +1,4 @@
-import { PhotoResponse } from "@/api/photosApi/dto/photo-response.dto";
+import { PhotoResponse } from "@/api/photosApi/photo-response.dto";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 
 
@@ -29,19 +29,19 @@ export function PhotoGrid({ photo, onOpen }: PhotoGridProps) {
       />
       
       {/* Градиент снизу */}
-      <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-      
+      <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity pointer-events-none" />
+
       {/* Лайки и комментарии */}
-      <div className="absolute bottom-2 left-2.5 flex items-center gap-3 text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-        <span className="flex items-center gap-1 text-xs font-medium">
+      <div className="absolute bottom-2 left-2.5 flex items-center gap-3 text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity pointer-events-none">
+        <span className="flex items-center gap-1 text-xs font-medium tabular-nums">
           <FiHeart
             className={`w-3.5 h-3.5 ${
-              isLiked ? 'fill-red-500 stroke-red-500' : 'stroke-gray-400'
+              isLiked ? "fill-red-500 stroke-red-500" : "stroke-gray-300"
             }`}
           />
           {photo.likes?.length || 0}
         </span>
-        <span className="flex items-center gap-1 text-xs font-medium">
+        <span className="flex items-center gap-1 text-xs font-medium tabular-nums">
           <FiMessageCircle className="w-3.5 h-3.5" />
           {photo.comments?.length || 0}
         </span>

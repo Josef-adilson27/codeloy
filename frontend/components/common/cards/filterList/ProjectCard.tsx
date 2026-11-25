@@ -1,64 +1,69 @@
-import React from "react";
+"use client";
 
-import { getProjectStatusColor, getProjectStatusText } from "@/helpers/helpers";
-import { Project } from "@/types/project";
-import { FiCheckCircle, FiGitPullRequest, FiUsers } from "react-icons/fi";
-import { LuFolderGit } from "react-icons/lu";
+import {
+  SkeletonBlock,
+  SkeletonCircle,
+  SkeletonSurface,
+} from "@/components/skeletons";
 
-function ProjectCard({ project }: { project: Project }) {
+const UsersRatingPageGrid = ({ count = 6 }: { count?: number }) => {
   return (
-    <div className=" p-5 card-primary hover:border-blue-500/50 hover:shadow-lg transition-all duration-200 cursor-pointer group">
-      <div className="flex items-start gap-4">
-        <div className="p-2 rounded-lg bg-blue-600/20">
-          <LuFolderGit className="w-8 h-8 text-blue-400" />
+    <div aria-hidden="true" className="w-full space-y-5">
+      {/* Filter Toolbar Skeleton */}
+      <SkeletonSurface className="p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <SkeletonBlock className="h-10 flex-1 rounded-xl" />
+          <SkeletonBlock className="h-10 w-full sm:w-44 rounded-xl" />
         </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-semibold text-white group-hover:text-blue-400 transition">
-              {project.name}
-            </h3>
-            <span
-              className={`px-2 py-0.5 text-xs rounded-full ${getProjectStatusColor(project.status)}`}
-            >
-              {getProjectStatusText(project.name)}
-            </span>
-          </div>
-
-          <p className="text-sm text-gray-400 mt-1 line-clamp-2">
-            {project.description}
-          </p>
-
-          <div className="flex flex-wrap gap-1.5 mt-3">
-            {project.techStack.length > 5 && (
-              <span className="px-1.5 py-0.5 text-xs bg-gray-800 text-gray-500 rounded">
-                +{project.techStack.length - 5}
-              </span>
-            )}
-          </div>
-
-          <div className="flex flex-wrap gap-4 mt-3 text-xs text-gray-500">
-            <div className="flex items-center gap-1">
-              <FiUsers className="w-3 h-3" />
-              <span>
-                {project.teamSize}/{project.maxTeamCount} участников
-              </span>
-            </div>
-            <div className="flex items-center gap-1">
-              <FiCheckCircle className="w-3 h-3" />
-              <span>
-                {project.tasksCompleted}/{project.tasksTotal} задач
-              </span>
-            </div>
-            <div className="flex items-center gap-1">
-              <FiGitPullRequest className="w-3 h-3" />
-              <span>6PR</span>
-            </div>
-          </div>
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <SkeletonBlock
+              key={idx}
+              className="h-8 w-24 rounded-lg opacity-70"
+            />
+          ))}
         </div>
+      </SkeletonSurface>
+
+      {/* Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {Array.from({ length: count }).map((_, i) => (
+          <SkeletonSurface
+            key={i}
+            className="w-full p-4 flex items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+              <SkeletonBlock className="h-5 w-7 opacity-60 shrink-0" />
+              <SkeletonCircle className="h-12 w-12 sm:h-14 sm:w-14" />
+
+              <div className="flex flex-col gap-2 min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <SkeletonBlock className="h-4 w-32" />
+                  <SkeletonBlock className="h-3.5 w-20 opacity-65" />
+                </div>
+
+                <SkeletonBlock className="h-3.5 w-44 opacity-70" />
+                <SkeletonBlock className="h-3 w-36 opacity-55" />
+              </div>
+            </div>
+
+            <SkeletonBlock className="h-7 w-7 rounded-lg shrink-0" />
+          </SkeletonSurface>
+        ))}
+      </div>
+
+      {/* Pagination & summary */}
+      <div className="flex flex-col items-center gap-2 pt-2">
+        <div className="flex items-center gap-2">
+          <SkeletonBlock className="h-8 w-8 rounded-lg" />
+          <SkeletonBlock className="h-8 w-8 rounded-lg" />
+          <SkeletonBlock className="h-8 w-8 rounded-lg" />
+          <SkeletonBlock className="h-8 w-8 rounded-lg" />
+        </div>
+        <SkeletonBlock className="h-3.5 w-40 opacity-50" />
       </div>
     </div>
   );
-}
+};
 
-export default ProjectCard;
+export default UsersRatingPageGrid;

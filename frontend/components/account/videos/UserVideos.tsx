@@ -6,35 +6,41 @@ import type { VideoFilterValue } from "./constants";
 import { VideoCard } from "./VideoCard";
 import { VideoFilters } from "./VideoFilters";
 import { VideoPlayerModal } from "./VideoPlayerModal";
-import { countByType, formatViews} from "./utils";
+import { countByType, formatViews } from "./utils";
 import { YouTubeVideoResponse } from "@/api/youTube_api/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
   useDeleteUserVideo,
   useGetUserVideos,
+  useUpdateUserVideo,
 } from "@/api/youTube_api/youTube.hooks";
-
 import { useModal } from "@/contexts/ModalContext";
+import ModalWrapper from "@/components/modals/ModalWrapper";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { EditableSection } from "@/components/common/form/EditableSection";
+import { toast } from "sonner";
+import { AccountVideosSkeleton } from "@/components/skeletons/AccountSectionSkeletons";
 
 const EMPTY_VIDEOS: YouTubeVideoResponse[] = [];
 
-export const UserVideos = () => {
-  const { user } = useAppUserData();
+interface UserVideosProps {
+  userId?: string;
+}
 
-  const { data, isLoading } = useGetUserVideos(user.id);
+export const UserVideos = ({ userId }: UserVideosProps) => {
+  const { user } = useAppUserData();
+  const targetUserId = userId ?? user?.id ?? "";
+  const isOwner = Boolean(user?.id && targetUserId === user.id);
+
+  const { data, isLoading } = useGetUserVideos(targetUserId);
   const videos = data ?? EMPTY_VIDEOS;
 
-  const isOwner = !!user && data?.[0]?.userId === user.id;
-
   const deleteVideo = useDeleteUserVideo();
+  const updateVideo = useUpdateUserVideo();
   const { openModal } = useModal();
 
   const [filter, setFilter] = useState<VideoFilterValue>("ALL");
   const [activeVideo, setActiveVideo] = useState<YouTubeVideoResponse | null>(
-    null,
-  );
-
-  const [editingVideo, setEditingVideo] = useState<YouTubeVideoResponse | null>(
     null,
   );
   const [pendingDelete, setPendingDelete] =
@@ -46,104 +52,143 @@ export const UserVideos = () => {
     filter === "ALL" || counts[filter] ? filter : "ALL";
 
   const visibleVideos = useMemo(() => {
-    const sorted = [...videos].sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    const sorted = [...videos]
+      .filter((v) => isOwner || v.isVisible !== false)
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
     return activeFilter === "ALL"
       ? sorted
       : sorted.filter((v) => v.videoType === activeFilter);
-  }, [videos, activeFilter]);
+  }, [videos, activeFilter, isOwner]);
 
-  const totalViews = videos.reduce((sum, v) => sum + v.viewsCount, 0);
-  const totalLikes = videos.reduce((sum, v) => sum + v.likesCount, 0);
+  const totalViews = videos.reduce((sum, v) => sum + (v.viewsCount || 0), 0);
+  const totalLikes = videos.reduce((sum, v) => sum + (v.likesCount || 0), 0);
 
   const openAdd = () => {
-    setEditingVideo(null);
-    openModal("youTubeVideoAddModal", { editingVideo: editingVideo });
+    openModal("youTubeVideoAddModal", { editingVideo: null });
   };
 
   const openEdit = (video: YouTubeVideoResponse) => {
-    setEditingVideo(video);
+    openModal("youTubeVideoAddModal", { editingVideo: video });
+  };
+
+  const handleToggleVisibility = async (video: YouTubeVideoResponse) => {
+    const nextVisible = !(video.isVisible ?? true);
+    try {
+      await updateVideo.mutateAsync({
+        id: video.id,
+        data: { isVisible: nextVisible },
+      });
+      toast.success(
+        nextVisible ? "Видео показано в профиле" : "Видео скрыто из профиля",
+      );
+    } catch {
+      // ошибка показана тостом внутри хука
+    }
   };
 
   const confirmDelete = async () => {
     if (!pendingDelete) return;
-    await deleteVideo.mutateAsync(pendingDelete.id);
-    setPendingDelete(null);
+    try {
+      await deleteVideo.mutateAsync(pendingDelete.id);
+      setPendingDelete(null);
+    } catch {
+      // ошибка показана тостом внутри хука
+    }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-500 border-t-transparent" />
-      </div>
-    );
-  }
+  const headerAction = isOwner ? (
+    <PrimaryButton
+      type="button"
+      variant="primary"
+      onClick={openAdd}
+      className="!py-1.5 !px-3 text-xs sm:text-sm"
+    >
+      <FaPlus className="w-3 h-3" />
+      Добавить видео
+    </PrimaryButton>
+  ) : null;
 
   return (
-    <div className="space-y-4">
-      <button
-        type="button"
-        onClick={openAdd}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white transition"
+    <div id="user-videos">
+      <EditableSection
+        title="Видеопортфолио"
+        subtitle="Mock-интервью, разборы задач, доклады и демонстрации проектов"
+        icon={FaVideo}
+        headerAction={headerAction}
       >
-        <FaPlus className="w-3 h-3" />
-        Добавить видео
-      </button>
-      {videos.length === 0 ? (
-        <div className="flex flex-col items-center text-center gap-3 py-10 px-4 rounded-xl border border-dashed border-gray-700/60 bg-gray-800/20">
-          <div className="w-12 h-12 rounded-full bg-gray-800/70 flex items-center justify-center">
-            <FaVideo className="w-5 h-5 text-gray-500" />
+        {isLoading ? (
+          <AccountVideosSkeleton />
+        ) : videos.length === 0 ? (
+          <div className="flex flex-col items-center text-center gap-3 py-10 px-4 rounded-xl border border-dashed border-gray-800 bg-gray-900/30">
+            <div className="w-12 h-12 rounded-full bg-gray-800/70 flex items-center justify-center">
+              <FaVideo className="w-5 h-5 text-gray-500" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-gray-200">
+                Видео пока не добавлены
+              </p>
+              <p className="text-xs text-gray-500 mt-1 max-w-sm">
+                {isOwner
+                  ? "Добавьте mock-интервью, разборы задач или выступления: так командам проще оценить ваши навыки"
+                  : "Пользователь ещё не добавил видео"}
+              </p>
+            </div>
+            {isOwner && (
+              <PrimaryButton
+                type="button"
+                variant="primary"
+                onClick={openAdd}
+                className="mt-1"
+              >
+                <FaPlus className="w-3 h-3" />
+                Добавить первое видео
+              </PrimaryButton>
+            )}
           </div>
-          <div>
-            <p className="text-sm font-medium text-gray-300">
-              Видео пока не добавлены
-            </p>
-            <p className="text-xs text-gray-500 mt-1 max-w-xs">
-              {isOwner
-                ? "Добавьте mock-интервью, разборы задач или выступления: так вас проще оценить"
-                : "Пользователь ещё не добавил видео"}
-            </p>
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-4 text-xs text-gray-500">
-              <span>{videos.length} видео</span>
-              <span className="flex items-center gap-1">
-                <FaEye className="w-3 h-3" />
-                {formatViews(totalViews)}
-              </span>
-              <span className="flex items-center gap-1">
-                <FaThumbsUp className="w-3 h-3" />
-                {formatViews(totalLikes)}
-              </span>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400 tabular-nums">
+                <span>{videos.length} видео</span>
+                <span className="flex items-center gap-1.5">
+                  <FaEye className="w-3 h-3 text-gray-500" />
+                  {formatViews(totalViews)}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <FaThumbsUp className="w-3 h-3 text-gray-500" />
+                  {formatViews(totalLikes)}
+                </span>
+              </div>
+            </div>
+
+            <VideoFilters
+              total={videos.length}
+              counts={counts}
+              active={activeFilter}
+              onChange={setFilter}
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {visibleVideos.map((video) => (
+                <VideoCard
+                  key={video.id}
+                  onOpen={setActiveVideo}
+                  video={video}
+                  isOwner={isOwner}
+                  onEdit={isOwner ? openEdit : undefined}
+                  onDelete={isOwner ? setPendingDelete : undefined}
+                  onToggleVisibility={
+                    isOwner ? handleToggleVisibility : undefined
+                  }
+                />
+              ))}
             </div>
           </div>
-
-          <VideoFilters
-            total={videos.length}
-            counts={counts}
-            active={activeFilter}
-            onChange={setFilter}
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {visibleVideos.map((video) => (
-              <VideoCard
-                key={video.id}
-                onOpen={setActiveVideo}
-                video={video}
-                isOwner={isOwner}
-                onEdit={openEdit}
-                onDelete={setPendingDelete}
-              />
-            ))}
-          </div>
-        </>
-      )}
+        )}
+      </EditableSection>
 
       {activeVideo && (
         <VideoPlayerModal
@@ -152,17 +197,17 @@ export const UserVideos = () => {
         />
       )}
 
-      {/* {pendingDelete && (
+      {pendingDelete && (
         <ModalWrapper
           title="Удалить видео?"
-          desc={`«${pendingDelete.title}» исчезнет из вашего профиля. Само видео на YouTube останется на месте`}
+          desc={`«${pendingDelete.title}» исчезнет из вашего профиля. Само видео на YouTube останется на месте.`}
           onClose={() => !deleteVideo.isPending && setPendingDelete(null)}
         >
-          <div className="flex gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
             <PrimaryButton
               type="button"
               variant="gray_800"
-              className="flex-1"
+              className="w-full sm:flex-1"
               onClick={() => setPendingDelete(null)}
               disabled={deleteVideo.isPending}
             >
@@ -171,7 +216,7 @@ export const UserVideos = () => {
             <PrimaryButton
               type="button"
               variant="danger"
-              className="flex-1"
+              className="w-full sm:flex-1"
               onClick={confirmDelete}
               disabled={deleteVideo.isPending}
               loading={deleteVideo.isPending}
@@ -180,7 +225,7 @@ export const UserVideos = () => {
             </PrimaryButton>
           </div>
         </ModalWrapper>
-      )} */}
+      )}
     </div>
   );
 };

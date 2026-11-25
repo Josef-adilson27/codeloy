@@ -76,8 +76,14 @@ export function useUpdateUserProfile() {
   return useMutation({
     mutationFn: usersApi.updateUserProfile,
     onSuccess: (updatedUser) => {
+      queryClient.setQueryData(
+        ["currentUser"],
+        (old: { user?: User } | undefined) =>
+          old
+            ? { ...old, user: { ...old.user, ...updatedUser } }
+            : { user: updatedUser },
+      );
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-      queryClient.setQueryData(["currentUser"], updatedUser);
     },
   });
 }
@@ -129,5 +135,18 @@ export function useGetExperience() {
     gcTime: 60 * 1000,
   });
 }
+
+export function useGetUserExperience(userId: string) {
+  return useQuery({
+    queryKey: ["experience", "user", userId],
+    queryFn: () => usersApi.getUserExperience(userId),
+    enabled: Boolean(userId),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 60 * 1000,
+  });
+}
+
+
+
 
 

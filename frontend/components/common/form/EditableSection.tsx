@@ -1,30 +1,38 @@
-// components/ui/EditableSection.tsx
 "use client";
 import { ElementType, ReactNode } from "react";
 
-
 interface EditableSectionProps {
   title: string;
+  subtitle?: string;
   icon?: ElementType;
+  headerAction?: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
 export const EditableSection = ({
   title,
+  subtitle,
   icon: Icon,
+  headerAction,
   children,
   className = "",
 }: EditableSectionProps) => {
   return (
-    <div className={`card-primary max-sm:p-1 overflow-hidden ${className}`}>
-      <div className="p-5 border-b border-gray-800">
-        <h3 className="text-white font-semibold flex items-center gap-2">
-          {Icon && <Icon className="w-4 h-4 text-blue-400" />}
-          {title}
-        </h3>
+    <section className={`card-primary p-0 overflow-hidden ${className}`}>
+      <div className="px-4 py-4 sm:px-5 border-b border-gray-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-white font-semibold flex items-center gap-2 text-base">
+            {Icon && <Icon className="w-4 h-4 text-blue-400 shrink-0" />}
+            <span className="truncate">{title}</span>
+          </h3>
+          {subtitle && (
+            <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>
+          )}
+        </div>
+        {headerAction && <div className="shrink-0">{headerAction}</div>}
       </div>
-      <div className="p-5 max-sm:p-1 max-sm:py-5 space-y-5">{children}</div>
-    </div>
+      <div className="p-4 sm:p-5 space-y-5">{children}</div>
+    </section>
   );
 };

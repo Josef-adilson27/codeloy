@@ -1,23 +1,31 @@
 "use client";
-import TeamleadCard from "./TeamleadCard";
+import TeamMemberCard from "./TeamMemberCard";
 import DevelopersSection from "./DevelopersSection";
 import MentorsSection from "./MentorsSection";
 import EmptyState from "./EmptyState";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 
-
 export function TeamSection() {
-  const { activeProject } = useAppUserData();
+  const { activeProject, user } = useAppUserData();
 
   if (!activeProject) {
     return null;
   }
 
   const activeProjectParticipants = activeProject.participants;
+  const isCurrentUserParticipant =
+    !!user?.id &&
+    (activeProject.teamleadCreatorId === user.id ||
+      activeProjectParticipants.some(
+        (p) =>
+          p.userId === user.id &&
+          p.status !== "LEFT" &&
+          p.status !== "KICKEDOUT",
+      ));
 
   const developers = activeProjectParticipants.filter(
-    (p) => p.role == "DEVELOPER"
-  )
+    (p) => p.role == "DEVELOPER",
+  );
   const mentors = activeProjectParticipants.filter((p) => p.role == "MENTOR");
   const teamlead = activeProjectParticipants.find((p) => p.role == "TEAMLEAD");
 
@@ -42,17 +50,35 @@ export function TeamSection() {
       {/* Список участников */}
       <div className="p-5 space-y-5">
         {/* Тимлид */}
-        {teamlead && <TeamleadCard teamlead={teamlead} />}
+        {teamlead && (
+          <div>
+            <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">
+              Тимлид
+            </h4>
+            <TeamMemberCard
+              member={teamlead}
+              canMessage={isCurrentUserParticipant}
+            />
+          </div>
+        )}
 
         {/* Разработчики */}
         {developers.length > 0 ? (
-          <DevelopersSection developers={developers} />
+          <DevelopersSection
+            developers={developers}
+            canMessage={isCurrentUserParticipant}
+          />
         ) : (
           <EmptyState />
         )}
 
         {/* Менторы */}
-        {mentors.length > 0 && <MentorsSection mentors={mentors} />}
+        {mentors.length > 0 && (
+          <MentorsSection
+            mentors={mentors}
+            canMessage={isCurrentUserParticipant}
+          />
+        )}
       </div>
     </div>
   );
