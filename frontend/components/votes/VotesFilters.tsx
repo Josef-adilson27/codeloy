@@ -9,7 +9,7 @@ import {
   FiUser,
 } from "react-icons/fi";
 import { useState, KeyboardEvent } from "react";
-import { VotingProjectStatus } from "@/api/project_votes_api/types/types";
+import { VotingProjectStatus } from "@/api/project-votes_api/types/types";
 
 type SortField = "votes" | "createdAt" | "updatedAt" | "name";
 type SortOrder = "asc" | "desc";

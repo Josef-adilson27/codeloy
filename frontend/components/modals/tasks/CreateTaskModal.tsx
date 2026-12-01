@@ -16,14 +16,13 @@ import {
   projectTaskCreateSchema,
   TaskFormData,
 } from "@/schemas/projectTaskCreate.schema";
-import { useCreateTask, useUpdateTask } from "@/api/taskboard/taskboard.hooks";
+import { useCreateTask } from "@/api/taskboard/taskboard.hooks";
 import { PrimaryButton } from "../../ui/PrimaryButton";
 import { PrimaryInput } from "../../ui/PrimaryInput";
 
 import { PrimaryTextarea } from "../../ui/PrimaryTextarea";
 import { ModalPropsMap } from "@/contexts/ModalContext";
-import { ProjectParticipant } from "@/api/project/types";
-import { getRoleLabel } from "../../project_chat/utils/utils";
+
 import ModalWrapper from "../ModalWrapper";
 import { PrimarySelectInput } from "@/components/ui/inputs/PrimarySelectInput";
 import { AssigneeSelect } from "@/components/common/AssigneeSelect";

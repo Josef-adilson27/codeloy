@@ -5,7 +5,7 @@ import { FiUsers } from "react-icons/fi";
 import type { User } from "@/api/auth/types";
 import { useGetUsersByFilters } from "@/api/user/user.hooks";
 import { ErrorDisplay } from "../common/ErrorDisplay";
-import { UserCard } from "../common/cards/filterList/UserCard";
+
 
 import UsersRatingPageGrid from "../skeletons/UsersRatingPageGrid";
 import { Pagination } from "../ui/Pagination";
@@ -21,6 +21,7 @@ import {
   type RatingsTabRole,
 } from "./types";
 import { usePagination } from "@/hooks/usePagination";
+import { UserCard } from "../search/lists/UserCard";
 
 interface RatingsUsersListProps {
   activeTab: RatingsTabRole;

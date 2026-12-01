@@ -1,5 +1,5 @@
 import { MdClose, MdPushPin } from "react-icons/md";
-import { MessageResponseDto, PinnedMessageDto } from "../../../api/project_chat/types";
+import { MessageResponseDto, PinnedMessageDto } from "../../../api/project-chat/types";
 
 interface PinnedBarProps {
   message: MessageResponseDto | null | undefined;

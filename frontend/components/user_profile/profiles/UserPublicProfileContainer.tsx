@@ -1,7 +1,6 @@
 "use client";
-
+import { useGetArticles } from "@/api/articles/articles.hooks";
 import { User } from "@/api/auth/types";
-import { useGetUserPhotosByUserId } from "@/api/photos/photos.hooks";
 import { useGetPersonalProjectsByUserId } from "@/api/project/project.hooks";
 import { useGetUserExperience } from "@/api/user/user.hooks";
 import { useGetUserVideos } from "@/api/youTube_api/youTube.hooks";
@@ -13,22 +12,29 @@ import { UserVideos } from "@/components/account/videos/UserVideos";
 import { BackButton } from "@/components/ui/BackButton";
 import { getRoleText } from "@/helpers/helpers";
 import { useState } from "react";
-import { FiBriefcase, FiImage, FiUser, FiVideo } from "react-icons/fi";
+import {
+  FiBookOpen,
+  FiBriefcase,
+  FiImage,
+  FiUser,
+  FiVideo,
+} from "react-icons/fi";
 import { LuFolderGit, LuGraduationCap } from "react-icons/lu";
 import { extractRoleProjectsPayload, RoleProjectsPayload } from "./types";
+import { UserArticles } from "./UserArticles";
 import { UserEducationSection } from "./UserEducationSection";
 import { UserExperienceTab } from "./UserExperienceTab";
 import { UserOverviewTab } from "./UserOverviewTab";
 import { UserPersonalProjectsSection } from "./UserPersonalProjectsSection";
 import { UserPhotosTab } from "./UserPhotosTab";
 import { UserProfileSidebar } from "./UserProfileSidebar";
+import { useGetUserPhotosByUserId } from "@/api/photos/photos.hooks";
 import { UserProjectsSection } from "./UserProjectsSection";
-
-
 
 type PublicProfileTabId =
   | "main"
   | "projects"
+  | "articles"
   | "experience"
   | "photos"
   | "education";
@@ -50,6 +56,10 @@ export function UserPublicProfileContainer({
   const { data: personalProjectsList } = useGetPersonalProjectsByUserId(
     user.id,
   );
+  const { data: articlesData } = useGetArticles(
+    { authorId: user.id, limit: 1 },
+    { enabled: Boolean(user?.id) },
+  );
 
   const experienceCount =
     experienceList?.length ?? user.userExperience?.length ?? 0;
@@ -58,6 +68,7 @@ export function UserPublicProfileContainer({
     personalProjectsList?.length ?? user.personalProject?.length ?? 0;
   const totalProjectsCount =
     roleProjects.projects.length + personalProjectsCount;
+  const articlesCount = articlesData?.total ?? user.articlesCount ?? 0;
 
   const [activeTab, setActiveTab] = useState<PublicProfileTabId>("main");
 
@@ -72,6 +83,12 @@ export function UserPublicProfileContainer({
       label: "Проекты",
       icon: <LuFolderGit className="w-4 h-4" />,
       count: totalProjectsCount,
+    },
+    {
+      id: "articles",
+      label: "Статьи",
+      icon: <FiBookOpen className="w-4 h-4" />,
+      count: articlesCount,
     },
     {
       id: "experience",
@@ -95,12 +112,9 @@ export function UserPublicProfileContainer({
   return (
     <div className="min-h-screen pb-10">
       <div className="w-full mx-auto px-3 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+        {/* Заголовок страницы (зеркалит Account_main_container) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5 truncate">
-              <FiUser className="w-5 h-5 text-blue-400 shrink-0" />
-              <span className="truncate">{user.name || "Профиль участника"}</span>
-            </h1>
             <p className="text-xs sm:text-sm text-gray-500 mt-1">
               {getRoleText(user.role)} · Профиль, командные проекты, опыт и
               портфолио
@@ -125,7 +139,12 @@ export function UserPublicProfileContainer({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Левая боковая панель */}
           <aside className="lg:col-span-4 xl:col-span-3 space-y-4">
-            <UserProfileSidebar user={user} roleProjects={roleProjects} />
+            <UserProfileSidebar
+              user={user}
+              roleProjects={roleProjects}
+              articlesCount={articlesCount}
+              onArticlesClick={() => setActiveTab("articles")}
+            />
           </aside>
 
           {/* Правая рабочая область */}
@@ -149,6 +168,9 @@ export function UserPublicProfileContainer({
                   />
                 </div>
               )}
+              {activeTab === "articles" && (
+                <UserArticles userId={user.id} authorName={user.name} />
+              )}
               {activeTab === "experience" && (
                 <UserExperienceTab
                   userId={user.id}
@@ -156,10 +178,7 @@ export function UserPublicProfileContainer({
                 />
               )}
               {activeTab === "photos" && (
-                <UserPhotosTab
-                  userId={user.id}
-                  initialPhotos={user.photos}
-                />
+                <UserPhotosTab userId={user.id} initialPhotos={user.photos} />
               )}
               {activeTab === "education" && (
                 <UserEducationSection education={user.education} />

@@ -3,13 +3,16 @@
 // 1. ПОЛУЧИТЬ ВИДЕО
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { CreateUserVideo, UpdateUserVideo, YouTubeVideoResponse } from "./types";
 import { youTubeApi } from "./youTube";
+import { youtubeKeys } from "../react-query-keys";
 
-// ============================================
+
+
 export const useGetUserVideos = (userId: string) => {
   return useQuery<YouTubeVideoResponse[]>({
-    queryKey: ["user_videos"],
+    queryKey: youtubeKeys.byUser(userId),
     queryFn: () => youTubeApi.getUserVideos(userId),
     enabled: !!userId,
   });
@@ -20,14 +23,15 @@ export const useAddUserVideo = () => {
   return useMutation({
     mutationFn: (data: CreateUserVideo) => youTubeApi.addUserVideo(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user_videos"] });
+      queryClient.invalidateQueries({ queryKey: youtubeKeys.all() });
+      toast.success("Видео добавлено в профиль");
+    },
+    onError: (error: Error) => {
+      toast.error(error?.message || "Не удалось добавить видео");
     },
   });
 };
 
-// ============================================
-// 3. ОБНОВИТЬ ВИДЕО
-// ============================================
 export const useUpdateUserVideo = () => {
   const queryClient = useQueryClient();
 
@@ -35,11 +39,13 @@ export const useUpdateUserVideo = () => {
     mutationFn: ({ id, data }: { id: string; data: UpdateUserVideo }) =>
       youTubeApi.updateUserVideo(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user_videos"] });
+      queryClient.invalidateQueries({ queryKey: youtubeKeys.all() });
+    },
+    onError: (error: Error) => {
+      toast.error(error?.message || "Не удалось обновить видео");
     },
   });
 };
-
 
 export const useDeleteUserVideo = () => {
   const queryClient = useQueryClient();
@@ -47,7 +53,11 @@ export const useDeleteUserVideo = () => {
   return useMutation({
     mutationFn: (videoId: string) => youTubeApi.deleteUserVideo(videoId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user_videos"] });
+      queryClient.invalidateQueries({ queryKey: youtubeKeys.all() });
+      toast.success("Видео удалено");
+    },
+    onError: (error: Error) => {
+      toast.error(error?.message || "Не удалось удалить видео");
     },
   });
 };

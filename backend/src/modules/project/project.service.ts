@@ -28,12 +28,24 @@ export class ProjectService {
     private notificationsService: NotificationsService,
   ) {}
 
-  async createProject(
+ async createProject(
     userId: string,
     data: CreateProjectDto,
   ): Promise<Project> {
     const result = await this.prisma.$transaction(async (tx) => {
-      // Создаем проект
+      const activeCount = await tx.project.count({
+        where: {
+          teamleadId: userId,
+          status: { in: ['ACTIVE', 'PAUSED'] },
+        },
+      });
+
+      if (activeCount >= 3) {
+        throw new BadRequestException(
+          'Вы достигли лимита в 3 активных проекта. Завершите или удалите один из существующих.',
+        );
+      }
+
       const project = await tx.project.create({
         data: {
           name: data.name,
@@ -42,11 +54,11 @@ export class ProjectService {
           status: 'ACTIVE',
           teamleadId: userId,
           githubUrl: data.githubUrl,
+          liveUrl: data.liveUrl || null,
           area: data.area,
         },
       });
 
-      //  добавляем себя
       await tx.projectParticipant.create({
         data: {
           projectId: project.id,
@@ -73,10 +85,18 @@ export class ProjectService {
           techStack: role.techStack,
           count: role.count,
           filledCount: 0,
-          requirements: role.requirements,
+          requirements: role.requirements || null,
         })),
       });
-      return project;
+
+      return tx.project.findUniqueOrThrow({
+        where: { id: project.id },
+        include: {
+          participants: { include: { user: true } },
+          requiredRoles: true,
+          links: true,
+        },
+      });
     });
 
     return result;
@@ -84,20 +104,77 @@ export class ProjectService {
 
   async updateProject(
     projectId: string,
+    userId: string,
     data: UpdateProjectDto,
   ): Promise<Project> {
-    const project = await this.prisma.project.update({
-      where: { id: projectId },
-      data: {
-        name: data.name,
-        description: data.description,
-        techStack: data.techStack,
-        status: 'ACTIVE',
-        githubUrl: data.githubUrl,
-        area: data.area,
-      },
+    return this.prisma.$transaction(async (tx) => {
+      const existingProject = await tx.project.findUnique({
+        where: { id: projectId },
+      });
+
+      if (!existingProject) {
+        throw new NotFoundException('Проект не найден');
+      }
+
+      if (existingProject.teamleadId !== userId) {
+        throw new ForbiddenException(
+          'Только тимлид может редактировать проект',
+        );
+      }
+
+      const updateData: Prisma.ProjectUpdateInput = {};
+
+      if (data.name !== undefined) updateData.name = data.name;
+      if (data.description !== undefined)
+        updateData.description = data.description;
+      if (data.techStack !== undefined) updateData.techStack = data.techStack;
+      if (data.githubUrl !== undefined) updateData.githubUrl = data.githubUrl;
+      if (data.liveUrl !== undefined) {
+        updateData.liveUrl = data.liveUrl ? data.liveUrl : null;
+      }
+      if (data.area !== undefined) updateData.area = data.area;
+
+      await tx.project.update({
+        where: { id: projectId },
+        data: updateData,
+      });
+
+      if (Array.isArray(data.requiredRoles)) {
+        await tx.projectRequiredRole.deleteMany({
+          where: { projectId },
+        });
+
+        if (data.requiredRoles.length > 0) {
+          await tx.projectRequiredRole.createMany({
+            data: data.requiredRoles.map((role) => ({
+              projectId,
+              position: role.position,
+              level: role.level,
+              techStack: role.techStack,
+              count: role.count,
+              filledCount: Math.max(
+                0,
+                Math.min(role.filledCount ?? 0, role.count),
+              ),
+              requirements: role.requirements || null,
+            })),
+          });
+        }
+      }
+
+      return tx.project.findUniqueOrThrow({
+        where: { id: projectId },
+        include: {
+          participants: {
+            include: {
+              user: true,
+            },
+          },
+          requiredRoles: true,
+          links: true,
+        },
+      });
     });
-    return project;
   }
 
   async getCurrentUserProjects(userId: string): Promise<{
@@ -110,9 +187,9 @@ export class ProjectService {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: {
-        teamleadProjectsDetails: true,
-        developerProjectsDetails: true,
-        mentorProjectsDetails: true,
+        teamleadProjectsDetails: { include: { project: true } },
+        developerProjectsDetails: { include: { project: true } },
+        mentorProjectsDetails: { include: { project: true } },
       },
     });
     if (!user) {
@@ -202,13 +279,6 @@ export class ProjectService {
         },
       });
 
-      // ============================================
-      // 4. Получаем участников для уведомлений (исключая тимлида)
-      // ============================================
-
-      const teamMembers = project.participants.filter(
-        (p) => p.userId !== currentTeamleadId,
-      );
 
       // ============================================
       // 5. Создаем уведомления для команды
@@ -299,28 +369,7 @@ export class ProjectService {
     };
   }
 
-  async findById(id: string): Promise<Project> {
-    const project = await this.prisma.project.findUnique({
-      where: { id },
-      include: {
-        participants: {
-          include: {
-            user: true,
-          },
-        },
-        requiredRoles: true,
-      },
-    });
 
-    if (!project) {
-      throw new NotFoundException('Проект не найден');
-    }
-
-    // const { participants, ...projectData } = project;
-    // const users = participants.map((p) => p.user);
-
-    return project;
-  }
 
   async createProjectLink(data: {
     projectId: string;
@@ -889,6 +938,92 @@ export class ProjectService {
     });
   }
 
+  // ============================================
+  // ПОЛУЧИТЬ ПРОЕКТ ПО ID (из любой из 3 таблиц)
+  // ============================================
+  async getProjectById(projectId: string): Promise<{
+    type: 'DEVELOPER' | 'MENTOR' | 'TEAMLEAD';
+    project: Project;
+    details:
+      | TeamleadProjectsDetails
+      | DeveloperProjectsDetails
+      | MentorProjectsDetails;
+  }> {
+    // 1. Проверяем, что проект существует
+    const project = await this.prisma.project.findUnique({
+      where: { id: projectId },
+      include: {
+        participants: {
+          include: {
+            user: true,
+          },
+        },
+        requiredRoles: true,
+      },
+    });
+
+    if (!project) {
+      throw new NotFoundException('Проект не найден');
+    }
+
+    // 2. Ищем в трёх таблицах параллельно
+    const [teamleadDetails, developerDetails, mentorDetails] =
+      await Promise.all([
+        this.prisma.teamleadProjectsDetails.findFirst({
+          where: { teamlead_ProjectId: projectId },
+          include: {
+            user: {
+              select: { id: true, name: true, avatar: true },
+            },
+          },
+        }),
+        this.prisma.developerProjectsDetails.findFirst({
+          where: { developer_ProjectId: projectId },
+          include: {
+            developer_User: {
+              select: { id: true, name: true, avatar: true },
+            },
+          },
+        }),
+        this.prisma.mentorProjectsDetails.findFirst({
+          where: { mentor_ProjectId: projectId },
+          include: {
+            mentor_User: {
+              select: { id: true, name: true, avatar: true },
+            },
+          },
+        }),
+      ]);
+
+    // 3. Определяем, какая запись найдена
+    if (teamleadDetails) {
+      return {
+        type: 'TEAMLEAD' as const,
+        project,
+        details: teamleadDetails,
+      };
+    }
+
+    if (developerDetails) {
+      return {
+        type: 'DEVELOPER' as const,
+        project,
+        details: developerDetails,
+      };
+    }
+
+    if (mentorDetails) {
+      return {
+        type: 'MENTOR' as const,
+        project,
+        details: mentorDetails,
+      };
+    }
+
+    // 4. Проект есть, но деталей нет
+    throw new NotFoundException('Детали проекта не найдены');
+  }
+  
 }
 
 export interface DeveloperRatingCriteria {
@@ -902,3 +1037,8 @@ export interface DeveloperRatingCriteria {
   problemSolving: number;
   communication: number;
 }
+
+
+
+
+

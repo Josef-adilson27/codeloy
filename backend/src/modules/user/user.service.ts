@@ -96,7 +96,7 @@ export class UsersService {
     });
   }
 
-  async findById(id: string) {
+  async findById(id: string, includeUnpublishedArticles = false) {
     const user = await this.prisma.user.findUnique({
       where: { id },
       include: {
@@ -146,6 +146,7 @@ export class UsersService {
       personalProject,
       photos,
       participants,
+      articlesCount,
     ] = await Promise.all([
       Array.isArray(userAny.teamleadProjectsDetails) &&
       userAny.teamleadProjectsDetails.length > 0
@@ -197,6 +198,11 @@ export class UsersService {
             where: { userId: id },
             include: { project: true },
           }),
+      this.prisma.article.count({
+        where: includeUnpublishedArticles
+          ? { authorId: id }
+          : { authorId: id, isPublished: true },
+      }),
     ]);
 
     const projectsMap = new Map<string, any>();
@@ -218,6 +224,7 @@ export class UsersService {
       personalProject: personalProject ?? [],
       photos: photos ?? [],
       projects: Array.from(projectsMap.values()),
+      articlesCount: articlesCount ?? 0,
     } as Omit<User, 'passwordHash'> & {
       teamleadProjectsDetails: any[];
       developerProjectsDetails: any[];
@@ -226,6 +233,7 @@ export class UsersService {
       personalProject: any[];
       photos: any[];
       projects: any[];
+      articlesCount: number;
     };
   }
 

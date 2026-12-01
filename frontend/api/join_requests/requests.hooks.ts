@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 import { requests } from "./request";
 import { toast } from "sonner";
+import { joinRequestKeys, projectKeys } from "../react-query-keys";
+
+
 
 export function useGetJoinRequests() {
   return useQuery({
-    queryKey: ["join_requests"],
+    queryKey: joinRequestKeys.all(),
     queryFn: requests.getJoinRequest,
        staleTime: 0, // 👈 Данные сразу считаются устаревшими
     refetchOnMount: true, // 👈 Перезапрашивать при монтировании
@@ -19,12 +21,14 @@ export function useAcceptJoinRequest() {
   return useMutation({
     mutationFn: (requestId: string) => requests.acceptJoinRequest(requestId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.detailRoot() });
       queryClient.invalidateQueries({
-        queryKey: ["join_requests"],
+        queryKey: joinRequestKeys.all(),
       });
-      queryClient.invalidateQueries({ queryKey: ["project_participants"] });
-      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.participants() });
+      queryClient.invalidateQueries({
+        queryKey: projectKeys.currentUserProjects(),
+      });
       toast.success("Пользоаватель принят!");
     },
     onError: (error: Error) => {
@@ -39,7 +43,7 @@ export function useRejectJoinRequest() {
     mutationFn: requests.rejectJoinRequest,
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["join_requests"],
+        queryKey: joinRequestKeys.all(),
       });
       toast.info("Заявка отклонена");
     },
@@ -54,10 +58,12 @@ export function useCreateProjectJoinRequestByDeveloper() {
   return useMutation({
     mutationFn: requests.createRequestByDeveloper,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["join_request"] });
+      queryClient.invalidateQueries({ queryKey: joinRequestKeys.single() });
       toast.success("Заявка подана");
     },
-
+    onError: (error: Error) => {
+      toast.error(error.message || "Не удалось подать заявку");
+    },
   });
 }
 

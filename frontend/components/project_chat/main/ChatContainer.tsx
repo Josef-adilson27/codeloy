@@ -5,8 +5,8 @@ import {
   useProjectChat,
   useToggleReaction,
   useUnpinMessage,
-} from "@/api/project_chat/project_chat.hooks";
-import { MessageResponseDto } from "@/api/project_chat/types";
+} from "@/api/project-chat/project_chat.hooks";
+import { MessageResponseDto } from "@/api/project-chat/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useProjectChatContext } from "@/contexts/ProjectChatContext";
 import {

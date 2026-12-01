@@ -1,21 +1,25 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { projectsApi } from "./project_api";
-import { toast } from "sonner";
-import {
-  GetFilteredProjects,
-  Project,
-  ProjectUpdate,
-} from "./types";
-import { PersonalProjectFormValues } from "@/schemas/personal-project.schema";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useMutation, useQuery, useQueryClient, UseQueryResult } from "@tanstack/react-query";
 
+import { toast } from "sonner";
+import { GetFilteredProjects, Project, ProjectUpdate, UserProjectResponse } from "./types";
+import { projectsApi } from "./project_api";
+import { authKeys, projectKeys } from "../react-query-keys";
 
 export function useCreateProject() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: projectsApi.createProject,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
+      queryClient.invalidateQueries({
+        queryKey: projectKeys.currentUserProjects(),
+      });
+      queryClient.invalidateQueries({ queryKey: projectKeys.all() });
+      toast.success("Проект успешно создан!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Ошибка при создании проекта");
     },
   });
 }
@@ -32,15 +36,17 @@ export function useUpdateProject() {
     }) => projectsApi.updateProject(data, projectId),
 
     onSuccess: (data, variables) => {
-      queryClient.setQueryData(["get_project_by_Id", variables.projectId], data);
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.setQueryData(projectKeys.byId(variables.projectId), data);
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       queryClient.invalidateQueries({
-        queryKey: ["project", variables.projectId],
+        queryKey: projectKeys.currentUserProjects(),
+      });
+      queryClient.invalidateQueries({ queryKey: projectKeys.all() });
+      queryClient.invalidateQueries({
+        queryKey: projectKeys.detail(variables.projectId),
       });
       queryClient.invalidateQueries({
-        queryKey: ["get_project_by_Id", variables.projectId],
+        queryKey: projectKeys.byId(variables.projectId),
       });
 
       toast.success("Проект успешно обновлен!");
@@ -58,7 +64,7 @@ export function useTeamleadSetRatingForDeveloper() {
   return useMutation({
     mutationFn: projectsApi.teamleadSetRatingForDeveloper,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
     },
     onError: (error: Error) => {
       toast.error(error.message || "Ошибка");
@@ -68,7 +74,7 @@ export function useTeamleadSetRatingForDeveloper() {
 
 export function useGetCurrentUserProjects() {
   return useQuery({
-    queryKey: ["get_user_projects"],
+    queryKey: projectKeys.currentUserProjects(),
     queryFn: projectsApi.getCurrentUserProjects,
     staleTime: 0, //
     gcTime: 0, //
@@ -84,7 +90,7 @@ export function useCreatePersonalProject() {
   return useMutation({
     mutationFn: projectsApi.createPersonalProject,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["personal_projects"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.personalAll() });
       toast.success("Проект добавлен");
     },
     onError: (error: any) =>
@@ -94,7 +100,7 @@ export function useCreatePersonalProject() {
 
 export function useGetPersonalProjects() {
   return useQuery({
-    queryKey: ["personal_projects"],
+    queryKey: projectKeys.personalAll(),
     queryFn: () => projectsApi.getPersonalProjects(),
     staleTime: 5 * 60_000,
   });
@@ -102,7 +108,7 @@ export function useGetPersonalProjects() {
 
 export function useGetPersonalProjectsByUserId(userId: string) {
   return useQuery({
-    queryKey: ["personal_projects", "user", userId],
+    queryKey: projectKeys.personalByUser(userId),
     queryFn: () => projectsApi.getPersonalProjectsByUserId(userId),
     enabled: Boolean(userId),
     staleTime: 5 * 60_000,
@@ -115,7 +121,7 @@ export function useUpdatePersonalProject() {
   return useMutation({
     mutationFn: projectsApi.updatePersonalProject,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["personal_projects"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.personalAll() });
       toast.success("Проект обновлён");
     },
     onError: (error: any) =>
@@ -129,7 +135,7 @@ export function useDeletePersonalProject() {
   return useMutation({
     mutationFn: projectsApi.deletePersonalProject,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["personal_projects"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.personalAll() });
       toast.success("Проект удалён");
     },
     onError: (error: any) =>
@@ -143,8 +149,10 @@ export function useChangeProjectsStatus() {
   return useMutation({
     mutationFn: projectsApi.changeProjectsStatus,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
+      queryClient.invalidateQueries({
+        queryKey: projectKeys.currentUserProjects(),
+      });
       toast.success("Успешно!");
     },
     onError: (error: Error) => {
@@ -166,15 +174,7 @@ export function useGetProjectsByFilters(
     limit: number;
     totalPages: number;
   }>({
-    queryKey: [
-      "projects",
-      filters,
-      page,
-      limit,
-      {
-        enabled: activeTab === "projects",
-      },
-    ],
+    queryKey: projectKeys.filtered(activeTab, filters, page, limit),
     queryFn: () =>
       projectsApi.getProjectsByFilters({
         ...filters,
@@ -186,13 +186,15 @@ export function useGetProjectsByFilters(
   });
 }
 
-export function useGetProjectById(id: string) {
-  return useQuery<Project>({
-    queryKey: ["get_project_by_Id", id],
+export function useGetProjectById(
+  id: string,
+): UseQueryResult<UserProjectResponse, Error> {
+  return useQuery<UserProjectResponse, Error>({
+    queryKey: projectKeys.byId(id),
     queryFn: () => projectsApi.getProjectById(id),
     staleTime: 0,
     gcTime: 60 * 1000,
-    refetchOnMount: "always",
+    refetchOnMount: 'always',
     enabled: !!id,
   });
 }
@@ -202,8 +204,10 @@ export function useKickOutUser() {
   return useMutation({
     mutationFn: projectsApi.kickOutUserFromProject,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project"] });
-      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.detailRoot() });
+      queryClient.invalidateQueries({
+        queryKey: projectKeys.currentUserProjects(),
+      });
       toast.info("Пользователь исключен");
     },
     onError: (error: Error) => {
@@ -217,8 +221,10 @@ export function useLeavePorjectAsDevelope() {
   return useMutation({
     mutationFn: projectsApi.leaveProjectAsDeveloper,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project"] });
-      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.detailRoot() });
+      queryClient.invalidateQueries({
+        queryKey: projectKeys.currentUserProjects(),
+      });
       toast.info("Вы ушли из проекта");
     },
     onError: (error: Error) => {
@@ -232,8 +238,10 @@ export function useLeavePorjectAsTeamlead() {
   return useMutation({
     mutationFn: projectsApi.leaveProjectAsTeamlead,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project"] });
-      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
+      queryClient.invalidateQueries({ queryKey: projectKeys.detailRoot() });
+      queryClient.invalidateQueries({
+        queryKey: projectKeys.currentUserProjects(),
+      });
       toast.info("Вы ушли из проекта");
     },
     onError: (error: Error) => {
@@ -247,8 +255,10 @@ export function UseCreateProjectLink() {
   return useMutation({
     mutationFn: projectsApi.createLink,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
+      queryClient.invalidateQueries({
+        queryKey: projectKeys.currentUserProjects(),
+      });
       toast.success("Успешно!");
     },
     onError: (error: Error) => {
@@ -264,8 +274,10 @@ export const UseDeleteProjectLink = () => {
     mutationFn: (id: string) => projectsApi.deleteLink(id),
 
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-      queryClient.invalidateQueries({ queryKey: ["get_user_projects"] });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
+      queryClient.invalidateQueries({
+        queryKey: projectKeys.currentUserProjects(),
+      });
       toast.success("Ссылка успешно удалена! ");
     },
 

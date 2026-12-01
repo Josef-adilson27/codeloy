@@ -1,4 +1,4 @@
-import { Votes } from "@/api/project_votes_api/types/types";
+import { Votes } from "@/api/project-votes_api/types/types";
 import UserProfileLink from "@/components/ui/UserProfileLink";
 import Image from "next/image";
 import { FiUserPlus } from "react-icons/fi";

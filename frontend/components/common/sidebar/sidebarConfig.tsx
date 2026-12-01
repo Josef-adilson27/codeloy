@@ -49,12 +49,12 @@ export const SIDEBAR_NAV_ITEMS: SidebarNavItemConfig[] = [
     iconSrc: Rating.src,
   },
 
-  {
-    href: "/profile/polygon",
-    label: "Полигон",
-    iconSrc: Polygon.src,
-    badgeKey: "polygonCount",
-  },
+  // {
+  //   href: "/profile/polygon",
+  //   label: "Полигон",
+  //   iconSrc: Polygon.src,
+  //   badgeKey: "polygonCount",
+  // },
   {
     href: "/profile/votes",
     label: "Голосование",

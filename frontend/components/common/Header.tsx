@@ -3,6 +3,7 @@ import { FiMenu } from "react-icons/fi";
 import Image from "next/image";
 import Link from "next/link";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { useHeaderNavbar } from "@/contexts/HeaderNavbarContext";
 import { Notifications } from "../notification/Notifications";
 
 interface HeaderProps {
@@ -11,6 +12,7 @@ interface HeaderProps {
 
 const Header = ({ children }: HeaderProps) => {
   const { user } = useAppUserData();
+  const { isNavbarOpen, toggleNavbar } = useHeaderNavbar();
 
   if (!user) {
     return (
@@ -22,9 +24,15 @@ const Header = ({ children }: HeaderProps) => {
 
   return (
     <div className="w-full z-50   flex items-center justify-between py-3 ">
-      <div onClick={() => {}} className="cursor-pointer hidden max-md:block">
-        <FiMenu className="w-8 h-8 " />
-      </div>
+      <button
+        type="button"
+        onClick={toggleNavbar}
+        aria-label="Открыть меню"
+        aria-expanded={isNavbarOpen}
+        className="cursor-pointer hidden max-md:inline-flex items-center justify-center p-2 -ml-2 rounded-xl hover:bg-white/[0.06] transition"
+      >
+        <FiMenu className="w-7 h-7" />
+      </button>
       <div className="">{children}</div>
       <div className="flex items-center gap-5">
         <Notifications />

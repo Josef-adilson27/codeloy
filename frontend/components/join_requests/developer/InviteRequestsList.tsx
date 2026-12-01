@@ -3,7 +3,7 @@ import {
   useAcceptInvitationByDeveloper,
   useGetJoinInvitations,
   useRejectInvitationByDeveloper,
-} from "@/api/join_invitations/inviting.hooks";
+} from "@/api/join-invitations/inviting.hooks";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { NotificationType } from "@/types/notification";
 import { toast } from "sonner";

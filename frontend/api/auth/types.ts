@@ -1,8 +1,8 @@
 import { NotificationResponce } from "@/api/notification/types";
 
 import { PersonalProjectResponse, Project, ProjectStatus, Reviewer } from "../project/types";
-import { InvitationResponse } from "../join_invitations/types";
-import { JoinRequestResponce } from "../join_requests/types.ts/JoinRequestResponse";
+import { InvitationResponse } from "../join-invitations/types";
+import { JoinRequestResponce } from "../join_requests/types";
 import { UserExperienceType } from "@/components/account/experience/types";
 import { PhotoResponse } from "../photos/types";
 
@@ -32,7 +32,9 @@ export type User = {
   joinedAt: string;
   techStack: string[];
   completedProjectsCount: number;
+  articlesCount?: number;
 
+  
   projects: Project[];
   education: Education;
   teamleadProjectsDetails: TeamleadProjectsDetails[];

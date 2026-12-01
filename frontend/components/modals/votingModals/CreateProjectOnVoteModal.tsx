@@ -4,8 +4,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { FiX, FiCheck, FiUsers, FiLink } from "react-icons/fi";
-import { VotingProject } from "@/api/project_votes_api/types/types";
-import { useLaunchProjectFromVote } from "@/api/project_votes_api/project_votes.hooks";
+import { VotingProject } from "@/api/project-votes_api/types/types";
+import { useLaunchProjectFromVote } from "@/api/project-votes_api/project_votes.hooks";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import ModalWrapper from "../ModalWrapper";
 

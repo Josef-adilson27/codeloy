@@ -42,7 +42,7 @@ export class UserController {
     private readonly userService: UsersService,
     private readonly cloudinaryService: CloudinaryService,
   ) {}
-
+  
   @Patch('update_user')
   @HttpCode(HttpStatus.OK)
   async updateProfile(
@@ -63,8 +63,11 @@ export class UserController {
 
   @Get('get_user_by_id/:id')
   @HttpCode(HttpStatus.OK)
-  async getUserById(@Param('id') id: string) {
-    return this.userService.findById(id);
+  async getUserById(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: UserJwtType,
+  ) {
+    return this.userService.findById(id, currentUser?.id === id);
   }
 
   @Patch('upload_avatar')
@@ -137,6 +140,7 @@ export class UserController {
     return this.userService.findByName(username, role);
   }
 
+
   @Post('experience')
   @HttpCode(HttpStatus.CREATED)
   async createExperience(
@@ -177,5 +181,10 @@ export class UserController {
   ): Promise<UserExperience[]> {
     return await this.userService.getExperience(userId);
   }
-  
+
+  //////
+  //  videos
+  //////
+
+
 }

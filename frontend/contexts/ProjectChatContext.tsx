@@ -1,13 +1,17 @@
 // contexts/ProjectChatContext.tsx
 "use client";
 
+
+import { useCommandChatGroups, useCommandChatInvitations } from "@/api/comand-chat_api/command-chat.hooks";
+import { CommandChatGroupDto, CommandChatInvitationDto } from "@/api/comand-chat_api/types";
 import {
   useDirectConversations,
   useDirectUnreadCount,
 } from "@/api/direct_chat/direct_chat.hooks";
 import { DirectConversationDto } from "@/api/direct_chat/types";
-import { useProjectsWithChats } from "@/api/project_chat/project_chat.hooks";
-import { ProjectWithChatDto } from "@/api/project_chat/types";
+import { useProjectsWithChats } from "@/api/project-chat/project_chat.hooks";
+import { ProjectWithChatDto } from "@/api/project-chat/types";
+
 import { usersApi } from "@/api/user/user";
 import ChatPageSkeleton from "@/components/skeletons/ChatPageSkeleton";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
@@ -22,7 +26,7 @@ import {
   ReactNode,
 } from "react";
 
-export type ChatMode = "projects" | "direct";
+export type ChatMode = "projects" | "groups" | "direct";
 
 interface ProjectChatContextType {
   chatMode: ChatMode;
@@ -38,6 +42,15 @@ interface ProjectChatContextType {
   selectProjectById: (id: string) => void;
   selectFirstProject: () => void;
   refetchProjects: () => void;
+
+  // Командные групповые чаты (созданные тимлидом)
+  groups: CommandChatGroupDto[];
+  commandInvitations: CommandChatInvitationDto[];
+  selectedGroupId: string | null;
+  selectedGroup: CommandChatGroupDto | null;
+  isGroupsLoading: boolean;
+  selectGroupById: (id: string) => void;
+  refetchGroups: () => void;
 
   // Личные чаты
   conversations: DirectConversationDto[];
@@ -56,10 +69,19 @@ const ProjectChatContext = createContext<ProjectChatContextType | undefined>(
 export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
   const searchParams = useSearchParams();
   const dmParam = searchParams.get("dm");
+  const modeParam = searchParams.get("mode") || searchParams.get("tab");
 
   const { user, projects: userProjects, activeProject } = useAppUserData();
 
   const { data: projects, isLoading, error, refetch } = useProjectsWithChats();
+  const {
+    data: groupsData,
+    isLoading: isGroupsLoading,
+    refetch: refetchGroups,
+  } = useCommandChatGroups();
+  
+  const { data: commandInvitationsData } = useCommandChatInvitations();
+
   const {
     data: rawConversations,
     isLoading: isConversationsLoading,
@@ -67,21 +89,34 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
   } = useDirectConversations();
   const { data: directUnread } = useDirectUnreadCount();
 
-  const [chatMode, setChatMode] = useState<ChatMode>(
-    dmParam ? "direct" : "projects",
-  );
+  const initialMode: ChatMode = dmParam
+    ? "direct"
+    : modeParam === "groups"
+      ? "groups"
+      : modeParam === "direct"
+        ? "direct"
+        : "projects";
+
+  const [chatMode, setChatMode] = useState<ChatMode>(initialMode);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     null,
   );
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [selectedPeerId, setSelectedPeerId] = useState<string | null>(dmParam);
 
-  // Реагируем на ?dm=<userId> в URL (переход с карточки участника команды)
+  // Реагируем на ?dm=<userId> или ?mode=groups в URL
   useEffect(() => {
     if (dmParam && dmParam !== user?.id) {
       setChatMode("direct");
       setSelectedPeerId(dmParam);
+      return;
     }
-  }, [dmParam, user?.id]);
+    if (modeParam === "groups") {
+      setChatMode("groups");
+    } else if (modeParam === "direct") {
+      setChatMode("direct");
+    }
+  }, [dmParam, modeParam, user?.id]);
 
   // Ищем данные нового собеседника локально в командах проектов, если с ним ещё нет истории переписки
   const peerFromProjects = useMemo(() => {
@@ -170,8 +205,17 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
     fetchedPeerUser,
   ]);
 
+  const groups = useMemo(() => groupsData || [], [groupsData]);
+  const commandInvitations = useMemo(
+    () => commandInvitationsData || [],
+    [commandInvitationsData],
+  );
+
   const selectedProject =
     projects?.find((p) => p.id === selectedProjectId) || null;
+
+  const selectedGroup =
+    groups.find((g) => g.id === selectedGroupId) || null;
 
   const selectedPeer =
     conversations.find((c) => c.peer.id === selectedPeerId)?.peer || null;
@@ -192,7 +236,23 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [projects, selectedProjectId]);
 
-  // Автовыбор первого диалога в режиме личных сообщений, если ничего не выбрано
+  // Автовыбор первой командной группы
+  useEffect(() => {
+    if (chatMode === "groups" && groups.length > 0 && !selectedGroupId) {
+      setSelectedGroupId(groups[0].id);
+    }
+  }, [chatMode, groups, selectedGroupId]);
+
+  useEffect(() => {
+    if (selectedGroupId && groups.length >= 0) {
+      const exists = groups.some((g) => g.id === selectedGroupId);
+      if (!exists) {
+        setSelectedGroupId(groups[0]?.id ?? null);
+      }
+    }
+  }, [groups, selectedGroupId]);
+
+  // Автовыбор первого диалога в режиме личных сообщений
   useEffect(() => {
     if (
       chatMode === "direct" &&
@@ -213,6 +273,11 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
       setChatMode("projects");
       setSelectedProjectId(projects[0].id);
     }
+  };
+
+  const selectGroupById = (id: string) => {
+    setChatMode("groups");
+    setSelectedGroupId(id);
   };
 
   const selectPeerById = (peerId: string) => {
@@ -236,6 +301,14 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
     selectProjectById,
     selectFirstProject,
     refetchProjects: refetch,
+
+    groups,
+    commandInvitations,
+    selectedGroupId,
+    selectedGroup,
+    isGroupsLoading,
+    selectGroupById,
+    refetchGroups,
 
     conversations,
     selectedPeerId,
@@ -261,4 +334,4 @@ export const useProjectChatContext = () => {
     );
   }
   return context;
-};
+}

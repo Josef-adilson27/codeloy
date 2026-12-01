@@ -68,7 +68,6 @@ export const LEVEL_FILTER_OPTIONS: Array<{
   { value: "JUNIOR", label: "Junior" },
   { value: "MIDDLE", label: "Middle" },
   { value: "SENIOR", label: "Senior" },
-  { value: "LEAD", label: "Lead" },
 ];
 
 export const SORT_OPTIONS: Array<{

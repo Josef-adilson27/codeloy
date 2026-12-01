@@ -1,16 +1,23 @@
 "use client";
 
-import { useUploadUserAvatar } from "@/api/photos/photos.hooks";
+import { useGetArticles } from "@/api/articles/articles.hooks";
+
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { getRoleColor, getRoleText } from "@/helpers/helpers";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FiCamera, FiExternalLink, FiGithub, FiMapPin } from "react-icons/fi";
 import { toast } from "sonner";
 import AccountActionsButtons from "./AccountActionsButtons";
+import { useUploadUserAvatar } from "@/api/photos/photos.hooks";
 
 export const AccountAvatarCard = () => {
   const { user, projects } = useAppUserData();
+  const { data: userArticlesData } = useGetArticles(
+    { authorId: user.id, limit: 1 },
+    { enabled: Boolean(user?.id) },
+  );
 
   const uploadAvatar = useUploadUserAvatar();
   const isUploading = uploadAvatar.isPending;
@@ -70,6 +77,7 @@ export const AccountAvatarCard = () => {
 
   const projectsCount =
     user.completedProjectsCount ?? (Array.isArray(projects) ? projects.length : 0);
+  const articlesCount = userArticlesData?.total ?? user.articlesCount ?? 0;
 
   return (
     <div className="card-primary p-4 sm:p-5 relative">
@@ -184,27 +192,39 @@ export const AccountAvatarCard = () => {
       )}
 
       {/* Реальные метрики профиля */}
-      <div className="grid grid-cols-3 gap-2 border-t border-gray-800 mt-4 pt-4 text-center">
-        <div>
+      <div className="grid grid-cols-2 border-t border-gray-800 mt-4 pt-4 text-center">
+        <div className="pb-3 pr-2 border-r border-b border-gray-800/80">
           <p className="text-white font-semibold tabular-nums text-base">
             {user.rating ?? 0}
           </p>
           <p className="text-gray-500 text-xs mt-0.5">Рейтинг</p>
         </div>
 
-        <div className="border-x border-gray-800/80">
+        <div className="pb-3 pl-2 border-b border-gray-800/80">
           <p className="text-white font-semibold tabular-nums text-base">
             {projectsCount}
           </p>
           <p className="text-gray-500 text-xs mt-0.5">Проектов</p>
         </div>
 
-        <div>
+        <div className="pt-3 pr-2 border-r border-gray-800/80">
           <p className="text-white font-semibold tabular-nums text-base">
             {user.experience ?? 0}
           </p>
           <p className="text-gray-500 text-xs mt-0.5">Лет опыта</p>
         </div>
+
+        <Link
+          href="/profile/articles"
+          className="pt-3 pl-2 group block rounded-br-lg hover:bg-gray-800/30 transition-colors"
+        >
+          <p className="text-white font-semibold tabular-nums text-base group-hover:text-blue-400 transition-colors">
+            {articlesCount}
+          </p>
+          <p className="text-gray-500 text-xs mt-0.5 group-hover:text-gray-400 transition-colors">
+            Статей
+          </p>
+        </Link>
       </div>
     </div>
   );

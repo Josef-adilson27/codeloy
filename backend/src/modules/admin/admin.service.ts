@@ -10,7 +10,7 @@ import {
   GetAdminUsersDto,
   GetAdminVacanciesDto,
   UpdateAdminProjectStatusDto,
-} from '../dto/admin-query.dto';
+} from './dto/admin-query.dto';
 
 export interface AdminUserView {
   id: string;

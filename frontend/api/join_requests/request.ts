@@ -1,7 +1,7 @@
 
 import { Level } from "@/components/project_create/RolesSelector";
 import { baseApi } from "../base_api/base_api";
-import { UserPosition } from "../join_invitations/types";
+import { UserPosition } from "../join-invitations/types";
 
 class Requests {
   private readonly baseApi: typeof baseApi;

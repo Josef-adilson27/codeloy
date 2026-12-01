@@ -12,10 +12,10 @@ import {
 import { VotesCard } from "./votesCard/VotesCard";
 import { PrimaryButton } from "../ui/PrimaryButton";
 import { useModal } from "@/contexts/ModalContext";
-import { useGetAllVotingProjects } from "@/api/project_votes_api/project_votes.hooks";
+import { useGetAllVotingProjects } from "@/api/project-votes_api/project_votes.hooks";
 import ForCertainRole from "../common/ForCertainRole";
 import { useEffect, useState } from "react";
-import { VotingProjectStatus } from "@/api/project_votes_api/types/types";
+import { VotingProjectStatus } from "@/api/project-votes_api/types/types";
 import { Pagination } from "../ui/Pagination";
 import { usePagination } from "../../hooks/usePagination";
 import { useDebounce } from "@/hooks/data/useDebounce";
@@ -138,7 +138,7 @@ const VotingMainContainer = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="w-full mx-auto px-4 py-8">
       <div className="flex flex-col gap-4 mb-8">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div className="flex-1">

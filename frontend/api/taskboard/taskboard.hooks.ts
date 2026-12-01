@@ -1,30 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { taskboardApi } from "./taskboard";
 import { CreateTask, Task, UpdateTask, UpdateTaskStatus } from "./types";
 import { useEffect } from "react";
-
-// ============================================
-// ФАБРИКА КЛЮЧЕЙ
-// ============================================
-export const taskboardKeys = {
-  all: ["taskboard"] as const,
-
-  tasks: (projectId: string) =>
-    [...taskboardKeys.all, "tasks", projectId] as const,
-  tasksByStatus: (projectId: string, status: string) =>
-    [...taskboardKeys.tasks(projectId), status] as const,
-
-  task: (taskId: string) => [...taskboardKeys.all, "task", taskId] as const,
-
-  stats: (projectId: string) =>
-    [...taskboardKeys.all, "stats", projectId] as const,
-
-  history: (projectId: string, page?: number, limit?: number) =>
-    page !== undefined && limit !== undefined
-      ? ([...taskboardKeys.all, "history", projectId, page, limit] as const)
-      : ([...taskboardKeys.all, "history", projectId] as const),
-};
+import { taskboardKeys } from "../react-query-keys";
 
 // ============================================
 // 1. СПИСОК ЗАДАЧ ПРОЕКТА
@@ -325,7 +305,7 @@ export const useTaskboardStream = (projectId: string) => {
   useEffect(() => {
     if (!projectId) return;
 
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || '';
     const eventSource = new EventSource(
       `${backendUrl}/api/taskboard/stream/${projectId}`,
       { withCredentials: true },
@@ -341,7 +321,7 @@ export const useTaskboardStream = (projectId: string) => {
           // --------------------------------------------
           case "INITIAL":
             queryClient.setQueryData(
-              ["taskboard", "tasks", projectId],
+              taskboardKeys.tasks(projectId),
               data.tasks,
             );
             break;
@@ -351,7 +331,7 @@ export const useTaskboardStream = (projectId: string) => {
           // --------------------------------------------
           case "TASK_CREATED":
             queryClient.setQueryData<Task[]>(
-              ["taskboard", "tasks", projectId],
+              taskboardKeys.tasks(projectId),
               (old) => (old ? [...old, data.task] : [data.task]),
             );
             break;
@@ -361,7 +341,7 @@ export const useTaskboardStream = (projectId: string) => {
           // --------------------------------------------
           case "TASK_UPDATED":
             queryClient.setQueryData<Task[]>(
-              ["taskboard", "tasks", projectId],
+              taskboardKeys.tasks(projectId),
               (old) =>
                 old?.map((t) => (t.id === data.task.id ? data.task : t)) || [],
             );
@@ -372,12 +352,12 @@ export const useTaskboardStream = (projectId: string) => {
           // --------------------------------------------
           case "TASK_STATUS_CHANGED":
             queryClient.setQueryData<Task[]>(
-              ["taskboard", "tasks", projectId],
+              taskboardKeys.tasks(projectId),
               (old) =>
                 old?.map((t) => (t.id === data.task.id ? data.task : t)) || [],
             );
             queryClient.invalidateQueries({
-              queryKey: ["taskboard", "stats", projectId],
+              queryKey: taskboardKeys.stats(projectId),
             });
             break;
 
@@ -386,11 +366,11 @@ export const useTaskboardStream = (projectId: string) => {
           // --------------------------------------------
           case "TASK_DELETED":
             queryClient.setQueryData<Task[]>(
-              ["taskboard", "tasks", projectId],
+              taskboardKeys.tasks(projectId),
               (old) => old?.filter((t) => t.id !== data.taskId) || [],
             );
             queryClient.invalidateQueries({
-              queryKey: ["taskboard", "stats", projectId],
+              queryKey: taskboardKeys.stats(projectId),
             });
             break;
           // --------------------------------------------

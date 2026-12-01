@@ -11,10 +11,10 @@ import {
 } from "react";
 
 import { useGetJoinRequests } from "@/api/join_requests/requests.hooks";
-import { useGetJoinInvitations } from "@/api/join_invitations/inviting.hooks";
+import { useGetJoinInvitations } from "@/api/join-invitations/inviting.hooks";
 import { useGetUserNotifications } from "@/api/notification/notification.hooks";
 import { useAppUserData } from "./AppUserDataContext";
-import { useProjectChat, useProjectsChatCounts } from "@/api/project_chat/project_chat.hooks";
+import { useProjectChat, useProjectsChatCounts } from "@/api/project-chat/project_chat.hooks";
 
 // ============================================
 // ТИПЫ

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { usePinnedMessage, useUnpinMessage } from "@/api/project_chat/project_chat.hooks";
+import { usePinnedMessage, useUnpinMessage } from "@/api/project-chat/project_chat.hooks";
 import { FiChevronRight, FiMapPin, FiX } from "react-icons/fi";
 
 

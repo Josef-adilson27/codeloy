@@ -3,7 +3,7 @@ import { useState } from "react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { useChangeProjectsStatus } from "@/api/project/project.hooks";
 import { ModalPropsMap } from "@/contexts/ModalContext";
-import { useLeaveProjectByTemlead } from "@/api/project_votes_api/project_votes.hooks";
+import { useLeaveProjectByTemlead } from "@/api/project-votes_api/project_votes.hooks";
 import ModalWrapper from "../ModalWrapper";
 
 type Props = ModalPropsMap["leaveVotingProject"] & { onClose: () => void };

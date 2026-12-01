@@ -5,7 +5,7 @@ import {
   PersonalProjectResponse,
   UpdatePersonalProject,
 } from "@/api/project/types";
-import { VotingProject } from "@/api/project_votes_api/types/types";
+import { VotingProject } from "@/api/project-votes_api/types/types";
 
 import { YouTubeVideoResponse } from "@/api/youTube_api/types";
 import { UserExperienceType } from "@/components/account/experience/types";

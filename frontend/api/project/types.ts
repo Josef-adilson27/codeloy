@@ -1,7 +1,12 @@
-
-import { DeveloperProjectsDetails, MentorProjectsDetails, TeamleadProjectsDetails, User, UserLevel, UserRole } from "../auth/types";
+import {
+  DeveloperProjectsDetails,
+  MentorProjectsDetails,
+  TeamleadProjectsDetails,
+  User,
+  UserLevel,
+  UserRole,
+} from "../auth/types";
 import { Task, TaskArea } from "../taskboard/types";
-
 
 export type Reviewer = {
   mark: number; // 1-5
@@ -29,12 +34,14 @@ export type Project = {
   name: string; // Название проекта
   description: string; // Описание проекта
   // Участники и роли
-  mentorId: number | null; // Ментор проекта (наблюдатель)
-  teamleadCreatorId: string; // Тимлид проекта (управляет)
-  teamId: number[]; // Участники-разработчики
-  links: string[];
-  area: TaskArea;
+  mentorId?: number | null; // Ментор проекта (наблюдатель)
+  teamleadId?: string; // Тимлид проекта (Prisma field)
+  teamleadCreatorId?: string; // Legacy alias
+  teamId?: number[]; // Участники-разработчики
+  links?: (Link | string)[];
+  area: TaskArea | string;
   maxTeamCount: number; // Максимум участников
+  currentTeamCount?: number; // Текущее число участников
   teamSize?: number; // Размер команды (для completed проектов)
 
   // Технический стек
@@ -44,37 +51,40 @@ export type Project = {
 
   // Статус и уровни
   status: ProjectStatus;
-  pauseReason?: string;
-  level: "junior" | "middle" | "senior";
+  pauseReason?: string | null;
+  level?: "junior" | "middle" | "senior" | ProjectLevel;
 
   // Оценки и рейтинг
   rating: number; // Общий рейтинг проекта
 
   // GitHub и PR
   githubUrl: string; // Алиас для githubRepo
-  liveUrl?: string; // Ссылка на деплой
-  prsMerged: PullRequest[]; // после завершения проекта это поле должно удалиться
+  liveUrl?: string | null; // Ссылка на деплой
+  prsMerged?: PullRequest[]; // после завершения проекта это поле должно удалиться
 
   // Прогресс и задачи
   tasksTotal: number; // Всего задач
   tasksCompleted: number; // Выполнено задач
   progress: number; // Прогресс в процентах
-  tasks: Task[]; //  после завершения проекта это поле должно удалиться
+  tasks?: Task[]; //  после завершения проекта это поле должно удалиться
   // Временные метки
-  createdAt: string; // Дата создания
-  updatedAt?: string; // Дата обновления
-  completedAt?: string | Date; // Дата завершения
-  participants:  ProjectParticipant [];
+  createdAt: string | Date; // Дата создания
+  updatedAt?: string | Date; // Дата обновления
+  startedAt?: string | Date | null;
+  completedAt?: string | Date | null; // Дата завершения
+  participants: ProjectParticipant[];
 };
 
 export type ProjectParticipant = {
   id: string;
   projectId: string;
   userId: string;
+  position?: UserPosition;
   role: UserRole;
-  joinedAt: Date;
-  leftAt: Date;
-  status: "ACTIVE" | "LEFT" | "KICKEDOUT";
+  level?: UserLevel | "LEAD" | "ARCHTECT" | "ARCHITECT";
+  joinedAt: Date | string;
+  leftAt?: Date | string | null;
+  status: "ACTIVE" | "LEFT" | "KICKEDOUT" | "KICKED_OUT" | "COMPLETED" | string;
   user: User;
 };
 
@@ -126,7 +136,7 @@ export type PullRequest = {
 
 export type TaskPriority = "low" | "medium" | "high" | "urgent";
 
-export type ProjectStatus = "PAUSED" | "ACTIVE" | "COMPLETED";
+export type ProjectStatus = "PAUSED" | "ACTIVE" | "COMPLETED" | "ARCHIVED";
 export type ProjectLevel = "JUNIOR" | "MIDDLE" | "SENIOR";
 
 export type ProjectSideLink = {
@@ -153,7 +163,7 @@ export type DeveloperRoleReqiuredForProject = {
   techStack: string[];
   count: number;
   filledCount: number;
-  requirements: string;
+  requirements: string | null;
 };
 
 export type UserPosition =
@@ -319,3 +329,12 @@ export interface UpdatePersonalProjectVars {
   id: string;
   data: UpdatePersonalProject;
 }
+
+export interface UserProjectResponse {
+      type: 'DEVELOPER' | 'MENTOR' | 'TEAMLEAD';
+      project: Project;
+      details:
+        | TeamleadProjectsDetails
+        | DeveloperProjectsDetails
+        | MentorProjectsDetails;
+    }

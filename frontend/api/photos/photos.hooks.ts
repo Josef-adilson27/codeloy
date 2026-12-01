@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   useMutation,
   useQuery,
@@ -6,7 +7,10 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { photosApi } from "./photo_api";
+import { authKeys, photoKeys } from "../react-query-keys";
 import { PhotoResponse } from "./types";
+
+
 
 export function useUploadUserAvatar() {
   const queryClient = useQueryClient();
@@ -14,13 +18,13 @@ export function useUploadUserAvatar() {
     mutationFn: photosApi.uploadAvatar,
     onSuccess: (res: { avatar?: string }) => {
       queryClient.setQueryData(
-        ["currentUser"],
+        authKeys.currentUser(),
         (old: { user?: { avatar?: string } } | undefined) =>
           old?.user && res?.avatar
             ? { ...old, user: { ...old.user, avatar: res.avatar } }
             : old,
       );
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
     },
     onError: (error: Error) => {
       toast.error(error.message || "Ошибка");
@@ -33,7 +37,7 @@ export const useAddPhoto = () => {
   return useMutation({
     mutationFn: photosApi.addPhoto,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-photos"] });
+      queryClient.invalidateQueries({ queryKey: photoKeys.all() });
     },
     onError: (error: any) => {
       toast.error(error?.message || "Ошибка добавления фото");
@@ -43,13 +47,13 @@ export const useAddPhoto = () => {
 
 export const useGetUserPhotos = (): UseQueryResult<PhotoResponse[], Error> => {
   return useQuery<PhotoResponse[]>({
-    queryKey: ["user-photos"],
+    queryKey: photoKeys.all(),
     queryFn: () => photosApi.getUserPhotos(),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-    refetchOnMount: false,
+   staleTime: 5 * 60 * 1000,  
+    gcTime: 30 * 60 * 1000,    
+    refetchOnMount: false,   
     refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
+    refetchOnReconnect: false,  
   });
 };
 
@@ -57,7 +61,7 @@ export const useGetUserPhotosByUserId = (
   userId: string,
 ): UseQueryResult<PhotoResponse[], Error> => {
   return useQuery<PhotoResponse[]>({
-    queryKey: ["user-photos", "user", userId],
+    queryKey: photoKeys.byUser(userId),
     queryFn: () => photosApi.getUserPhotosByUserId(userId),
     enabled: Boolean(userId),
     staleTime: 5 * 60 * 1000,
@@ -73,9 +77,9 @@ export const useDeletePhoto = () => {
     onSuccess: () => {
       toast.success("Фото удалено");
       queryClient.invalidateQueries({
-        queryKey: ["user-photos"],
+        queryKey: photoKeys.all(),
       });
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
     },
     onError: (error: any) => {
       toast.error(error?.message || "Ошибка удаления фото");
@@ -88,7 +92,7 @@ export const useUpdatePhotoDescription = () => {
   return useMutation({
     mutationFn: photosApi.updatePhotoDescription,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-photos"] });
+      queryClient.invalidateQueries({ queryKey: photoKeys.all() });
     },
     onError: (error: any) => {
       toast.error(error?.message || "Не удалось сохранить описание");
@@ -101,7 +105,7 @@ export const useLikePhoto = () => {
   return useMutation({
     mutationFn: photosApi.likePhoto,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-photos"] });
+      queryClient.invalidateQueries({ queryKey: photoKeys.all() });
     },
     onError: (error: any) => {
       toast.error(error?.message || "Ошибка");
@@ -114,7 +118,7 @@ export const useCreateComment = () => {
   return useMutation({
     mutationFn: photosApi.createComment,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-photos"] });
+      queryClient.invalidateQueries({ queryKey: photoKeys.all() });
     },
     onError: (error: any) => {
       toast.error(error?.message || "Ошибка");
@@ -127,7 +131,7 @@ export const useUpdateComment = () => {
   return useMutation({
     mutationFn: photosApi.updateComment,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-photos"] });
+      queryClient.invalidateQueries({ queryKey: photoKeys.all() });
     },
     onError: (error: any) => {
       toast.error(error?.message || "Не удалось сохранить описание");
@@ -140,7 +144,7 @@ export const useDeleteComment = () => {
   return useMutation({
     mutationFn: photosApi.deleteComment,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-photos"] });
+      queryClient.invalidateQueries({ queryKey: photoKeys.all() });
     },
   });
 };

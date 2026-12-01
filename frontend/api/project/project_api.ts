@@ -9,6 +9,7 @@ import { NotificationResponce } from "../notification/types";
 
 import {
   CreatePersonalProject,
+  UserProjectResponse,
   DeveloperRating,
   GetFilteredProjects,
   Link,
@@ -79,8 +80,9 @@ class Project_api {
     });
   };
 
-  getProjectById = async (id: string): Promise<Project> => {
-    return this.baseApi.request(`/api/projects/get_project_by_id/${id}`, {
+
+  getProjectById = async (id: string): Promise<UserProjectResponse> => {
+    return this.baseApi.request<UserProjectResponse>(`/api/projects/${id}/details`, {
       method: "GET",
     });
   };

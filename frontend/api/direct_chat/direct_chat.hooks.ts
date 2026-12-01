@@ -12,26 +12,22 @@ import { toast } from "sonner";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { createReconnectingEventSource } from "@/components/project_chat/utils/createReconnectingEventSource";
 import { directChat } from "./direct_chat";
-import { DirectChatSseEvent, DirectMessageHistoryDto, DirectMessageResponseDto, SendDirectMessageDto } from "./types";
+import {
+  DirectChatSseEvent,
+  DirectMessageHistoryDto,
+  DirectMessageResponseDto,
+  SendDirectMessageDto,
+} from "./types";
+import { directChatKeys } from "../react-query-keys";
 
 
-
-export const directChatKeys = {
-  all: ["direct_chat"] as const,
-  conversations: ["direct_chat", "conversations"] as const,
-  messages: (peerId: string, limit?: number) =>
-    limit !== undefined
-      ? (["direct_chat", "messages", peerId, limit] as const)
-      : (["direct_chat", "messages", peerId] as const),
-  unread: ["direct_chat", "unread"] as const,
-};
 
 // ============================================
 // 1. Получить список личных диалогов
 // ============================================
 export const useDirectConversations = () => {
   return useQuery({
-    queryKey: directChatKeys.conversations,
+    queryKey: directChatKeys.conversations(),
     queryFn: () => directChat.getConversations(),
     staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
@@ -58,7 +54,7 @@ export const useDirectChatHistory = (peerId: string, limit = 50) => {
 // ============================================
 export const useDirectUnreadCount = () => {
   return useQuery({
-    queryKey: directChatKeys.unread,
+    queryKey: directChatKeys.unread(),
     queryFn: () => directChat.getUnreadCount(),
     staleTime: 30_000,
     refetchInterval: 60_000,
@@ -103,7 +99,7 @@ export const useSendDirectMessage = (peerId: string) => {
         },
       );
       queryClient.invalidateQueries({
-        queryKey: directChatKeys.conversations,
+        queryKey: directChatKeys.conversations(),
       });
     },
 
@@ -128,7 +124,7 @@ export const useUpdateDirectMessage = (peerId: string) => {
         queryKey: directChatKeys.messages(peerId),
       });
       queryClient.invalidateQueries({
-        queryKey: directChatKeys.conversations,
+        queryKey: directChatKeys.conversations(),
       });
       toast.success("Сообщение обновлено");
     },
@@ -163,7 +159,7 @@ export const useDeleteDirectMessage = (peerId: string) => {
         },
       );
       queryClient.invalidateQueries({
-        queryKey: directChatKeys.conversations,
+        queryKey: directChatKeys.conversations(),
       });
       toast.success("Сообщение удалено");
     },
@@ -185,10 +181,10 @@ export const useMarkDirectAsRead = () => {
 
     onSuccess: (_res, peerId) => {
       queryClient.invalidateQueries({
-        queryKey: directChatKeys.conversations,
+        queryKey: directChatKeys.conversations(),
       });
       queryClient.invalidateQueries({
-        queryKey: directChatKeys.unread,
+        queryKey: directChatKeys.unread(),
       });
       queryClient.invalidateQueries({
         queryKey: directChatKeys.messages(peerId),
@@ -248,10 +244,10 @@ export const useDirectChatStream = (peerId?: string) => {
           }
 
           queryClient.invalidateQueries({
-            queryKey: directChatKeys.conversations,
+            queryKey: directChatKeys.conversations(),
           });
           queryClient.invalidateQueries({
-            queryKey: directChatKeys.unread,
+            queryKey: directChatKeys.unread(),
           });
         }
 
@@ -289,7 +285,7 @@ export const useDirectChatStream = (peerId?: string) => {
             );
           }
           queryClient.invalidateQueries({
-            queryKey: directChatKeys.conversations,
+            queryKey: directChatKeys.conversations(),
           });
         }
 
@@ -307,10 +303,10 @@ export const useDirectChatStream = (peerId?: string) => {
             });
           }
           queryClient.invalidateQueries({
-            queryKey: directChatKeys.conversations,
+            queryKey: directChatKeys.conversations(),
           });
           queryClient.invalidateQueries({
-            queryKey: directChatKeys.unread,
+            queryKey: directChatKeys.unread(),
           });
         }
       } catch (error) {

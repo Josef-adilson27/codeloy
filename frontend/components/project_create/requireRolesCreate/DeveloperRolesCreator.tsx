@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { FiUsers, FiCode } from "react-icons/fi";
+"use client";
+import { useEffect, useState } from "react";
+import { FiCode, FiUsers } from "react-icons/fi";
+import { DeveloperRoleReqiuredForProject } from "@/api/project/types";
 import { RoleForm, FormDataState } from "./RoleForm";
 import { RoleSummaryCard } from "./RoleSummaryCard";
-import { DeveloperRoleReqiuredForProject } from "@/api/project/types";
 
 interface DeveloperRolesCreatorProps {
   initialRoles?: DeveloperRoleReqiuredForProject[];
@@ -18,46 +19,64 @@ const INITIAL_FORM_DATA: FormDataState = {
   requirements: "",
 };
 
-const generateId = () => Math.random().toString(36).substr(2, 9);
+const generateId = () =>
+  typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : Math.random().toString(36).slice(2, 11);
+
+const pluralizeRoles = (count: number) => {
+  if (count % 10 === 1 && count % 100 !== 11) return "роль";
+  if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
+    return "роли";
+  }
+  return "ролей";
+};
 
 export const DeveloperRolesCreator = ({
+  initialRoles,
   onSave,
 }: DeveloperRolesCreatorProps) => {
-  const [roles, setRoles] = useState<DeveloperRoleReqiuredForProject[]>([]);
-  const [isEditing, setIsEditing] = useState<string | null>(null);
+  const [roles, setRoles] = useState<DeveloperRoleReqiuredForProject[]>(
+    initialRoles ?? [],
+  );
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [formDefaults, setFormDefaults] =
     useState<FormDataState>(INITIAL_FORM_DATA);
 
+  useEffect(() => {
+    if (initialRoles) {
+      setRoles(
+        initialRoles.map((r) => ({
+          ...r,
+          requirements: r.requirements ?? "",
+        })),
+      );
+    }
+  }, [initialRoles]);
+
   const resetForm = () => {
     setFormDefaults(INITIAL_FORM_DATA);
-    setIsEditing(null);
+    setEditingId(null);
     setFormKey((prev) => prev + 1);
   };
 
   const handleSave = (data: FormDataState) => {
-    let updatedRoles: DeveloperRoleReqiuredForProject[];
-
-    if (isEditing) {
-      updatedRoles = roles.map((r) =>
-        r.id === isEditing
-          ? {
-              ...r,
-              role: data.position,
-              level: data.level,
-              techStack: data.techStack,
-              count: data.count,
-              requirements: data.requirements,
-            }
-          : r,
-      );
-    } else {
-      const newRole: DeveloperRoleReqiuredForProject = {
-        id: generateId(),
-        ...data,
-      };
-      updatedRoles = [...roles, newRole];
-    }
+    const updatedRoles = editingId
+      ? roles.map((r) =>
+          r.id === editingId
+            ? {
+                ...r,
+                position: data.position,
+                level: data.level,
+                techStack: data.techStack,
+                count: data.count,
+                filledCount: r.filledCount ?? 0,
+                requirements: data.requirements,
+              }
+            : r,
+        )
+      : [...roles, { id: generateId(), ...data }];
 
     setRoles(updatedRoles);
     onSave(updatedRoles);
@@ -66,44 +85,45 @@ export const DeveloperRolesCreator = ({
 
   const handleEdit = (id: string) => {
     const role = roles.find((r) => r.id === id);
-    if (role) {
-      setFormDefaults({
-        position: role.position,
-        level: role.level,
-        techStack: role.techStack,
-        count: role.count,
-        filledCount: 0,
-        requirements: role.requirements,
-      });
-      setIsEditing(id);
-    }
+    if (!role) return;
+    setFormDefaults({
+      position: role.position,
+      level: role.level,
+      techStack: role.techStack,
+      count: role.count,
+      filledCount: role.filledCount ?? 0,
+      requirements: role.requirements ?? "",
+    });
+    setEditingId(id);
     setFormKey((prev) => prev + 1);
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Удалить эту роль?")) {
-      setRoles((prev) => prev.filter((r) => r.id !== id));
+    const updatedRoles = roles.filter((r) => r.id !== id);
+    setRoles(updatedRoles);
+    onSave(updatedRoles);
+    if (editingId === id) {
+      resetForm();
     }
-    onSave(roles);
   };
 
-  const handleCancel = () => {
-    resetForm();
-  };
+  const totalSeats = roles.reduce((sum, r) => sum + r.count, 0);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+    <div className="space-y-5">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2.5">
           <div className="p-2 bg-blue-500/10 rounded-lg">
-            <FiUsers className="w-5 h-5 text-blue-400" />
+            <FiUsers className="w-4 h-4 text-blue-400" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white">
-              {isEditing ? "Редактирование роли" : "Создание роли"}
-            </h2>
-            <p className="text-xs text-gray-500">
-              {roles.length} {roles.length === 1 ? "роль" : "роли"} создано
+            <h3 className="text-sm font-semibold text-white">
+              {editingId ? "Редактирование роли" : "Добавление роли в команду"}
+            </h3>
+            <p className="text-xs text-gray-400 tabular-nums">
+              {roles.length === 0
+                ? "Добавьте хотя бы одну позицию для набора участников"
+                : `${roles.length} ${pluralizeRoles(roles.length)} · ${totalSeats} мест`}
             </p>
           </div>
         </div>
@@ -112,20 +132,20 @@ export const DeveloperRolesCreator = ({
       <RoleForm
         key={formKey}
         defaultValues={formDefaults}
-        isEditing={!!isEditing}
+        isEditing={!!editingId}
         onSave={handleSave}
-        onCancel={handleCancel}
+        onCancel={resetForm}
       />
 
       {roles.length > 0 && (
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-medium text-gray-400 flex items-center gap-2">
-              <FiCode className="w-4 h-4" />
-              Созданные роли
-            </h3>
-            <span className="text-xs text-gray-500">
-              {roles.reduce((sum, r) => sum + r.count, 0)} разработчиков
+        <div className="space-y-3 pt-1">
+          <div className="flex items-center justify-between">
+            <h4 className="text-xs font-medium uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+              <FiCode className="w-3.5 h-3.5" />
+              Список ролей проекта
+            </h4>
+            <span className="text-xs text-gray-400 tabular-nums">
+              Всего мест: {totalSeats}
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -133,6 +153,7 @@ export const DeveloperRolesCreator = ({
               <RoleSummaryCard
                 key={role.id}
                 role={role}
+                isEditing={editingId === role.id}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
               />

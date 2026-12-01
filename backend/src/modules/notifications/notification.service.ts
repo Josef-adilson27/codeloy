@@ -17,6 +17,8 @@ export class NotificationsService {
     category: string;
     priority?: string;
     message?: string;
+    url?: string;
+    projectId?: string;
   }) {
     return this.prisma.notification.create({
       data: {
@@ -26,6 +28,8 @@ export class NotificationsService {
         category: data.category,
         priority: data.priority ?? 'NORMAL',
         message: data.message ?? null,
+        url: data.url ?? null,
+        projectId: data.projectId ?? null,
       },
     });
   }
@@ -35,6 +39,7 @@ export class NotificationsService {
       where: {
         receiverId: id,
       },
+      orderBy: { createdAt: 'desc' },
       include: {
         receiver: true,
         sender: true,

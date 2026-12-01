@@ -1,4 +1,4 @@
-import { useCreateVotingProject } from "@/api/project_votes_api/project_votes.hooks";
+import { useCreateVotingProject } from "@/api/project-votes_api/project_votes.hooks";
 import { ModalPropsMap } from "@/contexts/ModalContext";
 import {
   DeveloperVotingFormData,

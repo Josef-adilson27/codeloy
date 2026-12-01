@@ -64,7 +64,7 @@ export class AuthService {
   }
 
   async getCurrentUser(userId: string) {
-    const user = await this.usersService.findById(userId);
+    const user = await this.usersService.findById(userId, true);
 
     if (!user) {
       throw new NotFoundException(`User with id "${userId}" not found`);

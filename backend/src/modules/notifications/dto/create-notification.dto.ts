@@ -1,6 +1,4 @@
-// notifications/dto/notification.dto.ts
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { JoinRequestStatus } from '@prisma/client';
+
 import {
   IsString,
   IsOptional,
@@ -85,6 +83,11 @@ export enum typeOfNotification {
 
   //для голосования
     VOTING_PROJECT_DELETED = 'PROJECT_DELETED',
+
+  // Командные групповые чаты
+  COMMAND_CHAT_INVITE = 'COMMAND_CHAT_INVITE',
+  COMMAND_CHAT_INVITE_ACCEPTED = 'COMMAND_CHAT_INVITE_ACCEPTED',
+  COMMAND_CHAT_INVITE_REJECTED = 'COMMAND_CHAT_INVITE_REJECTED',
 }
 
 // ============================================

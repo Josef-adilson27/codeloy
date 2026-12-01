@@ -9,7 +9,7 @@ import { RequirementDropdown } from "./RequirementDropdown";
 import { SelectedRequirementInfo } from "./SelectedRequirementInfo";
 import { getRoleDisplayName } from "./roleNames";
 import { ModalPropsMap, useModal } from "@/contexts/ModalContext";
-import { useCreateProjectJoinInvitationByTeamlead } from "@/api/join_invitations/inviting.hooks";
+import { useCreateProjectJoinInvitationByTeamlead } from "@/api/join-invitations/inviting.hooks";
 import {
   DeveloperRoleReqiuredForProject,
   UserPosition,

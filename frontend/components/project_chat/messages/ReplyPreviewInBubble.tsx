@@ -1,4 +1,4 @@
-import { MessageResponseDto } from "@/api/project_chat/types";
+import { MessageResponseDto } from "@/api/project-chat/types";
 import { FiCornerUpLeft } from "react-icons/fi";
 
 export const ReplyPreviewInBubble = ({

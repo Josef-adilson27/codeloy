@@ -1,9 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { taskCommentsApi } from "./task_chat";
+import { taskCommentKeys } from "../react-query-keys";
+
 
 export const useTaskCommentsById = (taskId: string) => {
   return useQuery({
-    queryKey: ["task_comments", taskId],
+    queryKey: taskCommentKeys.thread(taskId),
     queryFn: () => taskCommentsApi.getTaskCommentsById(taskId),
     enabled: !!taskId,
     staleTime: 10 * 1000,
@@ -18,7 +20,7 @@ export const useCreateTaskComment = () => {
     mutationFn: taskCommentsApi.createComment,
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({
-        queryKey: ["task_comments", variables.taskId],
+        queryKey: taskCommentKeys.thread(variables.taskId),
       });
     },
   });
@@ -30,7 +32,7 @@ export const useUpdateTaskComment = () => {
   return useMutation({
     mutationFn: taskCommentsApi.updateComment,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["task_comments"] });
+      queryClient.invalidateQueries({ queryKey: taskCommentKeys.all() });
     },
   });
 };
@@ -41,15 +43,12 @@ export const useDeleteTaskComment = () => {
   return useMutation({
     mutationFn: (commentId: string) => taskCommentsApi.deleteComment(commentId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["task_comments"] });
+      queryClient.invalidateQueries({ queryKey: taskCommentKeys.all() });
     },
   });
 };
 
-export const taskCommentKeys = {
-  thread: (taskId: string) => ["task_comments", taskId] as const,
-  unread: (projectId: string) => ["task_comments_unread", projectId] as const,
-};
+
 
 // Читает счётчик одной задачи из общего кэша доски.
 // Кнопок на экране много, а запрос один: одинаковые ключи объединяются
@@ -70,7 +69,7 @@ export const useMarkCommentsAsRead = () => {
     onSuccess: (_data, taskId) => {
       // Бейдж гаснет сразу, не дожидаясь очередного опроса
       queryClient.setQueriesData<Record<string, number>>(
-        { queryKey: ["task_comments_unread"] },
+        { queryKey: taskCommentKeys.unreadAll() },
         (old) => (old ? { ...old, [taskId]: 0 } : old),
       );
       queryClient.invalidateQueries({

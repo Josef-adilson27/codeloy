@@ -1,5 +1,5 @@
 import { User } from "@/api/auth/types";
-import { VoteAuthor, VotingProject } from "@/api/project_votes_api/types/types";
+import { VoteAuthor, VotingProject } from "@/api/project-votes_api/types/types";
 import UserProfileLink from "@/components/ui/UserProfileLink";
 import Image from "next/image";
 import { FiClock, FiTrendingUp, FiUsers } from "react-icons/fi";

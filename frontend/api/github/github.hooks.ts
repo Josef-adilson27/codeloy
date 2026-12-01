@@ -9,6 +9,9 @@ import {
   GitHubStats,
 } from "./gh_types";
 import { githubApi } from "./github";
+import { githubKeys } from "../react-query-keys";
+
+export { githubKeys };
 
 // ============================================
 // 1. ПОЛУЧИТЬ ИНФОРМАЦИЮ О РЕПОЗИТОРИИ
@@ -19,7 +22,7 @@ export function useGitHubRepoInfo(
   options?: UseQueryOptions<GitHubRepoInfo>,
 ) {
   return useQuery<GitHubRepoInfo>({
-    queryKey: ["github", "repo", owner, repo],
+    queryKey: githubKeys.repo(owner, repo),
     queryFn: () => githubApi.getRepoInfo(owner, repo),
     enabled: !!owner && !!repo,
     staleTime: 5 * 60 * 1000,
@@ -37,7 +40,7 @@ export function useGitHubCommits(
   options?: UseQueryOptions<GitHubCommit[]>,
 ) {
   return useQuery<GitHubCommit[]>({
-    queryKey: ["github", "commits", owner, repo, limit],
+    queryKey: githubKeys.commits(owner, repo, limit),
     queryFn: () => githubApi.getCommits(owner, repo, limit),
     enabled: !!owner && !!repo,
     staleTime: 2 * 60 * 1000,
@@ -56,7 +59,7 @@ export function useGitHubPullRequests(
   options?: UseQueryOptions<GitHubPullRequest[]>,
 ) {
   return useQuery<GitHubPullRequest[]>({
-    queryKey: ["github", "pulls", owner, repo, state, limit],
+    queryKey: githubKeys.pulls(owner, repo, state, limit),
     queryFn: () => githubApi.getPullRequests(owner, repo, state, limit),
     enabled: !!owner && !!repo,
     staleTime: 2 * 60 * 1000,
@@ -73,7 +76,7 @@ export function useGitHubStats(
   options?: UseQueryOptions<GitHubStats>,
 ) {
   return useQuery<GitHubStats>({
-    queryKey: ["github", "stats", owner, repo],
+    queryKey: githubKeys.stats(owner, repo),
     queryFn: () => githubApi.getRepoStats(owner, repo),
     enabled: !!owner && !!repo,
     staleTime: 5 * 60 * 1000,
@@ -90,7 +93,7 @@ export function useGitHubBranches(
   options?: UseQueryOptions<GitHubBranch[]>,
 ) {
   return useQuery<GitHubBranch[]>({
-    queryKey: ["github", "branches", owner, repo],
+    queryKey: githubKeys.branches(owner, repo),
     queryFn: () => githubApi.getBranches(owner, repo),
     enabled: !!owner && !!repo,
     staleTime: 5 * 60 * 1000,
@@ -107,7 +110,7 @@ export function useGitHubFullRepoData(
   options?: UseQueryOptions<GitHubFullRepoData>,
 ) {
   return useQuery<GitHubFullRepoData>({
-    queryKey: ["github", "full", owner, repo],
+    queryKey: githubKeys.full(owner, repo),
     queryFn: () => githubApi.getFullRepoData(owner, repo),
     enabled: !!owner && !!repo,
     staleTime: 5 * 60 * 1000,

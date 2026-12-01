@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { FiCheck, FiCornerUpLeft, FiDownload, FiFileText } from "react-icons/fi";
 import { MessageEditForm } from "./MessageEditForm";
-import { MessageResponseDto } from "@/api/project_chat/types";
+import { MessageResponseDto } from "@/api/project-chat/types";
 import { OwnMessageActionsMenu } from "./OwnMessageActionsMenu";
 import { ReactionPicker } from "./ReactionPicker";
 import { useState } from "react";

@@ -1,7 +1,8 @@
 "use client";
 
 import { DeveloperProjectsDetails } from "@/api/auth/types";
-import { UserProjectsSection } from "../UserProjectsCards";
+import { UserProjectsSection } from "../UserProjectsSection";
+
 
 
 interface DeveloperProfileProjectsListProps {

@@ -1,13 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 import { usersApi } from "./user";
 import { User, UserRole } from "../auth/types";
 import {
-
   GetFilteredUsers,
-
 } from "./types";
-import { UserExperienceType } from "@/components/account/experience/types";
+import { authKeys, userKeys } from "../react-query-keys";
+
+
 
 export function useGetUsersByFilters(
   activeTab: string,
@@ -22,15 +21,7 @@ export function useGetUsersByFilters(
     limit: number;
     totalPages: number;
   }>({
-    queryKey: [
-      "users",
-      filters,
-      page,
-      limit,
-      {
-        enabled: activeTab === "users",
-      },
-    ],
+    queryKey: userKeys.filtered(activeTab, filters, page, limit),
     queryFn: () =>
       usersApi.getUsersByFilters({
         ...filters,
@@ -45,7 +36,7 @@ export function useGetUsersByFilters(
 
 export function useGetUserById(id: string) {
   return useQuery({
-    queryKey: ["find_user_by_id", id],
+    queryKey: userKeys.byId(id),
     queryFn: () => usersApi.getUserById(id),
     staleTime: 5 * 60 * 1000,
     gcTime: 60 * 1000,
@@ -55,7 +46,7 @@ export function useGetUserById(id: string) {
 
 export function useGetUserByName(data: { username: string; role?: UserRole }) {
   return useQuery({
-    queryKey: ["find_user_by_name", data.username],
+    queryKey: userKeys.byName(data.username),
     queryFn: () => usersApi.getUserByName(data),
     staleTime: 5 * 60 * 1000,
     gcTime: 60 * 1000,
@@ -65,7 +56,7 @@ export function useGetUserByName(data: { username: string; role?: UserRole }) {
 
 export function UseGetUserNotifications() {
   return useQuery({
-    queryKey: ["get_user_notifications"],
+    queryKey: userKeys.notifications(),
     queryFn: usersApi.getUserNotifications,
     staleTime: 5 * 60 * 1000,
   });
@@ -77,13 +68,13 @@ export function useUpdateUserProfile() {
     mutationFn: usersApi.updateUserProfile,
     onSuccess: (updatedUser) => {
       queryClient.setQueryData(
-        ["currentUser"],
+        authKeys.currentUser(),
         (old: { user?: User } | undefined) =>
           old
             ? { ...old, user: { ...old.user, ...updatedUser } }
             : { user: updatedUser },
       );
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
     },
   });
 }
@@ -102,7 +93,7 @@ export const useCreateExperience = () => {
   return useMutation({
     mutationFn: usersApi.createExperience,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["experience"] });
+      queryClient.invalidateQueries({ queryKey: userKeys.experienceAll() });
     },
   });
 };
@@ -112,7 +103,7 @@ export function useUpdateExperience() {
   return useMutation({
     mutationFn: usersApi.updateExperience,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["experience"] });
+      queryClient.invalidateQueries({ queryKey: userKeys.experienceAll() });
     },
   });
 }
@@ -122,14 +113,14 @@ export function useDeleteExperience() {
   return useMutation({
     mutationFn: usersApi.deleteExperience,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["experience"] });
+      queryClient.invalidateQueries({ queryKey: userKeys.experienceAll() });
     },
   });
 }
 
 export function useGetExperience() {
   return useQuery({
-    queryKey: ["experience"],
+    queryKey: userKeys.experienceAll(),
     queryFn: () => usersApi.getExperience(),
     staleTime: 5 * 60 * 1000,
     gcTime: 60 * 1000,
@@ -138,15 +129,11 @@ export function useGetExperience() {
 
 export function useGetUserExperience(userId: string) {
   return useQuery({
-    queryKey: ["experience", "user", userId],
+    queryKey: userKeys.experienceByUser(userId),
     queryFn: () => usersApi.getUserExperience(userId),
     enabled: Boolean(userId),
     staleTime: 5 * 60 * 1000,
     gcTime: 60 * 1000,
   });
 }
-
-
-
-
 

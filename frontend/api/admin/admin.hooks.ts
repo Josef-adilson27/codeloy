@@ -6,29 +6,21 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type {  User, UserRole } from "@/api/auth/types";
-
+import { adminApi } from "./admin.api";
 import type {
   AdminDashboardStatsResponse,
   AdminProjectItem,
-
   AdminVacancyItem,
   GetAdminProjectsParams,
   GetAdminUsersParams,
   GetAdminVacanciesParams,
   PaginatedAdminResponse,
 } from "./types";
-import { adminApi } from "./admin.api";
-import { ProjectStatus } from "../project/types";
 
-export const adminKeys = {
-  all: ["admin"] as const,
-  dashboard: () => ["admin", "dashboard"] as const,
-  users: (params: GetAdminUsersParams) => ["admin", "users", params] as const,
-  projects: (params: GetAdminProjectsParams) =>
-    ["admin", "projects", params] as const,
-  vacancies: (params: GetAdminVacanciesParams) =>
-    ["admin", "vacancies", params] as const,
-};
+
+import { ProjectStatus } from "../project/types";
+import { adminKeys } from "../react-query-keys";
+export { adminKeys };
 
 export const useAdminDashboardStats = (): UseQueryResult<
   AdminDashboardStatsResponse,
@@ -87,7 +79,7 @@ export const useAdminUpdateUserRole = () => {
     mutationFn: ({ id, role }: { id: string; role: UserRole }) =>
       adminApi.updateUserRole(id, role),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminKeys.all() });
       toast.success("Роль пользователя обновлена");
     },
   });
@@ -100,7 +92,7 @@ export const useAdminToggleUserBlock = () => {
     mutationFn: ({ id, block }: { id: string; block: boolean }) =>
       block ? adminApi.blockUser(id) : adminApi.unblockUser(id),
     onSuccess: (_res, variables) => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminKeys.all() });
       toast.success(
         variables.block
           ? "Пользователь заблокирован"
@@ -116,7 +108,7 @@ export const useAdminDeleteUser = () => {
   return useMutation({
     mutationFn: (id: string) => adminApi.deleteUser(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminKeys.all() });
       toast.success("Пользователь удалён");
     },
   });
@@ -132,11 +124,11 @@ export const useAdminUpdateProjectStatus = () => {
       pauseReason,
     }: {
       id: string;
-      status: ProjectStatus | "ARCHIVED";
+      status: ProjectStatus| "ARCHIVED";
       pauseReason?: string;
     }) => adminApi.updateProjectStatus(id, status, pauseReason),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminKeys.all() });
       toast.success("Статус проекта обновлён");
     },
   });
@@ -148,7 +140,7 @@ export const useAdminDeleteProject = () => {
   return useMutation({
     mutationFn: (id: string) => adminApi.deleteProject(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminKeys.all() });
       toast.success("Проект удалён");
     },
   });
@@ -160,7 +152,7 @@ export const useAdminDeleteVacancy = () => {
   return useMutation({
     mutationFn: (id: string) => adminApi.deleteVacancy(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.all });
+      queryClient.invalidateQueries({ queryKey: adminKeys.all() });
       toast.success("Вакансия удалена");
     },
   });

@@ -36,6 +36,7 @@ model User {
   sentDirectMessages     DirectMessage[]      @relation("SentDirectMessages")
   receivedDirectMessages DirectMessage[]      @relation("ReceivedDirectMessages")
   messageReaction        MessageReaction[]
+
   vacancyApplication  VacancyApplication[]
   UserYoutubeVideo    UserYoutubeVideo[]
   userExperience      UserExperience[]
@@ -83,6 +84,16 @@ model User {
   articleLikes        ArticleLike[]        @relation("UserArticleLikes")
   articleComments     ArticleComment[]     @relation("UserArticleComments")
 
+
+
+
+  // Командные групповые чаты
+  commandChatGroupsCreated     CommandChatGroup[]      @relation("CommandChatGroupCreator")
+  commandChatMemberships       CommandChatMember[]
+  sentCommandChatInvitations   CommandChatInvitation[] @relation("SentCommandChatInvitations")
+  receivedCommandChatInvitations CommandChatInvitation[] @relation("ReceivedCommandChatInvitations")
+  commandChatMessages          CommandChatMessage[]
+  commandChatReactions         CommandChatReaction[]
   @@map("users")
 }
 

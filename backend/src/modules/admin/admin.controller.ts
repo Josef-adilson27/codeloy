@@ -20,7 +20,7 @@ import {
   GetAdminVacanciesDto,
   UpdateAdminProjectStatusDto,
   UpdateAdminUserRoleDto,
-} from '../dto/admin-query.dto';
+} from './dto/admin-query.dto';
 import { AdminGuard } from './guard/AdminGuard';
 
 @Controller('admin')

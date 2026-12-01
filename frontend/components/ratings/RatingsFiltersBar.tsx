@@ -85,43 +85,6 @@ export const RatingsFiltersBar = ({
           )}
         </div>
       </div>
-
-      {/* Client-side Developer Role Filters */}
-      {activeTab === "DEVELOPER" && (
-        <div className="space-y-2 pt-3 border-t border-white/[0.06]">
-          <p className="text-xs font-medium text-gray-400">
-            Роль разработчика
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {DEVELOPER_ROLE_FILTERS.map((roleOpt) => {
-              const isActive = developerRole === roleOpt.value;
-              const count = roleCounts[roleOpt.value] ?? 0;
-              return (
-                <button
-                  key={roleOpt.value}
-                  type="button"
-                  onClick={() => onDeveloperRoleChange(roleOpt.value)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
-                    isActive
-                      ? "bg-blue-600/20 border-blue-500/50 text-white"
-                      : "bg-white/[0.02] border-white/[0.08] text-gray-400 hover:text-white hover:border-white/20"
-                  }`}
-                >
-                  <span>{roleOpt.label}</span>
-                  <span
-                    className={`tabular-nums text-[11px] ${
-                      isActive ? "text-blue-200" : "text-gray-500"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Client-side Level Filters */}
       <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/[0.06]">
         <span className="text-xs font-medium text-gray-400 mr-1">Уровень:</span>

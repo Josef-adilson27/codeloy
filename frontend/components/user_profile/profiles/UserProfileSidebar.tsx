@@ -26,11 +26,15 @@ import {
 interface UserProfileSidebarProps {
   user: User;
   roleProjects: RoleProjectsPayload;
+  articlesCount?: number;
+  onArticlesClick?: () => void;
 }
 
 export const UserProfileSidebar = ({
   user,
   roleProjects,
+  articlesCount,
+  onArticlesClick,
 }: UserProfileSidebarProps) => {
   const { user: currentUser } = useAppUserData();
   const [imageError, setImageError] = useState(false);
@@ -58,6 +62,7 @@ export const UserProfileSidebar = ({
     roleProjects.projects.length ||
     user.projects?.length ||
     0;
+  const resolvedArticlesCount = articlesCount ?? user.articlesCount ?? 0;
 
   const canInvite =
     currentUser?.role === "TEAMLEAD" &&
@@ -152,27 +157,49 @@ export const UserProfileSidebar = ({
         )}
 
         {/* Метрики */}
-        <div className="grid grid-cols-3 gap-2 border-t border-gray-800 mt-4 pt-4 text-center">
-          <div>
+        <div className="grid grid-cols-2 border-t border-gray-800 mt-4 pt-4 text-center">
+          <div className="pb-3 pr-2 border-r border-b border-gray-800/80">
             <p className="text-white font-semibold tabular-nums text-base">
               {user.rating ?? 0}
             </p>
             <p className="text-gray-500 text-xs mt-0.5">Рейтинг</p>
           </div>
 
-          <div className="border-x border-gray-800/80">
+          <div className="pb-3 pl-2 border-b border-gray-800/80">
             <p className="text-white font-semibold tabular-nums text-base">
               {projectsCount}
             </p>
             <p className="text-gray-500 text-xs mt-0.5">Проектов</p>
           </div>
 
-          <div>
+          <div className="pt-3 pr-2 border-r border-gray-800/80">
             <p className="text-white font-semibold tabular-nums text-base">
               {user.experience ?? 0}
             </p>
             <p className="text-gray-500 text-xs mt-0.5">Лет опыта</p>
           </div>
+
+          {onArticlesClick ? (
+            <button
+              type="button"
+              onClick={onArticlesClick}
+              className="pt-3 pl-2 group text-center rounded-br-lg hover:bg-gray-800/30 transition-colors cursor-pointer"
+            >
+              <p className="text-white font-semibold tabular-nums text-base group-hover:text-blue-400 transition-colors">
+                {resolvedArticlesCount}
+              </p>
+              <p className="text-gray-500 text-xs mt-0.5 group-hover:text-gray-400 transition-colors">
+                Статей
+              </p>
+            </button>
+          ) : (
+            <div className="pt-3 pl-2">
+              <p className="text-white font-semibold tabular-nums text-base">
+                {resolvedArticlesCount}
+              </p>
+              <p className="text-gray-500 text-xs mt-0.5">Статей</p>
+            </div>
+          )}
         </div>
 
         {canInvite && (

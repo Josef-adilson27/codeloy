@@ -6,14 +6,19 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ideasApi } from "./ideas.api";
-import { CreateIdeaCommentDto, CreateIdeaDto, GetIdeasParams, GetIdeasResponse, IdeaComment, IdeaProject, UpdateIdeaDto } from "./types";
+import {
+  CreateIdeaCommentDto,
+  CreateIdeaDto,
+  GetIdeasParams,
+  GetIdeasResponse,
+  IdeaComment,
+  IdeaProject,
+  UpdateIdeaDto,
+} from "./types";
+import { ideasKeys } from "../react-query-keys";
 
-export const ideasKeys = {
-  all: ["ideas"] as const,
-  list: (params: GetIdeasParams) => ["ideas", "list", params] as const,
-  detail: (id: string) => ["ideas", "detail", id] as const,
-  comments: (ideaId: string) => ["ideas", "comments", ideaId] as const,
-};
+
+
 
 export const useGetIdeas = (
   params: GetIdeasParams = {},
@@ -43,7 +48,7 @@ export const useCreateIdea = () => {
   return useMutation({
     mutationFn: (data: CreateIdeaDto) => ideasApi.createIdea(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ideasKeys.all });
+      queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
       toast.success("Проект опубликован в разделе «Идеи»");
     },
   });
@@ -56,7 +61,7 @@ export const useUpdateIdea = () => {
     mutationFn: ({ id, data }: { id: string; data: UpdateIdeaDto }) =>
       ideasApi.updateIdea(id, data),
     onSuccess: (_res, variables) => {
-      queryClient.invalidateQueries({ queryKey: ideasKeys.all });
+      queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
       queryClient.invalidateQueries({
         queryKey: ideasKeys.detail(variables.id),
       });
@@ -71,7 +76,7 @@ export const useDeleteIdea = () => {
   return useMutation({
     mutationFn: (id: string) => ideasApi.deleteIdea(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ideasKeys.all });
+      queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
       toast.success("Проект удалён");
     },
   });
@@ -84,7 +89,7 @@ export const useRateIdea = () => {
     mutationFn: ({ id, value }: { id: string; value: number }) =>
       ideasApi.rateIdea(id, value),
     onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: ideasKeys.all });
+      queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
       queryClient.invalidateQueries({ queryKey: ideasKeys.detail(res.ideaId) });
       toast.success(`Оценка ${res.myRating} ★ сохранена`);
     },
@@ -97,7 +102,7 @@ export const useRemoveIdeaRating = () => {
   return useMutation({
     mutationFn: (id: string) => ideasApi.removeRating(id),
     onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: ideasKeys.all });
+      queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
       queryClient.invalidateQueries({ queryKey: ideasKeys.detail(res.ideaId) });
       toast.success("Оценка снята");
     },
@@ -131,7 +136,7 @@ export const useCreateIdeaComment = () => {
       queryClient.invalidateQueries({
         queryKey: ideasKeys.comments(variables.ideaId),
       });
-      queryClient.invalidateQueries({ queryKey: ideasKeys.all });
+      queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
     },
   });
 };
@@ -170,7 +175,7 @@ export const useDeleteIdeaComment = () => {
       queryClient.invalidateQueries({
         queryKey: ideasKeys.comments(variables.ideaId),
       });
-      queryClient.invalidateQueries({ queryKey: ideasKeys.all });
+      queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
     },
   });
 };

@@ -10,6 +10,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { UsersAuth } from "./userAuth";
 import { toast } from "sonner";
+import { authKeys } from "../react-query-keys";
+
 
 const auth = new UsersAuth();
 
@@ -26,7 +28,7 @@ export function useRegister() {
 
 export function useCurrentUserData() {
   return useQuery<CurrentUserDataResponce>({
-    queryKey: ["currentUser"],
+    queryKey: authKeys.currentUser(),
     queryFn: async (): Promise<CurrentUserDataResponce> => {
       const response = await auth.getMe();
       return response as CurrentUserDataResponce;
@@ -101,7 +103,7 @@ export function useResetPassword() {
 
 export function useValidateResetToken(token: string | null) {
   return useQuery({
-    queryKey: ["validate_reset_token", token],
+    queryKey: authKeys.validateResetToken(token),
     queryFn: () => auth.resetTokenValidate(token!),
     enabled: !!token && token.length > 0,
     retry: false,

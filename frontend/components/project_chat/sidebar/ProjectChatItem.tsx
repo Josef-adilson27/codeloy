@@ -1,5 +1,6 @@
-import { useProjectChat } from "@/api/project_chat/project_chat.hooks";
-import { ProjectWithChatDto } from "@/api/project_chat/types";
+
+import { useProjectChat } from "@/api/project-chat/project_chat.hooks";
+import { ProjectWithChatDto } from "@/api/project-chat/types";
 import { ChatSidebarItem } from "@/components/ui/chat/ChatSidebarItem";
 
 interface ProjectChatItemProps {
@@ -13,9 +14,10 @@ export const ProjectChatItem = ({
   isActive,
   onClick,
 }: ProjectChatItemProps) => {
+
   const { messages } = useProjectChat(project.id);
   const lastMessage = messages.length > 0 ? messages.at(-1) : null;
-
+ 
   return (
     <ChatSidebarItem
       title={project.name}

@@ -13,7 +13,7 @@ import {
 
 import ForCertainRole from "../../common/ForCertainRole";
 
-import { VotingProject } from "@/api/project_votes_api/types/types";
+import { VotingProject } from "@/api/project-votes_api/types/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useModal } from "@/contexts/ModalContext";
 import {
@@ -24,7 +24,7 @@ import {
   useRestoreProjectFromArchive,
   useTakeProjectByInitator,
   useTakeProjectByTemlead,
-} from "@/api/project_votes_api/project_votes.hooks";
+} from "@/api/project-votes_api/project_votes.hooks";
 
 import { ActionButtons } from "./ActionButtons";
 import { ParticipantsList } from "./ParticipantsList";
@@ -36,7 +36,7 @@ import {
   useCreateVotingProjectComment,
   useDeleteVotingProjectComment,
   useVotingProjectCommentsById,
-} from "@/api/project_votes_api/chat/project_votes_comments.hooks";
+} from "@/api/project-votes_api/chat/project_votes_comments.hooks";
 import { ProjectComments } from "../../ui/comments/ProjectComments";
 
 export const VotesCard = ({

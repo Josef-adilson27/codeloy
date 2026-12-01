@@ -2,41 +2,26 @@
 
 import {
   DeveloperProjectsDetails,
-  MentorProjectsDetails,
   TeamleadProjectsDetails,
 } from "@/api/auth/types";
-import { Reviewer } from "@/api/project/types";
+
 import { EditableSection } from "@/components/common/form/EditableSection";
 
 import { Pagination } from "@/components/ui/Pagination";
-import { DeveloperCompletedProject } from "@/components/userCompletedProjects/userAccount/DeveloperCompletedProject";
-import Link from "next/link";
+
 import { useEffect, useMemo, useState } from "react";
 import {
-  FiAward,
-  FiCalendar,
-  FiCheckCircle,
-  FiChevronDown,
-  FiChevronUp,
-  FiClock,
-  FiExternalLink,
-  FiGithub,
   FiGitPullRequest,
-  FiMessageSquare,
-  FiStar,
-  FiUsers,
 } from "react-icons/fi";
 import { LuFolderGit } from "react-icons/lu";
 import {
-  DEVELOPER_USER_STATUS_META,
-  formatRuDate,
-  getDeveloperAverageScore,
   RoleProjectsPayload,
-  safeHttpHref,
-  STATUS_META,
 } from "./types";
 import { usePagination } from "@/hooks/usePagination";
-import { DeveloperProjectDetailsCard, MentorProjectDetailsCard, TeamleadProjectDetailsCard } from "./UserProjectsCards";
+import {
+  DeveloperProjectDetailsCard,
+  TeamleadProjectDetailsCard,
+} from "./userProjectsCards/UserProjectsCards";
 
 type StatusFilter = "ALL" | "ACTIVE" | "COMPLETED" | "PAUSED";
 
@@ -156,16 +141,6 @@ export const UserProjectsSection = ({
                     key={String(
                       ` ${item.teamlead_ProjectId} + ${item.teamlead_UserId}`,
                     )}
-                    item={item}
-                  />
-                ))}
-
-            {roleProjects.role === "MENTOR" &&
-              (filteredItems as MentorProjectsDetails[])
-                .slice(startIndex, startIndex + limit)
-                .map((item) => (
-                  <MentorProjectDetailsCard
-                    key={item.id || item.mentor_ProjectId}
                     item={item}
                   />
                 ))}

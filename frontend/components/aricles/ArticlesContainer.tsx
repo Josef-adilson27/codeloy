@@ -216,7 +216,7 @@ export const ArticlesContainer = () => {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-1 gap-5 items-start">
           {articles.map((article) => (
             <ArticleCard
               key={article.id}

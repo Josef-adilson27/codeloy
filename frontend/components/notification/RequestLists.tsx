@@ -2,7 +2,7 @@ import {
   useAcceptJoinRequest,
   useRejectJoinRequest,
 } from "@/api/join_requests/requests.hooks";
-import { JoinRequestResponce } from "@/api/join_requests/types.ts/JoinRequestResponse";
+import { JoinRequestResponce } from "@/api/join_requests/types";
 
 import { FiUsers, FiCheck, FiX } from "react-icons/fi";
 import { EntityCard } from "./ui/EntityCard";

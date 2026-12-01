@@ -18,6 +18,7 @@ import { FilterProjectsDto } from './dto/filter-projects.dto';
 import { ChangeProjectStatusDto } from './dto/change-project-status.dto';
 import { JwtAuthGuard } from '../auth/guards/jwtAuthGuard';
 import { type UserJwtType } from '../auth/user.types.ts/user.types';
+import { DeveloperProjectsDetails, MentorProjectsDetails, Project, TeamleadProjectsDetails } from '@prisma/client';
 
 @UseGuards(JwtAuthGuard)
 @Controller('projects')
@@ -45,10 +46,12 @@ export class ProjectController {
   @Patch('update_project/:projectId')
   @HttpCode(HttpStatus.OK)
   async updateProject(
+    @CurrentUser()
+    user: UserJwtType,
     @Param('projectId') projectId: string,
     @Body() data: UpdateProjectDto,
   ) {
-    return this.projectService.updateProject(projectId, data);
+    return this.projectService.updateProject(projectId, user.id, data);
   }
 
   @Patch('change_project_status')
@@ -81,12 +84,6 @@ export class ProjectController {
   @Delete('delete_project_link/:id')
   async deleteProjectLink(@Param('id') id: string) {
     return this.projectService.deleteProjectLink(id);
-  }
-
-  @Get('get_project_by_id/:id')
-  @HttpCode(HttpStatus.OK)
-  async findProjectById(@Param('id') id: string) {
-    return this.projectService.findById(id);
   }
 
   // удалить пользователя из проект
@@ -132,5 +129,18 @@ export class ProjectController {
     @CurrentUser() user: UserJwtType,
   ) {
     return await this.projectService.leaveProjectAsTeamlead(data, user);
+  }
+
+  @Get(':projectId/details')
+  @HttpCode(HttpStatus.OK)
+  async findProjectById(@Param('projectId') projectId: string): Promise<{
+      type: 'DEVELOPER' | 'MENTOR' | 'TEAMLEAD';
+      project: Project;
+      details:
+        | TeamleadProjectsDetails
+        | DeveloperProjectsDetails
+        | MentorProjectsDetails;
+    }>  {
+    return this.projectService.getProjectById(projectId);
   }
 }

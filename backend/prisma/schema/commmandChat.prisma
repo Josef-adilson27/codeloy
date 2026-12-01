@@ -1,0 +1,115 @@
+enum CommandChatInviteStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum CommandChatMemberRole {
+  TEAMLEAD
+  MEMBER
+}
+
+model CommandChatGroup {
+  id          String   @id @default(uuid())
+  name        String
+  description String?  @db.Text
+  teamleadId  String
+  projectId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  teamlead    User                    @relation("CommandChatGroupCreator", fields: [teamleadId], references: [id], onDelete: Cascade)
+  project     Project?                @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  members     CommandChatMember[]
+  invitations CommandChatInvitation[]
+  messages    CommandChatMessage[]
+
+  @@index([teamleadId])
+  @@index([projectId])
+  @@map("command_chat_groups")
+}
+
+model CommandChatMember {
+  id       String                @id @default(cuid())
+  groupId  String
+  userId   String
+  role     CommandChatMemberRole @default(MEMBER)
+  joinedAt DateTime              @default(now())
+
+  group CommandChatGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@map("command_chat_members")
+}
+
+model CommandChatInvitation {
+  id             String                  @id @default(uuid())
+  groupId        String
+  senderId       String
+  receiverId     String
+  status         CommandChatInviteStatus @default(PENDING)
+  notificationId String?
+  message        String?                 @db.Text
+  createdAt      DateTime                @default(now())
+  respondedAt    DateTime?
+
+  group    CommandChatGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  sender   User             @relation("SentCommandChatInvitations", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User             @relation("ReceivedCommandChatInvitations", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, receiverId])
+  @@index([receiverId, status])
+  @@index([groupId, status])
+  @@map("command_chat_invitations")
+}
+
+model CommandChatMessage {
+  id            String             @id @default(cuid())
+  groupId       String
+  authorId      String
+  text          String?            @db.Text
+  imageUrl      String?
+  imagePublicId String?
+  type          ProjectMessageType @default(TEXT)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  group     CommandChatGroup      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  author    User                  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  reactions CommandChatReaction[]
+
+  replyToId String?
+  replyTo   CommandChatMessage?  @relation("CommandMessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies   CommandChatMessage[] @relation("CommandMessageReplies")
+
+  isPinned Boolean   @default(false)
+  pinnedAt DateTime?
+  pinnedBy String?
+
+  fileUrl      String?
+  filePublicId String?
+  fileName     String?
+  fileSize     Int?
+  fileMimeType String?
+
+  @@index([groupId, isPinned])
+  @@index([groupId, createdAt])
+  @@map("command_chat_messages")
+}
+
+model CommandChatReaction {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+
+  message CommandChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId, emoji])
+  @@index([messageId])
+  @@map("command_chat_reactions")
+}

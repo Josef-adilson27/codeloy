@@ -15,20 +15,19 @@ import {
   GetArticlesResponse,
   UpdateArticleDto,
 } from "./types";
+import { articlesKeys } from "../react-query-keys";
 
-export const articlesKeys = {
-  all: ["articles"] as const,
-  list: (params: GetArticlesParams) => ["articles", "list", params] as const,
-  detail: (id: string) => ["articles", "detail", id] as const,
-  comments: (articleId: string) => ["articles", "comments", articleId] as const,
-};
+
+export { articlesKeys };
 
 export const useGetArticles = (
   params: GetArticlesParams = {},
+  options?: { enabled?: boolean },
 ): UseQueryResult<GetArticlesResponse, Error> => {
   return useQuery({
     queryKey: articlesKeys.list(params),
     queryFn: () => articlesApi.getArticles(params),
+    enabled: options?.enabled ?? true,
     staleTime: 30_000,
     placeholderData: (prev) => prev,
   });
@@ -51,7 +50,7 @@ export const useCreateArticle = () => {
   return useMutation({
     mutationFn: (data: CreateArticleDto) => articlesApi.createArticle(data),
     onSuccess: (created) => {
-      queryClient.invalidateQueries({ queryKey: articlesKeys.all });
+      queryClient.invalidateQueries({ queryKey: articlesKeys.all() });
       toast.success(
         created.isPublished ? "Статья опубликована" : "Черновик сохранён",
       );
@@ -66,7 +65,7 @@ export const useUpdateArticle = () => {
     mutationFn: ({ id, data }: { id: string; data: UpdateArticleDto }) =>
       articlesApi.updateArticle(id, data),
     onSuccess: (_res, variables) => {
-      queryClient.invalidateQueries({ queryKey: articlesKeys.all });
+      queryClient.invalidateQueries({ queryKey: articlesKeys.all() });
       queryClient.invalidateQueries({
         queryKey: articlesKeys.detail(variables.id),
       });
@@ -81,7 +80,7 @@ export const useDeleteArticle = () => {
   return useMutation({
     mutationFn: (id: string) => articlesApi.deleteArticle(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: articlesKeys.all });
+      queryClient.invalidateQueries({ queryKey: articlesKeys.all() });
       toast.success("Статья удалена");
     },
   });
@@ -93,7 +92,7 @@ export const useToggleArticleLike = () => {
   return useMutation({
     mutationFn: (id: string) => articlesApi.toggleLike(id),
     onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: articlesKeys.all });
+      queryClient.invalidateQueries({ queryKey: articlesKeys.all() });
       queryClient.invalidateQueries({
         queryKey: articlesKeys.detail(res.articleId),
       });
@@ -128,7 +127,7 @@ export const useCreateArticleComment = () => {
       queryClient.invalidateQueries({
         queryKey: articlesKeys.comments(variables.articleId),
       });
-      queryClient.invalidateQueries({ queryKey: articlesKeys.all });
+      queryClient.invalidateQueries({ queryKey: articlesKeys.all() });
       queryClient.invalidateQueries({
         queryKey: articlesKeys.detail(variables.articleId),
       });
@@ -170,7 +169,7 @@ export const useDeleteArticleComment = () => {
       queryClient.invalidateQueries({
         queryKey: articlesKeys.comments(variables.articleId),
       });
-      queryClient.invalidateQueries({ queryKey: articlesKeys.all });
+      queryClient.invalidateQueries({ queryKey: articlesKeys.all() });
       queryClient.invalidateQueries({
         queryKey: articlesKeys.detail(variables.articleId),
       });

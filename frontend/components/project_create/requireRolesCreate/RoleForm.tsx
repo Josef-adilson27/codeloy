@@ -1,13 +1,14 @@
+"use client";
+import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { FiX, FiPlus, FiSave } from "react-icons/fi";
-import { TechSelect } from "./inputs/TechSelect";
-
-import { LevelSelect } from "./inputs/LevelSelect";
-import { UserPosition } from "@/api/project/types";
+import { FiPlus, FiSave, FiX } from "react-icons/fi";
 import { UserLevel } from "@/api/auth/types";
+import { UserPosition } from "@/api/project/types";
 import { CountStepper } from "./inputs/CountStepper";
-import { RequirementsInput } from "./inputs/RequirementsInput";
+import { LevelSelect } from "./inputs/LevelSelect";
 import { PositionSelect } from "./inputs/PositionSelect";
+import { RequirementsInput } from "./inputs/RequirementsInput";
+import { TechSelect } from "./inputs/TechSelect";
 
 export type FormDataState = {
   position: UserPosition;
@@ -34,86 +35,131 @@ export const RoleForm = ({
   const { control, handleSubmit } = useForm<FormDataState>({
     defaultValues,
   });
+  const [validationError, setValidationError] = useState<{
+    position?: string;
+    techStack?: string;
+  }>({});
+
+  const minCount = Math.max(1, defaultValues.filledCount || 1);
 
   const onSubmit = (data: FormDataState) => {
+    const nextErrors: { position?: string; techStack?: string } = {};
+
     if (!data.position) {
-      alert("Введите название роли");
-      return;
+      nextErrors.position = "Выберите название роли";
     }
-
     if (data.techStack.length === 0) {
-      alert("Выберите хотя бы одну технологию");
+      nextErrors.techStack = "Выберите хотя бы одну технологию";
+    }
+
+    if (nextErrors.position || nextErrors.techStack) {
+      setValidationError(nextErrors);
       return;
     }
 
+    setValidationError({});
     onSave(data);
   };
 
   return (
-    <div className="rounded-xl space-y-4">
-      {/* Уровень */}
+    <div className="rounded-xl bg-gray-900/40 border border-white/[0.08] p-4 sm:p-5 space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+        <div>
+          <label className="text-xs font-medium text-gray-300 block mb-1.5">
+            Позиция <span className="text-red-400">*</span>
+          </label>
+          <Controller
+            name="position"
+            control={control}
+            render={({ field }) => (
+              <PositionSelect
+                selected={field.value}
+                hasError={!!validationError.position}
+                onChange={(val) => {
+                  field.onChange(val);
+                  if (validationError.position) {
+                    setValidationError((prev) => ({
+                      ...prev,
+                      position: undefined,
+                    }));
+                  }
+                }}
+              />
+            )}
+          />
+          {validationError.position && (
+            <p className="text-xs text-red-400 mt-1">
+              {validationError.position}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label className="text-xs font-medium text-gray-300 block mb-1.5">
+            Технологии для роли <span className="text-red-400">*</span>
+          </label>
+          <Controller
+            name="techStack"
+            control={control}
+            render={({ field }) => (
+              <TechSelect
+                selected={field.value}
+                hasError={!!validationError.techStack}
+                onChange={(val) => {
+                  field.onChange(val);
+                  if (val.length > 0 && validationError.techStack) {
+                    setValidationError((prev) => ({
+                      ...prev,
+                      techStack: undefined,
+                    }));
+                  }
+                }}
+              />
+            )}
+          />
+          {validationError.techStack && (
+            <p className="text-xs text-red-400 mt-1">
+              {validationError.techStack}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 items-end">
+        <div>
+          <label className="text-xs font-medium text-gray-300 block mb-1.5">
+            Уровень <span className="text-red-400">*</span>
+          </label>
+          <Controller
+            name="level"
+            control={control}
+            render={({ field }) => (
+              <LevelSelect selected={field.value} onChange={field.onChange} />
+            )}
+          />
+        </div>
+
+        <div>
+          <label className="text-xs font-medium text-gray-300 block mb-1.5">
+            Количество мест <span className="text-red-400">*</span>
+          </label>
+          <Controller
+            name="count"
+            control={control}
+            render={({ field }) => (
+              <CountStepper
+                value={field.value}
+                min={minCount}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        </div>
+      </div>
+
       <div>
-        <label className="text-sm text-gray-400 block mb-1.5">
-          Уровень <span className="text-red-400">*</span>
-        </label>
-        <Controller
-          name="level"
-          control={control}
-          render={({ field }) => (
-            <LevelSelect selected={field.value} onChange={field.onChange} />
-          )}
-        />
-      </div>
-
-<div className="flex justify-between gap-3">
-
-      {/* Название роли */}
-      <div className="w-full">
-        <label className="text-sm text-gray-400 block mb-1.5">
-          Название роли <span className="text-red-400">*</span>
-        </label>
-        <Controller
-          name="position"
-          control={control}
-          render={({ field }) => (
-            <PositionSelect selected={field.value} onChange={field.onChange} />
-          )}
-        />
-      </div>
-
-      {/* Технологии */}
-      <div className="w-full">
-        <label className="text-sm text-gray-400 block mb-1.5">
-          Технологии <span className="text-red-400">*</span>
-        </label>
-        <Controller
-          name="techStack"
-          control={control}
-          render={({ field }) => (
-            <TechSelect selected={field.value} onChange={field.onChange} />
-          )}
-        />
-      </div>
-</div>
-
-      {/* Количество */}
-      <div>
-        <label className="text-sm text-gray-400 block mb-1.5">
-          Количество разработчиков <span className="text-red-400">*</span>
-        </label>
-        <Controller
-          name="count"
-          control={control}
-          render={({ field }) => (
-            <CountStepper value={field.value} onChange={field.onChange} />
-          )}
-        />
-      </div>
-
-      {/* Требования */}
-      <div>
-        <label className="text-sm text-gray-400 block mb-1.5">
-          Требования к кандидатам
+        <label className="text-xs font-medium text-gray-300 block mb-1.5">
+          Требования к кандидатам (необязательно)
         </label>
         <Controller
           name="requirements"
@@ -124,25 +170,33 @@ export const RoleForm = ({
         />
       </div>
 
-      {/* Кнопки — обе type="button", сабмит вызывается вручную */}
-      <div className="flex gap-3 pt-2">
+      <div className="flex flex-wrap items-center gap-2.5 pt-1">
         <button
           type="button"
           onClick={handleSubmit(onSubmit)}
-          className="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition flex items-center justify-center gap-2 font-medium"
+          className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <FiSave className="w-4 h-4" />
-          {isEditing ? "Обновить" : "Сохранить"}
+          {isEditing ? (
+            <>
+              <FiSave className="w-4 h-4" />
+              Обновить роль
+            </>
+          ) : (
+            <>
+              <FiPlus className="w-4 h-4" />
+              Добавить роль в проект
+            </>
+          )}
         </button>
 
         {isEditing && (
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center gap-2"
+            className="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <FiX className="w-4 h-4" />
-            Отмена
+            Отменить редактирование
           </button>
         )}
       </div>

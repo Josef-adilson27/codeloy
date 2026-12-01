@@ -1,217 +1,50 @@
 "use client";
-import { User } from "@/types/user";
+
+import { ProjectParticipant } from "@/api/project/types";
 import { EmptyState } from "./EmptyState";
 import { DeveloperCard } from "./DeveloperCard";
 
-const mockParticipants: User[] = [
-  {
-    id: "user_1",
-    name: "Алексей Иванов",
-    email: "alexey@example.com",
-    github: "alexey-dev",
-    passwordHash: "hashed_password_1",
-    avatar: "https://i.pravatar.cc/150?img=1",
-    location: "Москва, Россия",
-    experience: "5 лет",
-    role: "TEAMLEAD",
-    level: "Senior",
-    rating: 4.8,
-    bio: "Тимлид с 5-летним опытом в веб-разработке",
-    courses: [],
-    education: [],
-    completedProjectsCount: 12,
-    projects: [],
-    teamleadProjectsDetails: [],
-    developerProjectsDetails: [],
-    joinedAt: "2024-01-15",
-    techStack: ["React", "TypeScript", "Node.js", "PostgreSQL"],
-    notifications: [],
-  },
-  {
-    id: "user_2",
-    name: "Мария Петрова",
-    email: "maria@example.com",
-    github: "maria-dev",
-    passwordHash: "hashed_password_2",
-    avatar: "https://i.pravatar.cc/150?img=2",
-    location: "Санкт-Петербург, Россия",
-    experience: "3 года",
-    role: "DEVELOPER",
-    level: "Middle",
-    rating: 4.5,
-    bio: "Frontend разработчик, увлекаюсь UI/UX",
-    courses: [],
-    education: [],
-    completedProjectsCount: 8,
-    projects: [],
-    teamleadProjectsDetails: [],
-    developerProjectsDetails: [],
-    joinedAt: "2024-02-01",
-    techStack: ["React", "TypeScript", "Tailwind CSS", "Next.js"],
-    notifications: [],
-  },
-  {
-    id: "user_3",
-    name: "Дмитрий Смирнов",
-    email: "dmitry@example.com",
-    github: "dmitry-backend",
-    passwordHash: "hashed_password_3",
-    avatar: "https://i.pravatar.cc/150?img=3",
-    location: "Новосибирск, Россия",
-    experience: "4 года",
-    role: "DEVELOPER",
-    level: "Middle+",
-    rating: 4.6,
-    bio: "Backend разработчик, специалист по микросервисам",
-    courses: [],
-    education: [],
-    completedProjectsCount: 10,
-    projects: [],
-    teamleadProjectsDetails: [],
-    developerProjectsDetails: [],
-    joinedAt: "2024-02-15",
-    techStack: ["Node.js", "Python", "Docker", "MongoDB"],
-    notifications: [],
-  },
-  {
-    id: "user_4",
-    name: "Екатерина Козлова",
-    email: "ekaterina@example.com",
-    github: "ekaterina-front",
-    passwordHash: "hashed_password_4",
-    avatar: "https://i.pravatar.cc/150?img=4",
-    location: "Екатеринбург, Россия",
-    experience: "2 года",
-    role: "DEVELOPER",
-    level: "Junior+",
-    rating: 4.2,
-    bio: "Frontend разработчик, активно изучаю React",
-    courses: [],
-    education: [],
-    completedProjectsCount: 5,
-    projects: [],
-    teamleadProjectsDetails: [],
-    developerProjectsDetails: [],
-    joinedAt: "2024-03-01",
-    techStack: ["React", "JavaScript", "CSS", "HTML"],
-    notifications: [],
-  },
-  {
-    id: "user_5",
-    name: "Сергей Новиков",
-    email: "sergey@example.com",
-    github: "sergey-fullstack",
-    passwordHash: "hashed_password_5",
-    avatar: "https://i.pravatar.cc/150?img=5",
-    location: "Казань, Россия",
-    experience: "6 лет",
-    role: "MENTOR",
-    level: "Senior+",
-    rating: 4.9,
-    bio: "Fullstack разработчик и ментор, помогаю команде расти",
-    courses: [],
-    education: [],
-    completedProjectsCount: 15,
-    projects: [],
-    teamleadProjectsDetails: [],
-    developerProjectsDetails: [],
-    joinedAt: "2024-01-10",
-    techStack: ["React", "Node.js", "TypeScript", "GraphQL", "Docker"],
-    notifications: [],
-  },
-  {
-    id: "user_6",
-    name: "Анна Морозова",
-    email: "anna@example.com",
-    github: "anna-dev",
-    passwordHash: "hashed_password_6",
-    avatar: "https://i.pravatar.cc/150?img=6",
-    location: "Ростов-на-Дону, Россия",
-    experience: "2 года",
-    role: "DEVELOPER",
-    level: "Junior",
-    rating: 4.0,
-    bio: "Начинающий разработчик, стремлюсь к изучению новых технологий",
-    courses: [],
-    education: [],
-    completedProjectsCount: 3,
-    projects: [],
-    teamleadProjectsDetails: [],
-    developerProjectsDetails: [],
-    joinedAt: "2024-03-15",
-    techStack: ["JavaScript", "React", "CSS"],
-    notifications: [],
-  },
-  {
-    id: "user_7",
-    name: "Игорь Васильев",
-    email: "igor@example.com",
-    github: "igor-devops",
-    passwordHash: "hashed_password_7",
-    avatar: "https://i.pravatar.cc/150?img=7",
-    location: "Красноярск, Россия",
-    experience: "4 года",
-    role: "MENTOR",
-    level: "Senior",
-    rating: 4.7,
-    bio: "DevOps инженер и ментор, помогаю с инфраструктурой",
-    courses: [],
-    education: [],
-    completedProjectsCount: 9,
-    projects: [],
-    teamleadProjectsDetails: [],
-    developerProjectsDetails: [],
-    joinedAt: "2024-02-10",
-    techStack: ["Docker", "Kubernetes", "AWS", "CI/CD"],
-    notifications: [],
-  },
-  {
-    id: "user_8",
-    name: "Ольга Соколова",
-    email: "olga@example.com",
-    github: "olga-qa",
-    passwordHash: "hashed_password_8",
-    avatar: "https://i.pravatar.cc/150?img=8",
-    location: "Воронеж, Россия",
-    experience: "3 года",
-    role: "DEVELOPER",
-    level: "Middle",
-    rating: 4.4,
-    bio: "QA инженер, автоматизирую тестирование",
-    courses: [],
-    education: [],
-    completedProjectsCount: 7,
-    projects: [],
-    teamleadProjectsDetails: [],
-    developerProjectsDetails: [],
-    joinedAt: "2024-02-20",
-    techStack: ["Python", "Selenium", "Jest", "Cypress"],
-    notifications: [],
-  },
-];
+const ROLE_PRIORITY: Record<string, number> = {
+  TEAMLEAD: 0,
+  MENTOR: 1,
+  DEVELOPER: 2,
+};
 
-export function TeamSection() {
+interface TeamSectionProps {
+  participants: ProjectParticipant[];
+}
+
+export function TeamSection({ participants }: TeamSectionProps) {
+  const activeParticipants = [...participants]
+    .filter((p) => (!p.status || p.status === "ACTIVE") && Boolean(p.user))
+    .sort((a, b) => {
+      const pa = ROLE_PRIORITY[a.role] ?? 99;
+      const pb = ROLE_PRIORITY[b.role] ?? 99;
+      return pa - pb;
+    });
+
   return (
-    <div className="">
-      {/* Заголовок */}
-      <div className="py-4 border-b border-gray-800 flex items-center justify-between">
-        <h3 className="font-semibold text-white">Команда проекта</h3>
+    <section className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg sm:text-xl font-semibold text-white">
+            Команда проекта
+          </h2>
+          <p className="text-xs text-gray-400 mt-0.5 tabular-nums">
+            Активных участников: {activeParticipants.length}
+          </p>
+        </div>
       </div>
 
-      {mockParticipants.length > 0 && (
-        <div className="">
-          <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wider mt-5">
-            Разработчики ({mockParticipants.length})
-          </h4>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,150px))] gap-2 justify-center">
-            {mockParticipants.map((member) => (
-              <DeveloperCard key={member.id} member={member} />
-            ))}
-          </div>
+      {activeParticipants.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {activeParticipants.map((participant) => (
+            <DeveloperCard key={participant.id} participant={participant} />
+          ))}
         </div>
+      ) : (
+        <EmptyState />
       )}
-
-      {mockParticipants.length === 0 && <EmptyState onInvite={() => {}} />}
-    </div>
+    </section>
   );
 }

@@ -9,21 +9,25 @@ export const LevelSelect = ({
   onChange: (level: UserLevel) => void;
 }) => {
   return (
-    <div className="flex gap-2">
-      {LEVELS.map((level) => (
-        <button
-          key={level}
-          type="button"
-          onClick={() => onChange(level)}
-          className={`px-4 py-2 text-sm rounded-lg transition flex-1 ${
-            selected === level
-              ? LEVEL_SELECT_STYLES[level]
-              : "input-primary text-gray-400 border-2 border-transparent hover:border-gray-600"
-          }`}
-        >
-          {LEVEL_LABELS[level]}
-        </button>
-      ))}
+    <div className="grid grid-cols-3 gap-2">
+      {LEVELS.map((level) => {
+        const isActive = selected === level;
+        return (
+          <button
+            key={level}
+            type="button"
+            aria-pressed={isActive}
+            onClick={() => onChange(level)}
+            className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              isActive
+                ? LEVEL_SELECT_STYLES[level]
+                : "input-primary text-gray-400 border border-white/[0.08] hover:border-white/[0.2] hover:text-white"
+            }`}
+          >
+            {LEVEL_LABELS[level]}
+          </button>
+        );
+      })}
     </div>
   );
 };

@@ -242,40 +242,53 @@ export const getLevelColor = (level: string): string => {
 
 
 
-export const   getDetailedProject = (
+export const findDetailedProject = (
   detailedProjects: DetailedProject[],
   role: UserRole,
   projectId: string | number,
-): DetailedProject => {
+): DetailedProject | undefined => {
   const targetId = String(projectId);
 
-  const project = detailedProjects.find((project) => {
+  return detailedProjects.find((project) => {
     switch (role) {
-      case 'DEVELOPER':
+      case "DEVELOPER":
         return (
-          'developer_ProjectId' in project &&
-          String((project as DeveloperProjectsDetails).developer_ProjectId) === targetId
+          "developer_ProjectId" in project &&
+          String((project as DeveloperProjectsDetails).developer_ProjectId) ===
+            targetId
         );
 
-      case 'TEAMLEAD':
+      case "TEAMLEAD":
         return (
-          'teamlead_ProjectId' in project &&
-          String((project as TeamleadProjectsDetails).teamlead_ProjectId) === targetId
+          "teamlead_ProjectId" in project &&
+          String((project as TeamleadProjectsDetails).teamlead_ProjectId) ===
+            targetId
         );
 
-      case 'MENTOR':
+      case "MENTOR":
         return (
-          'mentor_ProjectId' in project &&
-          (project as MentorProjectsDetails).mentor_ProjectId === targetId
+          "mentor_ProjectId" in project &&
+          String((project as MentorProjectsDetails).mentor_ProjectId) ===
+            targetId
         );
 
       default:
         return false;
     }
   });
+};
+
+export const getDetailedProject = (
+  detailedProjects: DetailedProject[],
+  role: UserRole,
+  projectId: string | number,
+): DetailedProject => {
+  const project = findDetailedProject(detailedProjects, role, projectId);
 
   if (!project) {
-    throw new Error(`Проект с ID "${targetId}" и ролью "${role}" не найден`);
+    throw new Error(
+      `Проект с ID "${String(projectId)}" и ролью "${role}" не найден`,
+    );
   }
 
   return project;

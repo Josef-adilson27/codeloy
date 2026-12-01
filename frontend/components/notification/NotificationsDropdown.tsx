@@ -3,14 +3,17 @@ import InvitationsList from "./InvitationsList";
 import NotificationsList from "./NotificationsList";
 import { FiBell, FiX } from "react-icons/fi";
 import { NotificationResponce } from "@/api/notification/types";
-import { JoinRequestResponce } from "@/api/join_requests/types.ts/JoinRequestResponse";
-import { InvitationResponse } from "@/api/join_invitations/types";
+import { JoinRequestResponce } from "@/api/join_requests/types";
+import { InvitationResponse } from "@/api/join-invitations/types";
+import { CommandChatInvitationDto } from "@/api/comand-chat_api/types";
+
 
 interface NotificationsDropdownProps {
   onClose: () => void;
   notifications: NotificationResponce[];
   requests: JoinRequestResponce[];
   invitations: InvitationResponse[];
+  commandInvitations?: CommandChatInvitationDto[];
   totalCount: number;
 }
 
@@ -18,6 +21,7 @@ export const NotificationsDropdown = ({
   totalCount,
   notifications,
   invitations,
+  commandInvitations = [],
   requests,
   onClose,
 }: NotificationsDropdownProps) => {
@@ -64,7 +68,7 @@ export const NotificationsDropdown = ({
   // ============================================
   const notificationsCount = notifications.length;
   const requestsCount = requests.length;
-  const invitationsCount = invitations.length;
+  const invitationsCount = invitations.length + commandInvitations.length;
 
   return (
     <div
@@ -155,7 +159,10 @@ export const NotificationsDropdown = ({
                   Приглашения
                 </span>
               </div>
-              <InvitationsList invitations={invitations} />
+              <InvitationsList
+                invitations={invitations}
+                commandInvitations={commandInvitations}
+              />
             </div>
           )}
 

@@ -1,18 +1,12 @@
 "use client";
-
 import { Pagination } from "@/components/ui/Pagination";
-import { usePagination } from "@/hooks/usePagination";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { EditableSection } from "@/components/common/form/EditableSection";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import {
-  FiCheckCircle,
-  FiChevronRight,
-  FiStar,
-  FiUsers,
-} from "react-icons/fi";
+import { FiCheckCircle, FiChevronRight, FiStar, FiUsers } from "react-icons/fi";
 import { LuFolderGit } from "react-icons/lu";
+import { usePagination } from "@/hooks/usePagination";
 
 type ProjectFilter = "ALL" | "ACTIVE" | "COMPLETED";
 
@@ -32,10 +26,11 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
 };
 
 export const CompletedProjectsList = () => {
+
   const { projects = [] } = useAppUserData();
   const [filter, setFilter] = useState<ProjectFilter>("ALL");
 
-  const pagination = usePagination({ initialLimit: 3 });
+  const pagination = usePagination({ initialLimit: 4 });
   const { page, limit, totalPages, goToPage, setTotalItems, resetPage } =
     pagination;
 
@@ -53,7 +48,10 @@ export const CompletedProjectsList = () => {
   }, [filter, resetPage]);
 
   const startIndex = (page - 1) * limit;
-  const paginatedProjects = filteredProjects.slice(startIndex, startIndex + limit);
+  const paginatedProjects = filteredProjects.slice(
+    startIndex,
+    startIndex + limit,
+  );
 
   const filterControl =
     projects.length > 0 ? (
@@ -106,16 +104,14 @@ export const CompletedProjectsList = () => {
         <div className="space-y-3">
           <div className="space-y-2.5">
             {paginatedProjects.map((project) => {
-              const badge =
-                STATUS_BADGE[project.status] ?? {
-                  label: project.status,
-                  className: "bg-gray-800 text-gray-300 border-gray-700",
-                };
-
+              const badge = STATUS_BADGE[project.status] ?? {
+                label: project.status,
+                className: "bg-gray-800 text-gray-300 border-gray-700",
+              };
               return (
                 <Link
                   key={project.id}
-                  href={`/profile/account/completed_projects/${project.id}`}
+                  href={`account/project/${project.id}`}
                   className="block group"
                 >
                   <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-gray-900/50 border border-gray-800 hover:border-blue-500/40 hover:bg-gray-800/50 transition-all">
@@ -150,11 +146,16 @@ export const CompletedProjectsList = () => {
                         )}
                         <span className="inline-flex items-center gap-1 tabular-nums">
                           <FiUsers className="w-3.5 h-3.5" />
-                          {project.teamSize || 0}
+                          {project.teamSize ??
+                            project.currentTeamCount ??
+                            project.participants?.length ??
+                            0}
                         </span>
                         <span className="inline-flex items-center gap-1 tabular-nums">
                           <FiStar className="w-3.5 h-3.5 text-amber-400" />
-                          {project.rating || 0}
+                          {project.rating
+                            ? Number(project.rating).toFixed(1)
+                            : "0"}
                         </span>
                       </div>
                     </div>
@@ -174,7 +175,6 @@ export const CompletedProjectsList = () => {
               );
             })}
           </div>
-
           {totalPages > 1 && (
             <div className="pt-2 flex justify-center">
               <Pagination

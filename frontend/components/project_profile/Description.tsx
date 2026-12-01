@@ -3,79 +3,75 @@
 import { useState } from "react";
 import { FaChevronDown } from "react-icons/fa6";
 
-interface AboutSectionProps {
-  bio?: string;
-  maxLines?: number; // сколько строк показывать в свёрнутом виде
+import { TechnologiesList } from "@/components/ui/TechnologiesList";
+import { MarkdownContent } from "../aricles/MarkdownContent";
+
+interface ProjectDescriptionProps {
+  description?: string | null;
+  techStack?: string[];
 }
 
-const text = `Разработчик с опытом создания веб-приложений. Специализируюсь на фронтенд-разработке, 
-  создаю современные и адаптивные интерфейсы. азработчик с опытом создания веб-приложений.
-   Специализируюсь на фронтенд-разработке, создаю современные и адаптивные интерфейсы азработчик с 
-   опытом создания веб-приложений. Специализируюсь на фронтенд-разработке, создаю современные и адаптивные интерфейсыазработчик с опытом создания веб-приложений. Специализируюсь на фронтенд-разработке, 
-   создаю современные и адаптивные интерфейсыазработчик с опытом создания веб-приложений. 
-   Специализируюсь на азработчик с опытом создания веб-приложений. 
-   Специализируюсь на фронтенд-разработке, создаю современные и адаптивные интерфейсыазработчик с
-    опытом создания веб-приложений. Специализируюсь на фронтенд-разработке, создаю современные и 
-    адаптивные интерфейсыазработчик с опытом создания веб-приложений. Специализируюсь на 
-    фронтенд-разработке, создаю современные и адаптивные интерфейсыазработчик с опытом создания
-     веб-приложений. Специализируюсь на фронтенд-разработке, создаю современные и адаптивные 
-     интерфейсыазработчик с опытом создания веб-приложений. Специализируюсь на фронтенд-разработке,
-      создаю современные и адаптивные интерфейсы фронтенд-разработке, создаю современные и адаптивные
-       интерфейсы Увлекаюсь изучением новых технологий и подходов в веб-разработке. В свободное время 
-       занимаюсь open-source проектами и участвую в хакатонах. Имею опыт работы в команде и
-       самостоятельной разработке проектов с нуля. Постоянно совершенствую свои навыки и слежу
-  за трендами в IT-индустрии.`;
-
-export const PriojectDescription = ({
-  bio = text,
-  maxLines = 4,
-}: AboutSectionProps) => {
+export const ProjectDescription = ({
+  description,
+  techStack = [],
+}: ProjectDescriptionProps) => {
   const [expanded, setExpanded] = useState(false);
 
-  if (!bio) return null;
-
-  // грубая эвристика: длинный текст почти наверняка не влезет в maxLines строк
-  const isLong = bio.length > 260;
+  const trimmed = description?.trim() ?? "";
+  const isLong = trimmed.length > 500 || trimmed.split("\n").length > 10;
 
   return (
-    <div className="relative card-primary p-6 sm:p-8 overflow-hidden">
-      <div className="relative flex items-center gap-2 mb-4">
-        <span className="w-1 h-5 rounded-full bg-gray-500/70" />
-        <h2 className="text-white font-semibold text-base sm:text-lg">
+    <section className="card-primary p-5 sm:p-6 space-y-5">
+      <div className="space-y-3">
+        <h2 className="text-base sm:text-lg font-semibold text-white">
           О проекте
         </h2>
+
+        {trimmed ? (
+          <>
+            <div
+              className={`relative ${
+                !expanded && isLong ? "max-h-[340px] overflow-hidden" : ""
+              }`}
+            >
+              <MarkdownContent content={trimmed} />
+
+              {!expanded && isLong && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[var(--card-primary)] via-[var(--card-primary)]/75 to-transparent"
+                />
+              )}
+            </div>
+
+            {isLong && (
+              <button
+                type="button"
+                onClick={() => setExpanded((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
+              >
+                <span>{expanded ? "Свернуть" : "Читать полностью"}</span>
+                <FaChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${
+                    expanded ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-gray-500">
+            Описание проекта пока не добавлено.
+          </p>
+        )}
       </div>
 
-      <p
-        className="relative text-gray-400 font-mono   max-sm:text-sm "
-        style={
-          !expanded && isLong
-            ? {
-                display: "-webkit-box",
-                WebkitLineClamp: maxLines,
-                WebkitBoxOrient: "vertical",
-                overflow: "hidden",
-              }
-            : undefined
-        }
-      >
-        {bio}
-      </p>
-
-      {isLong && (
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          className="relative mt-3 flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors"
-        >
-          {expanded ? "Свернуть" : "Читать полностью"}
-          <FaChevronDown
-            className={`w-4 h-4 transition-transform ${
-              expanded ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-      )}
-    </div>
+      <div className="pt-4 border-t border-gray-800/80 space-y-3">
+        <h3 className="text-xs font-medium uppercase tracking-wider text-gray-500">
+          Технологический стек
+        </h3>
+        <TechnologiesList techStack={techStack} />
+      </div>
+    </section>
   );
 };

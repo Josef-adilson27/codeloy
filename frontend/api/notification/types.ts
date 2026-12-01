@@ -1,4 +1,3 @@
-import { User } from "../auth/types";
 
 export type NotificationCategory =
   | "PROJECT"
@@ -54,7 +53,11 @@ export type typeOfNotification =
   // Системные
   | "WELCOME"
   | "ACHIEVEMENT"
-  | "ANNOUNCEMENT";
+  | "ANNOUNCEMENT"
+  // Командные групповые чаты
+  | "COMMAND_CHAT_INVITE"
+  | "COMMAND_CHAT_INVITE_ACCEPTED"
+  | "COMMAND_CHAT_INVITE_REJECTED";
 
 export type NotificationResponce =  {
   id: string;

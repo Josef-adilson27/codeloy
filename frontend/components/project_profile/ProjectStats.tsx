@@ -1,96 +1,124 @@
-// components/project/ProjectStats.tsx
+import { Project } from "@/api/project/types";
+import { formatRuDate } from "@/components/user_profile/profiles/types";
+import {
+  FiCalendar,
+  FiCheckSquare,
+  FiTarget,
+  FiUsers,
+} from "react-icons/fi";
 
-import { formatDate } from "@/helpers/helpers";
-import { Project } from "@/types/project";
-import { FiCalendar, FiClock, FiTarget, FiUsers } from "react-icons/fi";
+interface ProjectStatsProps {
+  project: Project;
+  activeParticipantsCount: number;
+}
 
-export const ProjectStats = ({ project }: { project: Project }) => {
-  const stats = [
-    {
-      id: "created",
-      label: "Дата создания",
-      value: formatDate(project.createdAt),
-      icon: FiCalendar,
-      iconColor: "text-blue-400",
-      iconBg: "bg-blue-500/10",
-    },
-    {
-      id: "team",
-      label: "Команда",
-      value: `${project.teamSize} / ${project.maxTeamCount}`,
-      subtext:
-        project.maxTeamCount < (project.teamSize ?? 0)
-          ? `Свободно ${project.maxTeamCount - (project.teamSize ?? 0)} мест`
-          : null,
-      icon: FiUsers,
-      iconColor: "text-purple-400",
-      iconBg: "bg-purple-500/10",
-    },
-    {
-      id: "progress",
-      label: "Прогресс",
-      value: `${Math.round(project.progress)}%`,
-      progress: project.progress,
-      icon: FiTarget,
-      iconColor: "text-emerald-400",
-      iconBg: "bg-emerald-500/10",
-    },
-    {
-      id: "tasks",
-      label: "Выполнено задач",
-      value: `${project.tasksCompleted} / ${project.tasksTotal}`,
-      icon: FiClock,
-      iconColor: "text-yellow-400",
-      iconBg: "bg-yellow-500/10",
-    },
-  ];
+const pluralizeSeats = (count: number) => {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return "место";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "места";
+  return "мест";
+};
+
+export const ProjectStats = ({
+  project,
+  activeParticipantsCount,
+}: ProjectStatsProps) => {
+  const teamCount = Math.max(
+    project.currentTeamCount ?? 0,
+    activeParticipantsCount,
+  );
+  const maxTeamCount = project.maxTeamCount ?? 0;
+  const freeSlots = Math.max(0, maxTeamCount - teamCount);
+  const progress = Math.min(100, Math.max(0, Math.round(project.progress ?? 0)));
+  const tasksCompleted = project.tasksCompleted ?? 0;
+  const tasksTotal = project.tasksTotal ?? 0;
 
   return (
-    <div className="space-y-3">
-      {/* Основная статистика */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3  xl:grid-cols-4  gap-3">
-        {stats.map((stat) => (
-          <div
-            key={stat.id}
-            className="bg-gray-800/30 rounded-lg border border-gray-700/50 p-4 transition-all duration-300 hover:border-gray-600/50"
-          >
-            <div className="flex items-start gap-3">
-              <div className={`p-2 rounded-lg ${stat.iconBg} flex-shrink-0`}>
-                <stat.icon className={`w-4 h-4 ${stat.iconColor}`} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="text-gray-500 text-[10px] sm:text-xs uppercase tracking-wider truncate">
-                  {stat.label}
-                </h3>
-
-                {stat.progress !== undefined ? (
-                  <>
-                    <p className="text-white font-semibold text-base sm:text-lg mt-1 truncate">
-                      {stat.value}
-                    </p>
-                    <div className="w-full bg-gray-800 rounded-full h-1 mt-2">
-                      <div
-                        className={`bg-gradient-to-r ${stat.iconColor.replace("text", "to")} from-${stat.iconColor.replace("text-", "")} to-${stat.iconColor.replace("text-", "")} h-1 rounded-full transition-all duration-500`}
-                        style={{ width: `${stat.progress}%` }}
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-white font-semibold text-base sm:text-lg mt-1 truncate">
-                    {stat.value}
-                  </p>
-                )}
-
-                {stat.subtext && (
-                  <p className="text-[10px] sm:text-xs text-green-400 mt-1 truncate">
-                    {stat.subtext}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
+    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="card-primary p-4 flex items-start gap-3">
+        <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/20 shrink-0">
+          <FiCalendar className="w-4 h-4 text-blue-400" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] uppercase tracking-wider text-gray-500">
+            Дата создания
+          </p>
+          <p className="text-base sm:text-lg font-semibold text-white mt-1 tabular-nums truncate">
+            {formatRuDate(project.createdAt) ?? "Не указана"}
+          </p>
+        </div>
       </div>
-    </div>
+
+      <div className="card-primary p-4 flex items-start gap-3">
+        <div className="p-2 rounded-lg bg-purple-500/10 border border-purple-500/20 shrink-0">
+          <FiUsers className="w-4 h-4 text-purple-400" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] uppercase tracking-wider text-gray-500">
+            Команда
+          </p>
+          <p className="text-base sm:text-lg font-semibold text-white mt-1 tabular-nums truncate">
+            {teamCount}
+            {maxTeamCount > 0 ? (
+              <span className="text-gray-500 font-normal"> / {maxTeamCount}</span>
+            ) : null}
+          </p>
+          {maxTeamCount > 0 && (
+            <p
+              className={`text-xs mt-1 truncate tabular-nums ${
+                freeSlots > 0 ? "text-emerald-400" : "text-gray-500"
+              }`}
+            >
+              {freeSlots > 0
+                ? `Свободно ${freeSlots} ${pluralizeSeats(freeSlots)}`
+                : "Команда укомплектована"}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="card-primary p-4 flex items-start gap-3">
+        <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 shrink-0">
+          <FiTarget className="w-4 h-4 text-emerald-400" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] uppercase tracking-wider text-gray-500">
+            Прогресс
+          </p>
+          <p className="text-base sm:text-lg font-semibold text-white mt-1 tabular-nums">
+            {progress}%
+          </p>
+          <div className="w-full bg-gray-800 rounded-full h-1.5 mt-2 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${
+                progress >= 100 ? "bg-emerald-500" : "bg-blue-500"
+              }`}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="card-primary p-4 flex items-start gap-3">
+        <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 shrink-0">
+          <FiCheckSquare className="w-4 h-4 text-amber-400" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] uppercase tracking-wider text-gray-500">
+            Выполнено задач
+          </p>
+          <p className="text-base sm:text-lg font-semibold text-white mt-1 tabular-nums truncate">
+            {tasksCompleted}
+            <span className="text-gray-500 font-normal"> / {tasksTotal}</span>
+          </p>
+          {tasksTotal === 0 && (
+            <p className="text-xs text-gray-500 mt-1 truncate">
+              Задач пока нет
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
   );
 };

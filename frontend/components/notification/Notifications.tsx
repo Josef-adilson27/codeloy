@@ -5,7 +5,9 @@ import { NotificationsDropdown } from "./NotificationsDropdown";
 import { useGetUserNotifications } from "@/api/notification/notification.hooks";
 import { FiBell } from "react-icons/fi";
 import { useGetJoinRequests } from "@/api/join_requests/requests.hooks";
-import { useGetJoinInvitations } from "@/api/join_invitations/inviting.hooks";
+import { useGetJoinInvitations } from "@/api/join-invitations/inviting.hooks";
+import { useCommandChatInvitations } from "@/api/comand-chat_api/command-chat.hooks";
+
 
 export const Notifications = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,6 +15,7 @@ export const Notifications = () => {
 
   const { data: joinRequestsData } = useGetJoinRequests();
   const { data: invitationsData } = useGetJoinInvitations();
+  const { data: commandInvitationsData } = useCommandChatInvitations();
   const { data: notificationsData } = useGetUserNotifications();
 
   // ============================================
@@ -21,8 +24,11 @@ export const Notifications = () => {
 
   const joinRequests = Array.isArray(joinRequestsData) ? joinRequestsData : [];
   const joinInvitations = Array.isArray(invitationsData) ? invitationsData : [];
+  const commandInvitations = Array.isArray(commandInvitationsData)
+    ? commandInvitationsData
+    : [];
   const notifications = Array.isArray(notificationsData)
-    ? notificationsData
+    ? notificationsData.filter((n) => n.type !== "COMMAND_CHAT_INVITE")
     : [];
 
   //  Закрытие при клике вне
@@ -57,7 +63,10 @@ export const Notifications = () => {
   // ПОДСЧЕТ НЕПРОЧИТАННЫХ
   // ============================================
   const totalCount =
-    joinRequests.length + joinInvitations.length + notifications.length;
+    joinRequests.length +
+    joinInvitations.length +
+    commandInvitations.length +
+    notifications.length;
 
   // ============================================
   // 4. Проверка на пустоту
@@ -71,6 +80,7 @@ export const Notifications = () => {
         <NotificationsDropdown
           notifications={notifications}
           invitations={joinInvitations}
+          commandInvitations={commandInvitations}
           requests={joinRequests}
           onClose={toggleDropdown}
           totalCount={totalCount}
