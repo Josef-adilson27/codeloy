@@ -3,6 +3,7 @@ export type CreatePhotoDto = {
   thumbnailUrl?: string;
   caption?: string;
 };
+
 export interface PhotoResponse {
   id: string;
   url: string;

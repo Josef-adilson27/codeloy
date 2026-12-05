@@ -8,7 +8,7 @@ import {
 import { VotingProject } from "@/api/project-votes_api/types/types";
 
 import { YouTubeVideoResponse } from "@/api/youTube_api/types";
-import { UserExperienceType } from "@/components/account/experience/types";
+
 import { ExperienceFormValues } from "@/schemas/experience.schema";
 // modals/ModalContext.tsx
 
@@ -19,6 +19,8 @@ import {
   ReactNode,
   useCallback,
 } from "react";
+import { Article } from "@/api/articles/types";
+import { UserExperienceType } from "@/components/accounts/me/experience/types";
 
 export type ModalPropsMap = {
   invite: { userId: string; teamleadProjects: TeamleadProjectsDetails[] };
@@ -52,6 +54,9 @@ export type ModalPropsMap = {
   personalProjectModal: {
     project?: PersonalProjectResponse | null;
   };
+  articleFormModal:{
+      editingArticle: Article | null;
+  }
 };
 
 export type ModalKey = keyof ModalPropsMap;

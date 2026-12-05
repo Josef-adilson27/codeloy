@@ -29,7 +29,7 @@ import {
 import { ActionButtons } from "./ActionButtons";
 import { ParticipantsList } from "./ParticipantsList";
 
-import TechStackList from "@/components/user_profile/profiles/TechStackList";
+import TechStackList from "@/components/user_profile/TechStackList";
 import { AuthorInfo } from "./AuthorInfo";
 import { ProjectDescription } from "./ProjectDescription";
 import {

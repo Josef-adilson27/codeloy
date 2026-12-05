@@ -38,10 +38,10 @@ model User {
   messageReaction        MessageReaction[]
 
   vacancyApplication  VacancyApplication[]
-  UserYoutubeVideo    UserYoutubeVideo[]
+  userYoutubeVideo    UserYoutubeVideo[]
   userExperience      UserExperience[]
   taskCommentRead     TaskCommentRead[]
-  personalProject     PersonalProject[]
+  personalProjects     PersonalProject[]
 
   //таскборд
   taskMessage  TaskMessage[]

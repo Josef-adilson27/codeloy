@@ -115,6 +115,9 @@ export const ProjectFormContainer = ({
     mode: "onChange",
     defaultValues: resolvedInitial,
     values: resolvedInitial,
+    resetOptions: {
+      keepDirtyValues: true,
+    },
   });
 
   useEffect(() => {
@@ -198,13 +201,7 @@ export const ProjectFormContainer = ({
       {/* Навигация и заголовок */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-3">
-          <Link
-            href="/profile"
-            className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
-          >
-            <FiArrowLeft className="w-4 h-4" />
-            Назад к проектам
-          </Link>
+
 
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-blue-500/15 border border-blue-500/20 shrink-0">

@@ -18,6 +18,7 @@ import { EditTaskModal } from "./tasks/EditTaskModal";
 import { ExperienceFormModal } from "./ExperienceFormModal";
 import YouTubeVideoAddModal from "./YouTubeVideoAddModal";
 import PersonalProjectModal from "./PersonalProjectModal";
+import { ArticleFormModal } from "./ArticleFormModal";
 
 export const modalRegistry: Record<ModalKey, React.ComponentType<any>> = {
   invite: InviteProjectModal,
@@ -31,6 +32,7 @@ export const modalRegistry: Record<ModalKey, React.ComponentType<any>> = {
   leaveProjectAsDeveloper: LeaveProjectModalAsDeveloper,
   leaveProjectAsTeamlead: LeaveProjectModalAsTeamlead,
   kickOut: KickOutProjectModal,
+  articleFormModal:ArticleFormModal,
   question: QuestionsModal,
   createTask: CreateTaskModal,
   editTask: EditTaskModal,

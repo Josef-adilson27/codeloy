@@ -33,10 +33,10 @@
     "**/*.tsx",
     ".next/static/types/**/*.ts",
     "app/(auth)/SideRays.jsx",
-    "components/account/overview/Example.jsx",
+    "components/accounts/overview/Example.jsx",
     "next-env.d.ts",
     ".next/types/**/*.ts"
-  ],
+, "components/accounts/shared/userProjects"  ],
   "exclude": [
     "node_modules"
   ],

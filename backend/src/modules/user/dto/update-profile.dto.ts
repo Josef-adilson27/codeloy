@@ -15,6 +15,7 @@ import {
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { UserLevel, UserRole } from '@prisma/client';
+import { StringToArrayWithCapitalize } from '../../utils/dto.utils';
 
 export class UserUpdateDto {
   @IsOptional()
@@ -95,25 +96,3 @@ export class UserUpdateDto {
   education?: any;
 }
 
-export function StringToArrayWithCapitalize(separator: string = ',') {
-  return Transform(({ value }) => {
-    const capitalize = (str: string) => {
-      if (!str) return '';
-      const trimmed = str.trim();
-      if (!trimmed) return '';
-      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
-    };
-
-    if (typeof value === 'string') {
-      return value.split(separator).map(capitalize).filter(Boolean);
-    }
-
-    if (Array.isArray(value)) {
-      return value
-        .map((item) => (typeof item === 'string' ? capitalize(item) : item))
-        .filter(Boolean);
-    }
-
-    return [];
-  });
-}

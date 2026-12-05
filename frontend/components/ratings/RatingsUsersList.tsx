@@ -1,13 +1,10 @@
 "use client";
-
 import { useEffect, useMemo, useState } from "react";
 import { FiUsers } from "react-icons/fi";
 import type { User } from "@/api/auth/types";
 import { useGetUsersByFilters } from "@/api/user/user.hooks";
 import { ErrorDisplay } from "../common/ErrorDisplay";
-
-
-import UsersRatingPageGrid from "../skeletons/UsersRatingPageGrid";
+import UsersRatingPageSkeleton from "../skeletons/UsersRatingPageSkeleton";
 import { Pagination } from "../ui/Pagination";
 import UserProfileLink from "../ui/UserProfileLink";
 import { RatingsFiltersBar } from "./RatingsFiltersBar";
@@ -177,8 +174,8 @@ export const RatingsUsersList = ({ activeTab }: RatingsUsersListProps) => {
     setSortBy("rating");
   };
 
-  if (isLoading && !data) {
-    return <UsersRatingPageGrid count={6} />;
+  if (isLoading ) {
+    return <UsersRatingPageSkeleton count={6} />;
   }
 
   if (isError) {

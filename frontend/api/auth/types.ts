@@ -1,10 +1,18 @@
 import { NotificationResponce } from "@/api/notification/types";
 
-import { PersonalProjectResponse, Project, ProjectStatus, Reviewer } from "../project/types";
+import {
+  PersonalProjectResponse,
+  Project,
+  ProjectStatus,
+  Reviewer,
+} from "../project/types";
 import { InvitationResponse } from "../join-invitations/types";
 import { JoinRequestResponce } from "../join_requests/types";
-import { UserExperienceType } from "@/components/account/experience/types";
+
 import { PhotoResponse } from "../photos/types";
+import { Article } from "../articles/types";
+import { YouTubeVideoResponse } from "../youTube_api/types";
+import { UserExperienceType } from "@/components/accounts/me/experience/types";
 
 export type UserRole = "DEVELOPER" | "TEAMLEAD" | "MENTOR" | "ADMIN";
 export type UserStatus = "ACTIVE" | "INACTIVE" | "BLOCKED";
@@ -33,21 +41,21 @@ export type User = {
   techStack: string[];
   completedProjectsCount: number;
   articlesCount?: number;
+  articles: Article[];
+  userYoutubeVideo: YouTubeVideoResponse[];
 
-  
   projects: Project[];
   education: Education;
   teamleadProjectsDetails: TeamleadProjectsDetails[];
   developerProjectsDetails: DeveloperProjectsDetails[];
   mentorProjectsDetails: MentorProjectsDetails[];
-  personalProject?: PersonalProjectResponse[];
-  userExperience?: UserExperienceType[];
+  personalProjects: PersonalProjectResponse[];
+  userExperience: UserExperienceType[];
   notifications: NotificationResponce[];
   invitations: InvitationResponse[];
   joinRequests: JoinRequestResponce[];
   photos: PhotoResponse[];
 };
-
 
 export type Developer_UserStatus =
   | "ACTIVE"
@@ -129,7 +137,10 @@ export type TeamleadProjectsDetails = {
 
   // Оценка от ментора (добавляется после завершения проекта)
   teamlead_ProjectMentorMark?: number | null;
-  teamlead_ProjectMentorReview?: Partial<Reviewer> | Record<string, unknown> | null;
+  teamlead_ProjectMentorReview?:
+    | Partial<Reviewer>
+    | Record<string, unknown>
+    | null;
 
   // Отзывы от команды
   teamlead_ProjectTeamReviews: Reviewer[];

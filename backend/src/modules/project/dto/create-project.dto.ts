@@ -18,6 +18,7 @@ import {
 
 import { Transform, Type } from 'class-transformer';
 import { ProjectReqiuredRoleDto } from './project-reqiured-role-dto';
+import { StringToArrayWithCapitalize } from '../../utils/dto.utils';
 
 const trimString = () =>
   Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
@@ -77,27 +78,4 @@ export class CreateProjectDto {
   @ValidateNested({ each: true })
   @Type(() => ProjectReqiuredRoleDto)
   requiredRoles: ProjectReqiuredRoleDto[];
-}
-
-export function StringToArrayWithCapitalize(separator: string = ',') {
-  return Transform(({ value }) => {
-    const capitalize = (str: string) => {
-      if (!str) return '';
-      const trimmed = str.trim();
-      if (!trimmed) return '';
-      return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
-    };
-
-    if (typeof value === 'string') {
-      return value.split(separator).map(capitalize).filter(Boolean);
-    }
-
-    if (Array.isArray(value)) {
-      return value
-        .map((item) => (typeof item === 'string' ? capitalize(item) : item))
-        .filter(Boolean);
-    }
-
-    return [];
-  });
 }

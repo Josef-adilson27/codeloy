@@ -1,12 +1,6 @@
-import { ArticlesContainer } from "@/components/aricles/ArticlesContainer";
-import { ArticlesPageSkeleton } from "@/components/skeletons";
-import { Suspense } from "react";
+import { ArticlesContainer } from "@/components/aricles/Articles_main_container";
 
 
 export default function ArticlesPage() {
-  return (
-    <Suspense fallback={<ArticlesPageSkeleton />}>
-      <ArticlesContainer />
-    </Suspense>
-  );
+  return <ArticlesContainer />;
 }

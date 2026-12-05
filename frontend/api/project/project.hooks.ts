@@ -36,7 +36,10 @@ export function useUpdateProject() {
     }) => projectsApi.updateProject(data, projectId),
 
     onSuccess: (data, variables) => {
-      queryClient.setQueryData(projectKeys.byId(variables.projectId), data);
+      queryClient.setQueryData<UserProjectResponse | undefined>(
+        projectKeys.byId(variables.projectId),
+        (old) => (old ? { ...old, project: data } : old),
+      );
       queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       queryClient.invalidateQueries({
         queryKey: projectKeys.currentUserProjects(),
@@ -186,18 +189,6 @@ export function useGetProjectsByFilters(
   });
 }
 
-export function useGetProjectById(
-  id: string,
-): UseQueryResult<UserProjectResponse, Error> {
-  return useQuery<UserProjectResponse, Error>({
-    queryKey: projectKeys.byId(id),
-    queryFn: () => projectsApi.getProjectById(id),
-    staleTime: 0,
-    gcTime: 60 * 1000,
-    refetchOnMount: 'always',
-    enabled: !!id,
-  });
-}
 
 export function useKickOutUser() {
   const queryClient = useQueryClient();
@@ -287,3 +278,29 @@ export const UseDeleteProjectLink = () => {
     },
   });
 };
+
+export function useGetProjectById(
+  id: string,
+): UseQueryResult<Project, Error> {
+  return useQuery<Project, Error>({
+    queryKey: projectKeys.all(),
+    queryFn: () => projectsApi.getProjectById(id),
+    staleTime: 0,
+    gcTime: 60 * 1000,
+    refetchOnMount: 'always',
+    enabled: !!id,
+  });
+}
+
+export function useGetDetailedProjectById(
+  id: string,
+): UseQueryResult<UserProjectResponse, Error> {
+  return useQuery<UserProjectResponse, Error>({
+    queryKey: projectKeys.byId(id),
+    queryFn: () => projectsApi.getDetailedProjectById(id),
+    staleTime: 0,
+    gcTime: 60 * 1000,
+    refetchOnMount: 'always',
+    enabled: !!id,
+  });
+}

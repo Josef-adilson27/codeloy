@@ -7,6 +7,7 @@ import { ModalPropsMap } from "@/contexts/ModalContext";
 import ModalWrapper from "./ModalWrapper";
 
 type Props = ModalPropsMap["createTask"] & { onClose: () => void };
+
 export const CompleteProjectModal = ({ onClose }: Props) => {
   return (
     <ModalWrapper title="Подтверждение"  onClose={onClose}>

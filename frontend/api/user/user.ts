@@ -1,4 +1,4 @@
-import { UserExperienceType } from "@/components/account/experience/types";
+import { UserExperienceType } from "@/components/accounts/me/experience/types";
 import { User, UserRole } from "../auth/types";
 import { baseApi } from "../base_api/base_api";
 import { NotificationResponce } from "../notification/types";

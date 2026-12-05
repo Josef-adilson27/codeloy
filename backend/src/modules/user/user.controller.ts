@@ -182,9 +182,5 @@ export class UserController {
     return await this.userService.getExperience(userId);
   }
 
-  //////
-  //  videos
-  //////
-
 
 }

@@ -8,9 +8,9 @@ const ProjectPageSketeton = () => {
   return (
     <div
       aria-hidden="true"
-      className="w-full max-w-7xl mx-auto flex flex-col gap-6 p-4 sm:p-6"
+      className="w-full  mx-auto flex flex-col gap-6 p-4 sm:p-6"
     >
-      {/* Back button */}
+     
       <SkeletonBlock className="h-8 w-28 rounded-lg" />
 
       {/* Title and status */}

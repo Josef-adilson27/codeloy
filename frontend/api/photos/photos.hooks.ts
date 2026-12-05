@@ -45,10 +45,10 @@ export const useAddPhoto = () => {
   });
 };
 
-export const useGetUserPhotos = (): UseQueryResult<PhotoResponse[], Error> => {
+export const useGetUserPhotos = (  userId?: string): UseQueryResult<PhotoResponse[], Error> => {
   return useQuery<PhotoResponse[]>({
-    queryKey: photoKeys.all(),
-    queryFn: () => photosApi.getUserPhotos(),
+      queryKey: photoKeys.byUser(userId),
+    queryFn: () => photosApi.getUserPhotosByUserId(userId),
    staleTime: 5 * 60 * 1000,  
     gcTime: 30 * 60 * 1000,    
     refetchOnMount: false,   
@@ -57,17 +57,6 @@ export const useGetUserPhotos = (): UseQueryResult<PhotoResponse[], Error> => {
   });
 };
 
-export const useGetUserPhotosByUserId = (
-  userId: string,
-): UseQueryResult<PhotoResponse[], Error> => {
-  return useQuery<PhotoResponse[]>({
-    queryKey: photoKeys.byUser(userId),
-    queryFn: () => photosApi.getUserPhotosByUserId(userId),
-    enabled: Boolean(userId),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-  });
-};
 
 export const useDeletePhoto = () => {
   const queryClient = useQueryClient();

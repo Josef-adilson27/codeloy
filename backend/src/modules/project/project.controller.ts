@@ -18,7 +18,12 @@ import { FilterProjectsDto } from './dto/filter-projects.dto';
 import { ChangeProjectStatusDto } from './dto/change-project-status.dto';
 import { JwtAuthGuard } from '../auth/guards/jwtAuthGuard';
 import { type UserJwtType } from '../auth/user.types.ts/user.types';
-import { DeveloperProjectsDetails, MentorProjectsDetails, Project, TeamleadProjectsDetails } from '@prisma/client';
+import {
+  DeveloperProjectsDetails,
+  MentorProjectsDetails,
+  Project,
+  TeamleadProjectsDetails,
+} from '@prisma/client';
 
 @UseGuards(JwtAuthGuard)
 @Controller('projects')
@@ -133,14 +138,18 @@ export class ProjectController {
 
   @Get(':projectId/details')
   @HttpCode(HttpStatus.OK)
-  async findProjectById(@Param('projectId') projectId: string): Promise<{
-      type: 'DEVELOPER' | 'MENTOR' | 'TEAMLEAD';
-      project: Project;
-      details:
-        | TeamleadProjectsDetails
-        | DeveloperProjectsDetails
-        | MentorProjectsDetails;
-    }>  {
-    return this.projectService.getProjectById(projectId);
+  async getDetailedProjectById(@Param('projectId') projectId: string): Promise<{
+    type: 'DEVELOPER' | 'MENTOR' | 'TEAMLEAD';
+    project: Project;
+    details:
+      | TeamleadProjectsDetails
+      | DeveloperProjectsDetails
+      | MentorProjectsDetails;
+  }> {
+    return await this.projectService.getDetailedProjectById(projectId);
+  }
+  @Get(':projectId')
+  async getProjectById(@Param('projectId') projectId: string): Promise<Project | null> {
+    return await this.projectService.getProjectById(projectId);
   }
 }

@@ -112,21 +112,27 @@ export class UsersService {
         userExperience: {
           orderBy: [{ isCurrent: 'desc' }, { startDate: 'desc' }],
         },
-        personalProject: {
+        personalProjects: {
           orderBy: { createdAt: 'desc' },
         },
         photos: {
+          select: {
+            id: true,
+            url: true,
+            discription: true,
+            userId: true,
+            createdAt: true,
+            updatedAt: true,
+            likes: true,
+            comments: true,
+          },
           orderBy: { createdAt: 'desc' },
         },
-        projectParticipants: {
-          include: {
-            project: {
-              include: {
-                requiredRoles: true,
-                links: true,
-              },
-            },
-          },
+        articles: {
+          orderBy: { createdAt: 'desc' },
+        },
+        userYoutubeVideo: {
+          orderBy: { createdAt: 'desc' },
         },
       },
     });
@@ -577,7 +583,6 @@ export class UsersService {
     userId: string,
     dto: UpdateExperienceDto,
   ) {
-    
     const experience = await this.prisma.userExperience.findUnique({
       where: { id: experienceId },
     });

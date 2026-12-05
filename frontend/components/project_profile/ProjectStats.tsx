@@ -1,11 +1,13 @@
 import { Project } from "@/api/project/types";
-import { formatRuDate } from "@/components/user_profile/profiles/types";
+
 import {
   FiCalendar,
   FiCheckSquare,
   FiTarget,
   FiUsers,
 } from "react-icons/fi";
+
+import { formatRuDate } from "../accounts/user/utils";
 
 interface ProjectStatsProps {
   project: Project;
@@ -24,10 +26,12 @@ export const ProjectStats = ({
   project,
   activeParticipantsCount,
 }: ProjectStatsProps) => {
+
   const teamCount = Math.max(
     project.currentTeamCount ?? 0,
     activeParticipantsCount,
   );
+
   const maxTeamCount = project.maxTeamCount ?? 0;
   const freeSlots = Math.max(0, maxTeamCount - teamCount);
   const progress = Math.min(100, Math.max(0, Math.round(project.progress ?? 0)));
@@ -119,6 +123,7 @@ export const ProjectStats = ({
           )}
         </div>
       </div>
+      
     </section>
   );
 };

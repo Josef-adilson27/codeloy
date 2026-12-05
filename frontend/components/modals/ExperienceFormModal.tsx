@@ -11,9 +11,10 @@ import {
   ExperienceFormValues,
   experienceSchema,
 } from "@/schemas/experience.schema";
-import { UserExperienceType } from "../account/experience/types";
+
 import ModalWrapper from "@/components/modals/ModalWrapper";
 import { ModalPropsMap } from "@/contexts/ModalContext";
+import { UserExperienceType } from "../accounts/me/experience/types";
 
 const EMPTY_VALUES: ExperienceFormValues = {
   companyName: "",

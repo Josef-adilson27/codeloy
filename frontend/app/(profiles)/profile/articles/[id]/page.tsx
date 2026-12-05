@@ -1,6 +1,5 @@
-import { ArticleDetailContainer } from "@/components/aricles/ArticleDetailContainer";
-import { ArticleDetailSkeleton } from "@/components/skeletons";
-import { Suspense } from "react";
+import { ArticleDynamicPageContainer } from "@/components/aricles/ArticleDynamicPageContainer";
+
 
 interface ArticleDetailPageProps {
   params: Promise<{ id: string }>;
@@ -11,8 +10,6 @@ export default async function ArticleDetailPage({
 }: ArticleDetailPageProps) {
   const { id } = await params;
   return (
-    <Suspense fallback={<ArticleDetailSkeleton />}>
-      <ArticleDetailContainer articleId={id} />
-    </Suspense>
+      <ArticleDynamicPageContainer articleId={id} />
   );
 }

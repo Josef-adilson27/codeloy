@@ -28,7 +28,7 @@ export class ProjectService {
     private notificationsService: NotificationsService,
   ) {}
 
- async createProject(
+  async createProject(
     userId: string,
     data: CreateProjectDto,
   ): Promise<Project> {
@@ -279,7 +279,6 @@ export class ProjectService {
         },
       });
 
-
       // ============================================
       // 5. Создаем уведомления для команды
       // ============================================
@@ -368,8 +367,6 @@ export class ProjectService {
       totalPages: Math.ceil(total / limit),
     };
   }
-
-
 
   async createProjectLink(data: {
     projectId: string;
@@ -938,10 +935,22 @@ export class ProjectService {
     });
   }
 
+  async getProjectById(projectId: string): Promise<Project | null> {
+    const project = await this.prisma.project.findUnique({
+      where: {
+        id: projectId,
+      },
+    });
+    if (!project) {
+      throw new NotFoundException('Проект не найден');
+    }
+    return project;
+  }
+
   // ============================================
   // ПОЛУЧИТЬ ПРОЕКТ ПО ID (из любой из 3 таблиц)
   // ============================================
-  async getProjectById(projectId: string): Promise<{
+  async getDetailedProjectById(projectId: string): Promise<{
     type: 'DEVELOPER' | 'MENTOR' | 'TEAMLEAD';
     project: Project;
     details:
@@ -1023,7 +1032,6 @@ export class ProjectService {
     // 4. Проект есть, но деталей нет
     throw new NotFoundException('Детали проекта не найдены');
   }
-  
 }
 
 export interface DeveloperRatingCriteria {
@@ -1037,8 +1045,3 @@ export interface DeveloperRatingCriteria {
   problemSolving: number;
   communication: number;
 }
-
-
-
-
-

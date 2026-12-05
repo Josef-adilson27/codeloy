@@ -80,11 +80,19 @@ class Project_api {
     });
   };
 
-
-  getProjectById = async (id: string): Promise<UserProjectResponse> => {
-    return this.baseApi.request<UserProjectResponse>(`/api/projects/${id}/details`, {
+  getProjectById = async (id: string): Promise<Project> => {
+    return this.baseApi.request<Project>(`/api/projects/${id}`, {
       method: "GET",
     });
+  };
+
+  getDetailedProjectById = async (id: string): Promise<UserProjectResponse> => {
+    return this.baseApi.request<UserProjectResponse>(
+      `/api/projects/${id}/details`,
+      {
+        method: "GET",
+      },
+    );
   };
 
   getProjectJoinRequestsForTeamlead = (): Promise<NotificationResponce[]> => {
@@ -204,7 +212,6 @@ class Project_api {
       method: "DELETE",
     });
   };
-
 }
 
 export const projectsApi = new Project_api();

@@ -14,20 +14,22 @@ interface PageProps {
 const Page = ({ params }: PageProps) => {
   
   const { id } = use(params);
-  const { data, isLoading, error } = useGetProjectById(id);
+  const { data, isLoading, error, refetch } = useGetProjectById(id);
 
-  if (isLoading) {
+  if (isLoading && !data) {
     return <Loader />;
   }
 
-  if (error) {
-    return <ErrorDisplay />;
+  const projectData =
+    data && "project" in data ? data.project : (data as Project | undefined);
+
+  if (error || !projectData) {
+    return <ErrorDisplay onRetry={refetch} />;
   }
-  const projectData = data ?? [];
 
   return (
     <div className="min-h-[calc(100vh-100px)] p-10 max-lg:p-5 max-md:p-2 gap-3 flex flex-wrap">
-      <EditProjectContainer projectData={projectData as Project} />
+      <EditProjectContainer projectData={projectData} />
     </div>
   );
 };

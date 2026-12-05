@@ -80,7 +80,9 @@ export class AuthService {
     if (!user) return null;
 
     if (user.deletedAt) {
-      throw new UnauthorizedException('Ваш аккаунт заблокирован администратором');
+      throw new UnauthorizedException(
+        'Ваш аккаунт заблокирован администратором',
+      );
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.passwordHash);

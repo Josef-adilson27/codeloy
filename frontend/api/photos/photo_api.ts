@@ -8,13 +8,8 @@ class Photos_api {
     this.baseApi = baseApi;
   }
 
-  getUserPhotos = async (): Promise<PhotoResponse[]> => {
-    return this.baseApi.request<PhotoResponse[]>(`/api/photos`, {
-      method: "GET",
-    });
-  };
 
-  getUserPhotosByUserId = async (userId: string): Promise<PhotoResponse[]> => {
+  getUserPhotosByUserId = async (userId?: string): Promise<PhotoResponse[]> => {
     return this.baseApi.request<PhotoResponse[]>(`/api/photos/user/${userId}`, {
       method: "GET",
     });

@@ -148,7 +148,7 @@ export const notificationKeys = {
 
 export const photoKeys = {
   all: () => ["user-photos"] as const,
-  byUser: (userId: string) => [...photoKeys.all(), "user", userId] as const,
+  byUser: (userId?: string) => [...photoKeys.all(), "user", userId] as const,
 };
 
 export const youtubeKeys = {

@@ -7,10 +7,13 @@ import {
   ProjectFormContainer,
   ProjectFormInitialValues,
 } from "./ProjectFormContainer";
+import ProjectFormSkeleton from "../skeletons/ProjectFormSkeleton";
+import SkeletonFactory from "../skeletons/SkeletonFactory";
 
 export const CreateProjectContainer = () => {
+  
   const router = useRouter();
-  const { projects = [], user } = useAppUserData();
+  const { projects = [], user,isFetched } = useAppUserData();
   const createProject = useCreateProject();
 
   const activeProjectsCount = useMemo(
@@ -27,6 +30,16 @@ export const CreateProjectContainer = () => {
       ).length,
     [projects, user.id],
   );
+  
+  if (!isFetched) {
+    return (
+      <SkeletonFactory
+        type="project.form"
+        mode="create"
+        withContainerPadding={false}
+      />
+    );
+  }
 
   const handleCreate = async (values: ProjectFormInitialValues) => {
     await createProject.mutateAsync({

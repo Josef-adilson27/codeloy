@@ -10,8 +10,8 @@ import {
   extractYoutubeId,
   getThumbnailUrl,
   parseTags,
-} from "../account/videos/utils";
-import { VIDEO_TYPE_LABELS, VIDEO_TYPES } from "../account/videos/constants";
+} from "../accounts/shared/videos/utils";
+import { VIDEO_TYPE_LABELS, VIDEO_TYPES } from "../accounts/shared/videos/constants";
 import Image from "next/image";
 import {
   useAddUserVideo,

@@ -4,11 +4,7 @@ import Link from "next/link";
 import { Project, ProjectParticipant } from "@/api/project/types";
 import { BackButton } from "@/components/ui/BackButton";
 import { areaOptions } from "@/components/project_create/constants";
-import {
-  formatRuDate,
-  safeHttpHref,
-  STATUS_META,
-} from "@/components/user_profile/profiles/types";
+
 import {
   FiCalendar,
   FiCheckCircle,
@@ -22,6 +18,7 @@ import {
   FiPauseCircle,
   FiStar,
 } from "react-icons/fi";
+import { formatRuDate, safeHttpHref, STATUS_META } from "../accounts/user/utils";
 
 interface ProjectHeaderProps {
   project: Project;

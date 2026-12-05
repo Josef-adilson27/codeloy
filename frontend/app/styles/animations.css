@@ -14,4 +14,33 @@
   .animate-fade-zoom {
     animation: fade-in-zoom 0.3s cubic-bezier(0.1, 0, 0.1, 2);
   }
+
+  @keyframes skeleton-shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .skeleton-shimmer {
+    background-color: var(--skeleton-bg, rgba(255, 255, 255, 0.06));
+    background-image: linear-gradient(
+      105deg,
+      transparent 25%,
+      var(--skeleton-highlight, rgba(255, 255, 255, 0.1)) 50%,
+      transparent 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer var(--skeleton-duration, 1.5s) ease-in-out infinite;
+    will-change: background-position;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer {
+      background-image: none;
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  }
 }

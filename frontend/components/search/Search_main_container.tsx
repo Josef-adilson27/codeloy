@@ -15,8 +15,10 @@ import { UserSearchFilters } from "./userFilters/UserSearchFilters";
 import { GetFilteredUsers } from "@/api/user/types";
 import { GetFilteredProjects } from "@/api/project/types";
 import { usePagination } from "../../hooks/usePagination";
-import SearchSkeleton from "../skeletons/SearchPageSkeleton";
+
 import { ErrorDisplay } from "../common/ErrorDisplay";
+import SearchSkeleton from "../skeletons/SearchSkeleton";
+import SkeletonFactory from "../skeletons/SkeletonFactory";
 
 export const SearchMainContainer = () => {
   const [activeTab, setActiveTab] = useState<"users" | "projects">("users");
@@ -128,7 +130,7 @@ export const SearchMainContainer = () => {
   );
 
   if (isLoading) {
-    return <SearchSkeleton />;
+    return  <SkeletonFactory type="search.page"/>
   }
   
   // Состояние ошибки

@@ -9,7 +9,7 @@ import { UserCard } from '../common/cards/filterList/UserCard';
 import { Loader } from '../ui/Loader';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { User } from '@/api/auth/types';
-import UsersRatingPageGrid from '../skeletons/UsersRatingPageGrid';
+import UsersRatingPageSkeleton from '../skeletons/UsersRatingPageSkeleton';
 
 export const TeamleadList = () => {
   const [page, setPage] = useState(1);
@@ -28,7 +28,7 @@ export const TeamleadList = () => {
 
   if (isLoading) {
     return (
-    <UsersRatingPageGrid/>
+    <UsersRatingPageSkeleton/>
     );
   }
 

@@ -10,7 +10,7 @@ export const RoleSchema = z.object({
     .number()
     .min(1, "Минимум 1 разработчик")
     .max(20, "Максимум 20 разработчиков"),
-  requirements: z.string().optional(),
+  requirements: z.string().nullable().optional(),
 });
 
 export const CreateProjectSchema = z.object({

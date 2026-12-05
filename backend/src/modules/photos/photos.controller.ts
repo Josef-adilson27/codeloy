@@ -31,14 +31,12 @@ export class PhotosController {
     private readonly cloudinaryService: CloudinaryService,
   ) {}
 
-  @Get()
-  getUserPhotos(@CurrentUser() user: UserJwtType) {
-    return this.photosService.getUserPhotos(user.id);
-  }
-
   @Get('user/:userId')
-  getPhotosByUserId(@Param('userId') userId: string) {
-    return this.photosService.getUserPhotos(userId);
+  getPhotosByUserId(
+    @Param('userId') userId: string,
+    @CurrentUser() currentUser: UserJwtType,
+  ) {
+    return this.photosService.getUserPhotos(userId ?? currentUser.id);
   }
 
   @Patch('upload_avatar')
@@ -102,7 +100,10 @@ export class PhotosController {
       throw new BadRequestException('User not found');
     }
 
-    const avatarUrl = await this.cloudinaryService.uploadProfilePhoto(file, user.id);
+    const avatarUrl = await this.cloudinaryService.uploadProfilePhoto(
+      file,
+      user.id,
+    );
 
     await this.photosService.addPhoto(user.id, avatarUrl.url, description);
 
@@ -133,8 +134,6 @@ export class PhotosController {
   ) {
     return this.photosService.likePhoto(photoId, user.id);
   }
-
-
 
   @Post('comment/:photoId')
   @HttpCode(HttpStatus.CREATED)
