@@ -1,5 +1,6 @@
-"use client"
-import { FiSend } from 'react-icons/fi';
+"use client";
+
+import { FiLoader, FiSend } from "react-icons/fi";
 
 interface PhotoCommentInputProps {
   value: string;
@@ -15,27 +16,35 @@ export function SharedPhotoCommentInput({
   isPending,
 }: PhotoCommentInputProps) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter" && !e.shiftKey && value.trim() && !isPending) {
+      e.preventDefault();
       onSubmit();
     }
   };
 
   return (
-    <div className="p-4 flex items-center gap-2.5">
+    <div className="p-4 border-t border-white/[0.07] flex items-center gap-2.5 bg-[#121318]">
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKeyDown}
+        disabled={isPending}
+        maxLength={500}
         placeholder="Написать комментарий..."
-        className="flex-1 bg-white/[0.05] border border-white/10 rounded-full px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-amber-400/25 focus:border-amber-400/40 transition"
+        className="flex-1 min-w-0 min-h-[40px] bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500/50 transition disabled:opacity-60"
       />
       <button
+        type="button"
         onClick={onSubmit}
         disabled={!value.trim() || isPending}
         aria-label="Отправить комментарий"
-        className="p-2.5 rounded-full bg-[#F2EFEA] text-[#131316] hover:bg-white transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#F2EFEA] shadow-sm"
+        className="w-10 h-10 rounded-xl bg-white text-gray-950 hover:bg-gray-100 transition flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
       >
-        <FiSend className="w-4 h-4" />
+        {isPending ? (
+          <FiLoader className="w-4 h-4 animate-spin" />
+        ) : (
+          <FiSend className="w-4 h-4" />
+        )}
       </button>
     </div>
   );

@@ -10,34 +10,25 @@ import {
 } from "react-icons/fi";
 import {
   useDeleteIdea,
-  useRateIdea,
+  useRateProjectIdea,
   useRemoveIdeaRating,
 } from "@/api/ideas/ideas.hooks";
 import type { IdeaProject } from "@/api/ideas/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { IdeaComments } from "./IdeaComments";
 import { StarRating } from "./StarRating";
+import { formatDate } from "@/helpers/helpers";
 
 interface IdeaCardProps {
   idea: IdeaProject;
   onEdit: (idea: IdeaProject) => void;
 }
 
-const formatDate = (iso: string) => {
-  try {
-    return new Intl.DateTimeFormat("ru-RU", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(iso));
-  } catch {
-    return "";
-  }
-};
+
 
 export const IdeaCard = ({ idea, onEdit }: IdeaCardProps) => {
   const { user } = useAppUserData();
-  const rateIdea = useRateIdea();
+  const rateIdea = useRateProjectIdea();
   const removeRating = useRemoveIdeaRating();
   const deleteIdea = useDeleteIdea();
 
@@ -53,7 +44,7 @@ export const IdeaCard = ({ idea, onEdit }: IdeaCardProps) => {
       {/* Optional Cover Image */}
       {idea.imageUrl && !imageError && (
         <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden bg-black/30 border border-white/[0.06]">
-          <img
+          <Image
             src={idea.imageUrl}
             alt={idea.title}
             referrerPolicy="no-referrer"

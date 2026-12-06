@@ -1,53 +1,122 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react";
-import { FiX } from "react-icons/fi";
-
-import { SharedPhotoCommentInput } from "./SharedPhotoCommentInput";
-import { SharedPhotoLikes } from "./SharedPhotoLikes";
-import { SharedPhotoDescription } from "./SharedPhotoDescription";
-import { SharedPhotoCommentsList } from "./SharedPhotoCommentsList";
-import { ShredPhotoImage } from "./SharedPhotoImage";
-
-import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { useCallback, useEffect, useId, useState } from "react";
 import { PhotoResponse } from "@/api/photos/types";
-import { useCreateComment, useDeleteComment, useDeletePhoto, useLikePhoto, useUpdateComment, useUpdatePhotoDescription } from "@/api/photos/photos.hooks";
+import {
+  useCreateComment,
+  useDeleteComment,
+  useDeletePhoto,
+  useLikePhoto,
+  useUpdateComment,
+  useUpdatePhotoDescription,
+} from "@/api/photos/photos.hooks";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { SharedPhotoCommentInput } from "./SharedPhotoCommentInput";
+import { SharedPhotoCommentsList } from "./SharedPhotoCommentsList";
+import { SharedPhotoDescription } from "./SharedPhotoDescription";
+import { SharedPhotoImage } from "./SharedPhotoImage";
+import { SharedPhotoLikes } from "./SharedPhotoLikes";
 
 export function SelectedPhotoModal({
   selectedPhoto,
+  photos,
+  onSelectPhoto,
   onClose,
 }: {
   selectedPhoto: PhotoResponse;
+  photos?: PhotoResponse[];
+  onSelectPhoto?: (photo: PhotoResponse) => void;
   onClose: () => void;
 }) {
-  
   const { user } = useAppUserData();
+  const titleId = useId();
 
   const onUpdateComment = useUpdateComment();
   const onDeleteComment = useDeleteComment();
   const deletePhoto = useDeletePhoto();
-
   const likePhoto = useLikePhoto();
   const addComment = useCreateComment();
   const updateDescription = useUpdatePhotoDescription();
+
   const [localPhoto, setLocalPhoto] = useState<PhotoResponse>(selectedPhoto);
   const [commentText, setCommentText] = useState("");
   const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [descriptionDraft, setDescriptionDraft] = useState(
     selectedPhoto.discription || "",
   );
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   useEffect(() => {
     setLocalPhoto(selectedPhoto);
+    if (!isEditingDescription) {
+      setDescriptionDraft(selectedPhoto.discription || "");
+    }
+  }, [selectedPhoto, isEditingDescription]);
+
+  useEffect(() => {
     setDescriptionDraft(selectedPhoto.discription || "");
-  }, [selectedPhoto]);
+    setIsEditingDescription(false);
+    setCommentText("");
+    setConfirmDeleteOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPhoto.id]);
+
+  const currentIndex = photos
+    ? photos.findIndex((p) => p.id === localPhoto.id)
+    : -1;
+  const hasPrev = Boolean(photos && onSelectPhoto && currentIndex > 0);
+  const hasNext = Boolean(
+    photos &&
+    onSelectPhoto &&
+    currentIndex >= 0 &&
+    currentIndex < photos.length - 1,
+  );
+
+  const goPrev = useCallback(() => {
+    if (hasPrev && photos && onSelectPhoto) {
+      onSelectPhoto(photos[currentIndex - 1]);
+    }
+  }, [hasPrev, photos, onSelectPhoto, currentIndex]);
+
+  const goNext = useCallback(() => {
+    if (hasNext && photos && onSelectPhoto) {
+      onSelectPhoto(photos[currentIndex + 1]);
+    }
+  }, [hasNext, photos, onSelectPhoto, currentIndex]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (confirmDeleteOpen) {
+          if (!deletePhoto.isPending) setConfirmDeleteOpen(false);
+          return;
+        }
+        onClose();
+        return;
+      }
+
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const isTyping = tag === "INPUT" || tag === "TEXTAREA";
+      if (isTyping || confirmDeleteOpen) return;
+
+      if (e.key === "ArrowLeft") {
+        goPrev();
+      } else if (e.key === "ArrowRight") {
+        goNext();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [confirmDeleteOpen, deletePhoto.isPending, goNext, goPrev, onClose]);
 
   const isLiked = localPhoto.likes.some((like) => like.user.id === user.id);
   const likesCount = localPhoto.likes.length;
-  const isOwnPhoto = selectedPhoto.userId === user.id;
+  const commentsCount = localPhoto.comments?.length ?? 0;
+  const isOwnPhoto = localPhoto.userId === user.id;
 
   const handleLike = async () => {
-    const likedPhoto = await likePhoto.mutateAsync(selectedPhoto.id);
+    const likedPhoto = await likePhoto.mutateAsync(localPhoto.id);
     setLocalPhoto(likedPhoto);
   };
 
@@ -56,18 +125,17 @@ export function SelectedPhotoModal({
     if (!content) return;
 
     const commentAddedPhoto = await addComment.mutateAsync({
-      photoId: selectedPhoto.id,
+      photoId: localPhoto.id,
       content,
     });
 
     setLocalPhoto(commentAddedPhoto);
-
     setCommentText("");
   };
 
   const handleSaveDescription = async () => {
     const descriptionUpdatedPhoto = await updateDescription.mutateAsync({
-      photoId: selectedPhoto.id,
+      photoId: localPhoto.id,
       description: descriptionDraft.trim(),
     });
 
@@ -80,18 +148,12 @@ export function SelectedPhotoModal({
     setLocalPhoto(commentDeletedPhoto);
   };
 
-  const onHandleCommentUpdate = async (photoId: string, content: string) => {
+  const onHandleCommentUpdate = async (commentId: string, content: string) => {
     const commentUpdatePhoto = await onUpdateComment.mutateAsync({
-      photoId: photoId.trim(),
+      photoId: commentId.trim(),
       content,
     });
     setLocalPhoto(commentUpdatePhoto);
-  };
-
-  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-
-  const handlePhotoDelete = () => {
-    setConfirmDeleteOpen(true);
   };
 
   const confirmPhotoDelete = async () => {
@@ -101,25 +163,33 @@ export function SelectedPhotoModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#08080a]/80 backdrop-blur-md p-2 sm:p-4 animate-[fadeIn_0.2s_ease-out]">
-      <div className="card-modal overflow-hidden p-0 relative w-full max-w-5xl h-[92vh] sm:h-[88vh] flex flex-col md:flex-row animate-[scaleIn_0.25s_cubic-bezier(0.16,1,0.3,1)]">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Закрыть"
-          className="absolute top-2.5 right-2.5 z-10 p-2.5 rounded-full bg-black/50 hover:bg-black/75 text-white/85 hover:text-white backdrop-blur-sm border border-white/10 transition-all duration-200"
-        >
-          <FiX className="w-4 h-4" />
-        </button>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#08080a]/85 backdrop-blur-md p-2 sm:p-5"
+    >
+      <span id={titleId} className="sr-only">
+        Просмотр фотографии
+      </span>
 
-        <ShredPhotoImage
-          onHandlePhotoDelete={handlePhotoDelete}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-7xl h-[92vh] sm:h-[86vh] rounded-2xl border border-white/10 bg-[#121318] shadow-2xl overflow-hidden flex flex-col md:flex-row animate-fade-zoom"
+      >
+        <SharedPhotoImage
+          onHandlePhotoDelete={() => setConfirmDeleteOpen(true)}
           url={localPhoto.url}
-          alt="фото"
+          alt={localPhoto.discription || "Фотография"}
           canDelete={isOwnPhoto}
+          currentIndex={currentIndex >= 0 ? currentIndex : undefined}
+          totalCount={photos?.length}
+          onPrev={hasPrev ? goPrev : undefined}
+          onNext={hasNext ? goNext : undefined}
         />
 
-        <div className="flex-1 flex flex-col min-h-0 border-t md:border-t-0 md:border-l border-white/[0.06]">
+        <div className=" w-full flex flex-col overflow-hidden border-t md:border-t-0 md:border-l border-white/[0.07]">
           <SharedPhotoDescription
             photo={localPhoto}
             isOwnPhoto={isOwnPhoto}
@@ -138,6 +208,7 @@ export function SelectedPhotoModal({
           <SharedPhotoLikes
             isLiked={isLiked}
             likesCount={likesCount}
+            commentsCount={commentsCount}
             onLike={handleLike}
             isPending={likePhoto.isPending}
           />
@@ -159,28 +230,33 @@ export function SelectedPhotoModal({
 
       {confirmDeleteOpen && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
-          onClick={() => !deletePhoto.isPending && setConfirmDeleteOpen(false)}
+          role="alertdialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!deletePhoto.isPending) setConfirmDeleteOpen(false);
+          }}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-gray-800 bg-gray-900 p-5 space-y-4"
+            className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#121318] p-5 sm:p-6 space-y-4 shadow-2xl animate-fade-zoom"
             onClick={(e) => e.stopPropagation()}
           >
-            <div>
+            <div className="space-y-1.5">
               <h3 className="text-base font-semibold text-white">
                 Удалить фотографию?
               </h3>
-              <p className="text-sm text-gray-400 mt-1">
+              <p className="text-sm text-gray-400 leading-relaxed">
                 Фотография и все комментарии к ней будут удалены без возможности
                 восстановления.
               </p>
             </div>
-            <div className="flex flex-col-reverse sm:flex-row gap-2.5">
+            <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => setConfirmDeleteOpen(false)}
                 disabled={deletePhoto.isPending}
-                className="flex-1 py-2.5 px-4 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm font-medium text-gray-200 transition disabled:opacity-50"
+                className="min-h-[42px] sm:min-h-[40px] sm:flex-1 px-4 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-sm font-medium text-gray-200 transition cursor-pointer disabled:opacity-50"
               >
                 Отмена
               </button>
@@ -188,7 +264,7 @@ export function SelectedPhotoModal({
                 type="button"
                 onClick={confirmPhotoDelete}
                 disabled={deletePhoto.isPending}
-                className="flex-1 py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-sm font-medium text-white transition disabled:opacity-50"
+                className="min-h-[42px] sm:min-h-[40px] sm:flex-1 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-medium text-white transition cursor-pointer disabled:opacity-50"
               >
                 {deletePhoto.isPending ? "Удаление..." : "Удалить"}
               </button>

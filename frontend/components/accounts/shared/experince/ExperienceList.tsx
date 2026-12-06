@@ -1,20 +1,16 @@
 "use client";
-import { Pagination } from "@/components/ui/Pagination";
 
 import { useEffect, useMemo, useRef } from "react";
-
+import { Pagination } from "@/components/ui/Pagination";
 import { usePagination } from "@/hooks/usePagination";
-import { UserExperienceType } from "./types";
 import { ExperienceCard } from "./ExperienceCard";
-
+import { UserExperienceType } from "./types";
 
 interface ExperienceListProps {
   experiences: UserExperienceType[];
   onEdit?: (exp: UserExperienceType, id: string) => void;
   onDelete?: (id: string) => void;
 }
-
-
 
 const PAGE_SIZE = 3;
 
@@ -25,9 +21,8 @@ export const ExperienceList = ({
 }: ExperienceListProps) => {
   const listRef = useRef<HTMLUListElement>(null);
 
-  const pagination = usePagination({ initialLimit: PAGE_SIZE });
   const { page, limit, totalPages, goToPage, setTotalItems, resetPage } =
-    pagination;
+    usePagination({ initialLimit: PAGE_SIZE });
 
   useEffect(() => {
     setTotalItems(experiences.length);
@@ -49,10 +44,9 @@ export const ExperienceList = ({
 
   return (
     <section>
-      {/* ============ Список текущей страницы ============ */}
       <ul ref={listRef} className="space-y-3 scroll-mt-4">
-        {visible.map((exp) => (
-          <li key={exp.id}>
+        {visible.map((exp, index) => (
+          <li key={exp.id ?? `${exp.companyName}-${exp.startDate}-${index}`}>
             <ExperienceCard
               experience={exp}
               onEdit={onEdit}
@@ -62,7 +56,6 @@ export const ExperienceList = ({
         ))}
       </ul>
 
-      {/* ============ Пагинация ============ */}
       {totalPages > 1 && (
         <div className="flex justify-center">
           <Pagination

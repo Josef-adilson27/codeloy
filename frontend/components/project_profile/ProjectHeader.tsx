@@ -18,7 +18,8 @@ import {
   FiPauseCircle,
   FiStar,
 } from "react-icons/fi";
-import { formatRuDate, safeHttpHref, STATUS_META } from "../accounts/user/utils";
+import { formatRuDate, safeHttpHref, STATUS_META } from "../accounts/shared/utils";
+
 
 interface ProjectHeaderProps {
   project: Project;

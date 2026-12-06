@@ -2,35 +2,40 @@
 
 import { useMemo, useState } from "react";
 import { FaEye, FaPlus, FaThumbsUp, FaVideo } from "react-icons/fa6";
-import type { VideoFilterValue } from "./constants";
-import { VideoCard_shared } from "./VideoCard_shared";
-import { VideoFilters_shared } from "./VideoFilters_shared";
-import { VideoPlayerModal_shared } from "./VideoPlayerModa_shared";
-import { countByType, formatViews } from "./utils";
+import { toast } from "sonner";
+import { User } from "@/api/auth/types";
 import { YouTubeVideoResponse } from "@/api/youTube_api/types";
-import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
   useDeleteUserVideo,
   useGetUserVideos,
   useUpdateUserVideo,
 } from "@/api/youTube_api/youTube.hooks";
-import { useModal } from "@/contexts/ModalContext";
 import ModalWrapper from "@/components/modals/ModalWrapper";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { ProfileSectionWrapper_shared } from "@/components/accounts/shared/ProfileSectionWrapper_shared";
-import { toast } from "sonner";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { useModal } from "@/contexts/ModalContext";
+import { ProfileEmptyState } from "../layout/ProfileEmptyState";
+import { ProfileSection } from "../layout/ProfileSection";
+import { VideoCard_shared } from "./VideoCard_shared";
+import { VideoFilters_shared } from "./VideoFilters_shared";
+import { VideoPlayerModal_shared } from "./VideoPlayerModal_shared";
+import type { VideoFilterValue } from "./constants";
+import { countByType, formatViews } from "./utils";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
+import { ProfileErrorState } from "../layout/ProfileErrorState";
 
-import { User } from "@/api/auth/types";
 
-const EMPTY_VIDEOS: YouTubeVideoResponse[] = [];
-
-export const UserVideos_shared = ({ user }: { user: User }) => {
-
+//  если user не передан то берется текущий  user 
+export const VideosSection_shared = ({ user }: { user?: User }) => {
   const { user: currentUser } = useAppUserData();
-  const targetUserId = currentUser.id;
-  const isOwner = Boolean(user?.id && targetUserId === user.id);
 
-  const videos = user.userYoutubeVideo ?? EMPTY_VIDEOS;
+  const isOwner = Boolean(!user);
+
+  const {
+    data: videos = [],
+    error,
+    isLoading,
+  } = useGetUserVideos(user?.id ?? currentUser.id);
 
   const deleteVideo = useDeleteUserVideo();
   const updateVideo = useUpdateUserVideo();
@@ -110,53 +115,37 @@ export const UserVideos_shared = ({ user }: { user: User }) => {
 
   return (
     <div id="user-videos">
-      <ProfileSectionWrapper_shared
+      <ProfileSection
         title="Видеопортфолио"
         subtitle="Mock-интервью, разборы задач, доклады и демонстрации проектов"
         icon={FaVideo}
         headerAction={headerAction}
       >
-        {videos.length === 0 ? (
-          <div className="flex flex-col items-center text-center gap-3 py-10 px-4 rounded-xl border border-dashed border-gray-800 bg-gray-900/30">
-            <div className="w-12 h-12 rounded-full bg-gray-800/70 flex items-center justify-center">
-              <FaVideo className="w-5 h-5 text-gray-500" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-gray-200">
-                Видео пока не добавлены
-              </p>
-              <p className="text-xs text-gray-500 mt-1 max-w-sm">
-                {isOwner
-                  ? "Добавьте mock-интервью, разборы задач или выступления: так командам проще оценить ваши навыки"
-                  : "Пользователь ещё не добавил видео"}
-              </p>
-            </div>
-            {isOwner && (
-              <PrimaryButton
-                type="button"
-                variant="primary"
-                onClick={openAdd}
-                className="mt-1"
-              >
-                <FaPlus className="w-3 h-3" />
-                Добавить первое видео
-              </PrimaryButton>
-            )}
-          </div>
+        {" "}
+        {isLoading ? (
+          <SkeletonFactory type="account.videos" />
+        ) : videos.length === 0 ? (
+          <ProfileEmptyState
+            icon={FaVideo}
+            title="Видео пока не добавлены"
+            subtitle={
+              isOwner
+                ? "Добавьте mock-интервью, разборы задач или выступления: так командам проще оценить ваши навыки"
+                : "Пользователь ещё не добавил видео"
+            }
+          />
         ) : (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400 tabular-nums">
-                <span>{videos.length} видео</span>
-                <span className="flex items-center gap-1.5">
-                  <FaEye className="w-3 h-3 text-gray-500" />
-                  {formatViews(totalViews)}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <FaThumbsUp className="w-3 h-3 text-gray-500" />
-                  {formatViews(totalLikes)}
-                </span>
-              </div>
+            <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400 tabular-nums">
+              <span>{videos.length} видео</span>
+              <span className="flex items-center gap-1.5">
+                <FaEye className="w-3 h-3 text-gray-500" />
+                {formatViews(totalViews)}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <FaThumbsUp className="w-3 h-3 text-gray-500" />
+                {formatViews(totalLikes)}
+              </span>
             </div>
 
             <VideoFilters_shared
@@ -183,7 +172,7 @@ export const UserVideos_shared = ({ user }: { user: User }) => {
             </div>
           </div>
         )}
-      </ProfileSectionWrapper_shared>
+      </ProfileSection>
 
       {activeVideo && (
         <VideoPlayerModal_shared

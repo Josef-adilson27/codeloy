@@ -1,26 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { ProfileSectionWrapper_shared } from "@/components/accounts/shared/ProfileSectionWrapper_shared";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { FiCheck, FiEdit2, FiUser, FiX } from "react-icons/fi";
+import { toast } from "sonner";
+import { useUpdateUserProfile } from "@/api/user/user.hooks";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { PrimaryInput } from "@/components/ui/PrimaryInput";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
   ProfileFormValues,
   profileUpdateSchema,
 } from "@/schemas/upadateUser.shema";
-import { useUpdateUserProfile } from "@/api/user/user.hooks";
-import {
-  FiCheck,
-  FiEdit2,
-  FiExternalLink,
-  FiGithub,
-  FiUser,
-  FiX,
-} from "react-icons/fi";
-import { useAppUserData } from "@/contexts/AppUserDataContext";
-import { toast } from "sonner";
+import { ProfileSection } from "../shared/layout/ProfileSection";
+import { ProfileAboutView } from "../shared/sections/ProfileAboutView";
+import { formatListDisplay } from "../shared/utils";
 
 const LEVEL_OPTIONS: { value: string; label: string }[] = [
   { value: "JUNIOR", label: "Junior" },
@@ -29,25 +24,15 @@ const LEVEL_OPTIONS: { value: string; label: string }[] = [
   { value: "LEAD", label: "Lead" },
 ];
 
-const splitList = (value?: string | null): string[] =>
-  (value ?? "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-
-const formatListDisplay = (value?: string | string[] | null): string => {
-  if (Array.isArray(value)) return value.filter(Boolean).join(", ");
-  if (typeof value === "string") return value;
-  return "";
-};
-
 const toNumericExperience = (value?: string | number | null): number => {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const toDefaults = (user: ReturnType<typeof useAppUserData>["user"]): ProfileFormValues => ({
+const toDefaults = (
+  user: ReturnType<typeof useAppUserData>["user"],
+): ProfileFormValues => ({
   name: user.name ?? "",
   github: user.github ?? "",
   bio: user.bio ?? "",
@@ -61,7 +46,7 @@ const toDefaults = (user: ReturnType<typeof useAppUserData>["user"]): ProfileFor
   specialization: user.specialization ?? "",
 });
 
-export const AccountAboutContainer = () => {
+export const AccountAboutSection = () => {
   const { user } = useAppUserData();
   const [isEditing, setIsEditing] = useState(false);
   const updateUserProfile = useUpdateUserProfile();
@@ -128,127 +113,15 @@ export const AccountAboutContainer = () => {
     </PrimaryButton>
   ) : null;
 
-  const languagesDisplay = formatListDisplay(user.languages);
-  const techStackDisplay = formatListDisplay(user.techStack);
-
   return (
-    <ProfileSectionWrapper_shared
+    <ProfileSection
       title="Основная информация"
       subtitle="Публичные сведения, которые видят команды и участники"
       icon={FiUser}
       headerAction={headerAction}
     >
       {!isEditing ? (
-        <div className="space-y-5">
-          {user.bio?.trim() && (
-            <div className="p-3.5 rounded-lg bg-gray-900/50 border border-gray-800/80">
-              <p className="text-xs font-medium text-gray-500 mb-1">О себе</p>
-              <p className="text-sm text-gray-200 whitespace-pre-line leading-relaxed">
-                {user.bio}
-              </p>
-            </div>
-          )}
-
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-            <div>
-              <dt className="text-xs text-gray-500">Имя и фамилия</dt>
-              <dd className="text-sm text-white font-medium mt-0.5 break-words">
-                {user.name || "—"}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="text-xs text-gray-500">Специализация</dt>
-              <dd className="text-sm text-white font-medium mt-0.5 break-words">
-                {user.specialization || "—"}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="text-xs text-gray-500">Уровень</dt>
-              <dd className="text-sm text-white font-medium mt-0.5">
-                {user.level || "—"}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="text-xs text-gray-500">Опыт работы</dt>
-              <dd className="text-sm text-white font-medium mt-0.5 tabular-nums">
-                {user.experience !== undefined && user.experience !== null && user.experience !== ""
-                  ? `${user.experience} лет`
-                  : "—"}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="text-xs text-gray-500">Местоположение</dt>
-              <dd className="text-sm text-white font-medium mt-0.5 break-words">
-                {user.location || "—"}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="text-xs text-gray-500">Возраст</dt>
-              <dd className="text-sm text-white font-medium mt-0.5 tabular-nums">
-                {user.age || "—"}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="text-xs text-gray-500">GitHub</dt>
-              <dd className="text-sm mt-0.5 break-all">
-                {user.github ? (
-                  <a
-                    href={user.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 transition-colors"
-                  >
-                    <FiGithub className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate max-w-[240px]">{user.github}</span>
-                  </a>
-                ) : (
-                  <span className="text-gray-500">—</span>
-                )}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="text-xs text-gray-500">Веб-сайт</dt>
-              <dd className="text-sm mt-0.5 break-all">
-                {user.myWebSite ? (
-                  <a
-                    href={user.myWebSite}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 transition-colors"
-                  >
-                    <FiExternalLink className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate max-w-[240px]">
-                      {user.myWebSite}
-                    </span>
-                  </a>
-                ) : (
-                  <span className="text-gray-500">—</span>
-                )}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="text-xs text-gray-500">Языки</dt>
-              <dd className="text-sm text-white font-medium mt-0.5">
-                {languagesDisplay || "—"}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="text-xs text-gray-500">Стек</dt>
-              <dd className="text-sm text-white font-medium mt-0.5">
-                {techStackDisplay || "—"}
-              </dd>
-            </div>
-          </dl>
-        </div>
+        <ProfileAboutView user={user} />
       ) : (
         <form onSubmit={handleSubmit(onSave)} className="space-y-4" noValidate>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -384,7 +257,6 @@ export const AccountAboutContainer = () => {
           </div>
         </form>
       )}
-    </ProfileSectionWrapper_shared>
+    </ProfileSection>
   );
 };
-

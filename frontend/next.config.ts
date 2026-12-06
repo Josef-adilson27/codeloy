@@ -9,13 +9,19 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/**",
       },
-       {
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
         protocol: "https",
         hostname: "res.cloudinary.com",
         port: "",
         pathname: "/**",
       },
-            {
+      {
         protocol: "https",
         hostname: "img.youtube.com",
         port: "",
@@ -33,17 +39,17 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/**",
       },
-     {
-        protocol: 'https',
-        hostname: 'api.dicebear.com',
-        port: '',
-        pathname: '/**',
+      {
+        protocol: "https",
+        hostname: "api.dicebear.com",
+        port: "",
+        pathname: "/**",
       },
       {
-        protocol: 'https',
-        hostname: '**.dicebear.com',
-        port: '',
-        pathname: '/**',
+        protocol: "https",
+        hostname: "**.dicebear.com",
+        port: "",
+        pathname: "/**",
       },
       {
         protocol: "https",
@@ -59,7 +65,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-
 };
 
 export default nextConfig;

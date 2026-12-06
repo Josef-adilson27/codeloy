@@ -1,50 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { FiCheck, FiEdit2, FiX } from "react-icons/fi";
+import { LuGraduationCap } from "react-icons/lu";
+import { toast } from "sonner";
+import { useUpdateUserProfile } from "@/api/user/user.hooks";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { ProfileSectionWrapper_shared } from "@/components/accounts/shared/ProfileSectionWrapper_shared";
 import { PrimaryInput } from "@/components/ui/PrimaryInput";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
   EducationFormValues,
   educationSchema,
 } from "@/schemas/education.schema";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useUpdateUserProfile } from "@/api/user/user.hooks";
-import { FiCheck, FiEdit2, FiX } from "react-icons/fi";
-import { LuGraduationCap } from "react-icons/lu";
-import { useAppUserData } from "@/contexts/AppUserDataContext";
-import { toast } from "sonner";
-
-const EMPTY_EDUCATION: EducationFormValues = {
-  institution: "",
-  specialization: "",
-  degree: "",
-  fieldOfStudy: "",
-  startDate: "",
-  endDate: "",
-  grade: "",
-  description: "",
-  graduated: false,
-  isCurrent: false,
-};
-
-const toEducationValues = (edu: unknown): EducationFormValues => {
-  if (!edu || typeof edu !== "object") return EMPTY_EDUCATION;
-  const e = edu as Partial<EducationFormValues>;
-  return {
-    institution: e.institution ?? "",
-    specialization: e.specialization ?? "",
-    degree: e.degree ?? "",
-    fieldOfStudy: e.fieldOfStudy ?? "",
-    startDate: e.startDate ? String(e.startDate).split("T")[0] : "",
-    endDate: e.endDate ? String(e.endDate).split("T")[0] : "",
-    grade: e.grade ?? "",
-    description: e.description ?? "",
-    graduated: Boolean(e.graduated),
-    isCurrent: Boolean(e.isCurrent),
-  };
-};
+import { ProfileEmptyState } from "../shared/layout/ProfileEmptyState";
+import { ProfileSection } from "../shared/layout/ProfileSection";
+import { ProfileEducationView } from "../shared/sections/ProfileEducationView";
+import { hasEducationData, toEducationValues } from "../shared/utils";
 
 export const AccountEducationSection = () => {
   const { user } = useAppUserData();
@@ -52,12 +25,7 @@ export const AccountEducationSection = () => {
   const [isEditing, setIsEditing] = useState(false);
 
   const educationValues = toEducationValues(user.education);
-  const hasEducation = Boolean(
-    educationValues.institution ||
-      educationValues.specialization ||
-      educationValues.degree ||
-      educationValues.fieldOfStudy,
-  );
+  const hasEducation = hasEducationData(user.education);
 
   const {
     register,
@@ -67,7 +35,7 @@ export const AccountEducationSection = () => {
     setValue,
     reset,
   } = useForm<EducationFormValues>({
-    resolver: zodResolver(educationSchema) ,
+    resolver: zodResolver(educationSchema),
     mode: "onChange",
     defaultValues: educationValues,
   });
@@ -90,9 +58,7 @@ export const AccountEducationSection = () => {
 
   const onSave = async (data: EducationFormValues) => {
     try {
-      await updateUserProfile.mutateAsync({
-        education: data ,
-      });
+      await updateUserProfile.mutateAsync({ education: data });
       toast.success("Данные об образовании обновлены");
       setIsEditing(false);
     } catch {
@@ -118,7 +84,7 @@ export const AccountEducationSection = () => {
   ) : null;
 
   return (
-    <ProfileSectionWrapper_shared
+    <ProfileSection
       title="Образование"
       subtitle="Вуз, направление подготовки и сроки обучения"
       icon={LuGraduationCap}
@@ -126,86 +92,22 @@ export const AccountEducationSection = () => {
     >
       {!isEditing ? (
         hasEducation ? (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h4 className="text-base font-semibold text-white">
-                  {educationValues.institution || "Учебное заведение не указано"}
-                </h4>
-                {(educationValues.degree || educationValues.specialization) && (
-                  <p className="text-sm text-gray-300 mt-0.5">
-                    {[educationValues.degree, educationValues.specialization]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                )}
-              </div>
-              {educationValues.isCurrent ? (
-                <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  Учусь сейчас
-                </span>
-              ) : (
-                educationValues.graduated && (
-                  <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-500/15 text-blue-400 border border-blue-500/30">
-                    Окончил
-                  </span>
-                )
-              )}
-            </div>
-
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pt-3 border-t border-gray-800/80">
-              <div>
-                <dt className="text-xs text-gray-500">Направление</dt>
-                <dd className="text-sm text-gray-200 mt-0.5">
-                  {educationValues.fieldOfStudy || "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-gray-500">Период</dt>
-                <dd className="text-sm text-gray-200 mt-0.5 tabular-nums">
-                  {educationValues.startDate || "—"}
-                  {" — "}
-                  {educationValues.isCurrent
-                    ? "по настоящее время"
-                    : educationValues.endDate || "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-gray-500">Средний балл</dt>
-                <dd className="text-sm text-gray-200 mt-0.5 tabular-nums">
-                  {educationValues.grade || "—"}
-                </dd>
-              </div>
-            </dl>
-
-            {educationValues.description && (
-              <div className="pt-3 border-t border-gray-800/80">
-                <p className="text-xs text-gray-500 mb-1">Описание</p>
-                <p className="text-sm text-gray-300 whitespace-pre-line">
-                  {educationValues.description}
-                </p>
-              </div>
-            )}
-          </div>
+          <ProfileEducationView education={educationValues} />
         ) : (
-          <div className="flex flex-col items-center text-center py-8 px-4 rounded-xl border border-dashed border-gray-800 bg-gray-900/30">
-            <div className="w-11 h-11 rounded-full bg-gray-800/80 flex items-center justify-center mb-3">
-              <LuGraduationCap className="w-5 h-5 text-gray-400" />
-            </div>
-            <p className="text-sm font-medium text-gray-200">
-              Образование пока не указано
-            </p>
-            <p className="text-xs text-gray-500 mt-1 max-w-xs mb-4">
-              Укажите университет, степень и направление подготовки
-            </p>
-            <PrimaryButton
-              type="button"
-              variant="primary"
-              onClick={() => setIsEditing(true)}
-            >
-              Добавить образование
-            </PrimaryButton>
-          </div>
+          <ProfileEmptyState
+            icon={LuGraduationCap}
+            title="Образование пока не указано"
+            subtitle="Укажите университет, степень и направление подготовки"
+            action={
+              <PrimaryButton
+                type="button"
+                variant="primary"
+                onClick={() => setIsEditing(true)}
+              >
+                Добавить образование
+              </PrimaryButton>
+            }
+          />
         )
       ) : (
         <form onSubmit={handleSubmit(onSave)} className="space-y-4" noValidate>
@@ -328,6 +230,6 @@ export const AccountEducationSection = () => {
           </div>
         </form>
       )}
-    </ProfileSectionWrapper_shared>
+    </ProfileSection>
   );
 };

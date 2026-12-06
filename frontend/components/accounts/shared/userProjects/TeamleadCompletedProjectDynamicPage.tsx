@@ -18,7 +18,7 @@ import {
   FiUsers,
 } from "react-icons/fi";
 import { CompletedProjectHero, EmptyFeedbackNotice, MetricTile, ProjectSection, ReviewItemCard, TextNoteBlock } from "./CompleteProjectShared";
-import { formatRuDate } from "../../user/utils";
+import { formatRuDate } from "../utils";
 
 
 const LEVEL_LABELS: Record<string, string> = {

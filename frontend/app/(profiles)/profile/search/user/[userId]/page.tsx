@@ -3,7 +3,7 @@ import { useParams } from "next/navigation";
 import { useGetUserById } from "@/api/user/user.hooks";
 import UserAccountPageSkeleton from "@/components/skeletons/UserAccountPageSkeleton";
 import { ErrorDisplay } from "@/components/common/ErrorDisplay";
-import { UserProfilMainContainer } from "@/components/accounts/user/User_profile_main_container";
+import { UserProfileMainContainer } from "@/components/accounts/user/User_profile_main_container";
 
 export default function Page() {
   const params = useParams();
@@ -23,5 +23,5 @@ export default function Page() {
       </div>
     );
   }
-  return <UserProfilMainContainer user={user} />;
+  return <UserProfileMainContainer user={user} />;
 }

@@ -14,7 +14,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useDebounce } from "@/hooks/data/useDebounce";
-import { ArticleCard } from "../accounts/shared/articles/ArticleCard_shared";
+import { ArticleCard } from "../accounts/shared/articles/ArticleCard";
 import { ArticleFormModal } from "../modals/ArticleFormModal";
 import { ArticlesFilters } from "./ArticlesFilters";
 import { pluralizeRu } from "./constants";
@@ -225,7 +225,6 @@ export const ArticlesContainer = () => {
               key={article.id}
               article={article}
               onEdit={openEditModal}
-              onTagClick={addCustomTag}
             />
           ))}
         </div>

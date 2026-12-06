@@ -30,8 +30,8 @@ const ProjectPage = ({ params }: PageProps) => {
 
   return (
     <SearchingProjectContainer
-      project={project.project}
-      participants={project.project.participants}
+      project={project}
+      participants={project.participants}
     />
   );
 

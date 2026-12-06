@@ -9,7 +9,7 @@ class YouTubeApi {
     this.baseApi = baseApi;
   }
 
-  getUserVideos = async (userId: string): Promise<YouTubeVideoResponse[]> => {
+  getUserVideos = async (userId?: string): Promise<YouTubeVideoResponse[]> => {
     return this.baseApi.request(`/api/youTubeVideo/${userId}`, {
       method: "GET",
     });

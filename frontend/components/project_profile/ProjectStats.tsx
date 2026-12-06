@@ -6,8 +6,9 @@ import {
   FiTarget,
   FiUsers,
 } from "react-icons/fi";
+import { formatRuDate } from "../accounts/shared/utils";
 
-import { formatRuDate } from "../accounts/user/utils";
+
 
 interface ProjectStatsProps {
   project: Project;

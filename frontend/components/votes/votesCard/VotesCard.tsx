@@ -1,17 +1,8 @@
 // components/bounty/BountyCard.tsx
 "use client";
 
-import { useRef, useState } from "react";
-import {
-  FiUsers,
-  FiClock,
-  FiUserPlus,
-  FiCheckCircle,
-  FiAlertTriangle,
-  FiTrendingUp,
-} from "react-icons/fi";
+import {  useState } from "react";
 
-import ForCertainRole from "../../common/ForCertainRole";
 
 import { VotingProject } from "@/api/project-votes_api/types/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
@@ -19,7 +10,6 @@ import { useModal } from "@/contexts/ModalContext";
 import {
   useGiveVote,
   useLeaveProjectByInitator,
-  useLeaveProjectByTemlead,
   useRemoveVote,
   useRestoreProjectFromArchive,
   useTakeProjectByInitator,
@@ -28,8 +18,6 @@ import {
 
 import { ActionButtons } from "./ActionButtons";
 import { ParticipantsList } from "./ParticipantsList";
-
-import TechStackList from "@/components/user_profile/TechStackList";
 import { AuthorInfo } from "./AuthorInfo";
 import { ProjectDescription } from "./ProjectDescription";
 import {
@@ -38,6 +26,7 @@ import {
   useVotingProjectCommentsById,
 } from "@/api/project-votes_api/chat/project_votes_comments.hooks";
 import { ProjectComments } from "../../ui/comments/ProjectComments";
+import { TechnologiesList } from "@/components/ui/TechnologiesList";
 
 export const VotesCard = ({
   votingProject,
@@ -138,7 +127,7 @@ export const VotesCard = ({
             )}
           </div>
 
-          <TechStackList techStack={votingProject.techStack} />
+          <TechnologiesList techStack={votingProject.techStack} />
 
           <ProjectDescription
             description={votingProject.description}

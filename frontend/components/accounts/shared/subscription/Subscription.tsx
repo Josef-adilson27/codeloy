@@ -1,7 +1,7 @@
 "use client";
 
 import { FiStar } from "react-icons/fi";
-import { ProfileSectionWrapper_shared } from "@/components/accounts/shared/ProfileSectionWrapper_shared";
+import { ProfileSectionWrapper_shared } from "../ProfileSectionWrapper_shared";
 
 export const SubscriptionSection = () => {
   return (

@@ -82,7 +82,7 @@ export const useDeleteIdea = () => {
   });
 };
 
-export const useRateIdea = () => {
+export const useRateProjectIdea = () => {
   const queryClient = useQueryClient();
 
   return useMutation({

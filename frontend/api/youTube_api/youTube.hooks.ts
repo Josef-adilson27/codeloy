@@ -1,5 +1,3 @@
-
-// ============================================
 // 1. ПОЛУЧИТЬ ВИДЕО
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,9 +6,7 @@ import { CreateUserVideo, UpdateUserVideo, YouTubeVideoResponse } from "./types"
 import { youTubeApi } from "./youTube";
 import { youtubeKeys } from "../react-query-keys";
 
-
-
-export const useGetUserVideos = (userId: string) => {
+export const useGetUserVideos = (userId?: string) => {
   return useQuery<YouTubeVideoResponse[]>({
     queryKey: youtubeKeys.byUser(userId),
     queryFn: () => youTubeApi.getUserVideos(userId),

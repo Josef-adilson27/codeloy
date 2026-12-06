@@ -11,7 +11,10 @@ import {
   getThumbnailUrl,
   parseTags,
 } from "../accounts/shared/videos/utils";
-import { VIDEO_TYPE_LABELS, VIDEO_TYPES } from "../accounts/shared/videos/constants";
+import {
+  VIDEO_TYPE_LABELS,
+  VIDEO_TYPES,
+} from "../accounts/shared/videos/constants";
 import Image from "next/image";
 import {
   useAddUserVideo,
@@ -67,13 +70,12 @@ const toDefaultValues = (
         isVisible: true,
       };
 
-
 type Props = ModalPropsMap["youTubeVideoAddModal"] & { onClose: () => void };
 
 export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
+  const { closeModal } = useModal();
   const addVideo = useAddUserVideo();
   const updateVideo = useUpdateUserVideo();
-  const deleteVideo = useDeleteUserVideo();
 
   const isSaving = addVideo.isPending || updateVideo.isPending;
 
@@ -110,7 +112,8 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
         tags: parseTags(values.tags),
       });
     }
-    reset(); // только при успехе, иначе введённое пропадёт
+    reset();
+    closeModal("youTubeVideoAddModal");
   };
 
   const youtubeId = extractYoutubeId(watch("url") ?? "");
@@ -131,14 +134,17 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
             <Image
               width={100}
               height={100}
-              src={editingVideo.thumbnail || getThumbnailUrl(editingVideo.youtubeId)}
+              src={
+                editingVideo.thumbnail ||
+                getThumbnailUrl(editingVideo.youtubeId)
+              }
               alt=""
               className="w-24 aspect-video object-cover rounded"
             />
             <div className="min-w-0 text-xs text-gray-500">
               <p>Ссылку на видео изменить нельзя</p>
               <a
-                href={`https://www.youtube.com/watch?v=${video.youtubeId}`}
+                href={`https://www.youtube.com/watch?v=${youtubeId}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-400 hover:text-blue-300 transition"

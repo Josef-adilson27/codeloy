@@ -14,7 +14,7 @@ import {
   FiStar,
   FiUsers,
 } from "react-icons/fi";
-import { formatRuDate, safeHttpHref, STATUS_META } from "../../user/utils";
+import { formatRuDate, safeHttpHref, STATUS_META } from "../utils";
 
 interface StatusTag {
   label: string;

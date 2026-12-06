@@ -4,11 +4,7 @@ import { FiUserPlus } from "react-icons/fi";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useModal } from "@/contexts/ModalContext";
 
-interface InviteUserButtonProps {
-  userId?: string;
-}
-
-const InviteUserButton = ({ userId }: InviteUserButtonProps) => {
+export const InviteUserButton = ({ userId }: { userId?: string }) => {
   const { openModal } = useModal();
   const { user: currentUser } = useAppUserData();
 
@@ -28,5 +24,3 @@ const InviteUserButton = ({ userId }: InviteUserButtonProps) => {
     </button>
   );
 };
-
-export default InviteUserButton;

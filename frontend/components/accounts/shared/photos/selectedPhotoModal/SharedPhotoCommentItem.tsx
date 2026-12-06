@@ -1,15 +1,14 @@
-"use client"
+"use client";
 
 import { PhotoComment } from "@/api/photos/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
-
 import { formatDate } from "@/helpers/helpers";
-
 import Image from "next/image";
 import { useState } from "react";
 import {
   FiCheck,
   FiEdit2,
+  FiLoader,
   FiMoreVertical,
   FiTrash2,
   FiX,
@@ -17,16 +16,33 @@ import {
 
 interface PhotoCommentItemProps {
   comment: PhotoComment;
-  isEditing?: boolean;
-  isDeleting?: boolean;
   onHandleCommentDelete: (commentId: string) => Promise<void>;
-  onHandleCommentUpdate: (photoId: string, content: string) => Promise<void>;
+  onHandleCommentUpdate: (commentId: string, content: string) => Promise<void>;
 }
+
+const CommentAvatar = ({ src, name }: { src?: string | null; name: string }) => {
+  const initial = (name.trim()[0] || "U").toUpperCase();
+
+  return (
+    <div className="w-8 h-8 rounded-full bg-white/10 shrink-0 overflow-hidden ring-1 ring-white/10 flex items-center justify-center">
+      {src ? (
+        <Image
+          src={src}
+          alt={name}
+          width={32}
+          height={32}
+          unoptimized
+          className="object-cover w-full h-full"
+        />
+      ) : (
+        <span className="text-xs font-semibold text-gray-300">{initial}</span>
+      )}
+    </div>
+  );
+};
 
 export function SharedPhotoCommentItem({
   comment,
-  isEditing = false,
-  isDeleting = false,
   onHandleCommentDelete,
   onHandleCommentUpdate,
 }: PhotoCommentItemProps) {
@@ -34,18 +50,31 @@ export function SharedPhotoCommentItem({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editContent, setEditContent] = useState(comment.content);
-
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const isOwnComment = comment.user.id === user.id;
 
-  const handleCommentDelete = () => {
-    onHandleCommentDelete(comment.id);
-    setIsMenuOpen(false);
+  const handleCommentDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await onHandleCommentDelete(comment.id);
+      setIsMenuOpen(false);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
-  const handleCommentUpdate = () => {
-    onHandleCommentUpdate(comment.id, editContent.trim());
-    setIsEditMode(false);
+  const handleCommentUpdate = async () => {
+    const trimmed = editContent.trim();
+    if (!trimmed || isUpdating) return;
+    setIsUpdating(true);
+    try {
+      await onHandleCommentUpdate(comment.id, trimmed);
+      setIsEditMode(false);
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   const handleEdit = () => {
@@ -59,45 +88,58 @@ export function SharedPhotoCommentItem({
     setEditContent(comment.content);
   };
 
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      handleCancelEdit();
+      return;
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleCommentUpdate();
+    }
+  };
+
   if (isEditMode) {
     return (
       <div className="flex gap-3">
-        <div className="w-8 h-8 rounded-full bg-white/10 shrink-0 overflow-hidden ring-1 ring-white/10">
-          {comment.user.avatar && (
-            <Image
-              src={comment.user.avatar}
-              alt={comment.user.name}
-              width={32}
-              height={32}
-              className="object-cover w-full h-full"
-            />
-          )}
-        </div>
+        <CommentAvatar src={comment.user.avatar} name={comment.user.name} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-white">
+            <span className="text-sm font-medium text-white truncate">
               {comment.user.name}
             </span>
-            <span className="text-[11px] text-white/35">редактирует...</span>
+            <span className="text-xs text-gray-500">редактирование</span>
           </div>
-          <div className="flex items-center gap-2 mt-1">
+          <div className="flex items-center gap-1.5 mt-1.5">
             <input
               value={editContent}
               onChange={(e) => setEditContent(e.target.value)}
-              className="flex-1 bg-white/[0.06] border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white/90 focus:outline-none focus:ring-2 focus:ring-amber-400/25 focus:border-amber-400/40 transition"
+              onKeyDown={handleInputKeyDown}
+              disabled={isUpdating}
+              className="flex-1 min-w-0 bg-white/[0.05] border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500/50 transition disabled:opacity-60"
               autoFocus
             />
             <button
+              type="button"
               onClick={handleCommentUpdate}
-              disabled={!editContent.trim() || isEditing}
-              className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition disabled:opacity-50"
+              disabled={!editContent.trim() || isUpdating}
+              className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50"
+              aria-label="Сохранить комментарий"
               title="Сохранить"
             >
-              <FiCheck className="w-3.5 h-3.5" />
+              {isUpdating ? (
+                <FiLoader className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <FiCheck className="w-3.5 h-3.5" />
+              )}
             </button>
             <button
+              type="button"
               onClick={handleCancelEdit}
-              className="p-1.5 rounded-lg bg-white/5 text-white/40 hover:bg-white/10 hover:text-white/70 transition"
+              disabled={isUpdating}
+              className="w-8 h-8 rounded-lg bg-white/[0.06] text-gray-400 hover:bg-white/[0.1] hover:text-white transition flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50"
+              aria-label="Отменить редактирование"
               title="Отменить"
             >
               <FiX className="w-3.5 h-3.5" />
@@ -108,45 +150,31 @@ export function SharedPhotoCommentItem({
     );
   }
 
-  // Обычный режим
   return (
-    <div className="flex gap-3 group relative ">
-      {/* Аватар */}
-      <div className="w-8 h-8 rounded-full bg-white/10 shrink-0 overflow-hidden ring-1 ring-white/10">
-        {comment.user.avatar && (
-          <Image
-            src={comment.user.avatar}
-            alt={comment.user.name}
-            width={32}
-            height={32}
-            className="object-cover w-full h-full"
-            unoptimized
-          />
-        )}
-      </div>
+    <div className="flex gap-3 group relative">
+      <CommentAvatar src={comment.user.avatar} name={comment.user.name} />
 
-      {/* Контент */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-white">
+      <div className="flex-1 min-w-0 space-y-0.5">
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <span className="text-sm font-medium text-white truncate max-w-[180px]">
             {comment.user.name}
           </span>
-          <span className="text-[11px] text-white/35 font-mono">
+          <span className="text-xs text-gray-500 tabular-nums">
             {formatDate(comment.createdAt)}
           </span>
         </div>
-        <p className="text-sm text-white/80 leading-relaxed">
+        <p className="text-sm text-gray-200 leading-relaxed whitespace-pre-wrap break-words">
           {comment.content}
         </p>
       </div>
 
-      {/* Меню действий (только для своих комментариев) */}
       {isOwnComment && (
         <div className="relative shrink-0">
           <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="p-1 rounded-md text-white  hover:bg-white/[0.1] transition opacity-0 group-hover:opacity-100 focus:opacity-100"
-            aria-label="Действия"
+            type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.08] transition opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 cursor-pointer"
+            aria-label="Действия с комментарием"
           >
             <FiMoreVertical className="w-4 h-4" />
           </button>
@@ -157,21 +185,23 @@ export function SharedPhotoCommentItem({
                 className="fixed inset-0 z-10"
                 onClick={() => setIsMenuOpen(false)}
               />
-              <div className="absolute right-0 top-0 z-20 min-w-[140px] bg-[#1a1a1e] border border-white/10 rounded-lg shadow-xl overflow-hidden py-1">
+              <div className="absolute right-0 top-9 z-20 min-w-[152px] bg-[#181920] border border-white/10 rounded-xl shadow-xl overflow-hidden py-1">
                 <button
+                  type="button"
                   onClick={handleEdit}
-                  className="flex items-center gap-2 w-full px-3 py-2 text-sm text-white/80 hover:bg-white/[0.06] transition"
+                  className="flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] transition cursor-pointer"
                 >
-                  <FiEdit2 className="w-3.5 h-3.5" />
-                  Редактировать
+                  <FiEdit2 className="w-3.5 h-3.5 text-gray-400" />
+                  <span>Редактировать</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleCommentDelete}
                   disabled={isDeleting}
-                  className="flex items-center gap-2 w-full px-3 py-2 text-sm text-rose-400 hover:bg-white/[0.06] transition disabled:opacity-50"
+                  className="flex items-center gap-2 w-full px-3 py-2 text-sm text-rose-400 hover:bg-rose-500/10 transition cursor-pointer disabled:opacity-50"
                 >
                   <FiTrash2 className="w-3.5 h-3.5" />
-                  {isDeleting ? "Удаление..." : "Удалить"}
+                  <span>{isDeleting ? "Удаление..." : "Удалить"}</span>
                 </button>
               </div>
             </>

@@ -12,7 +12,9 @@ import { JoinRequestResponce } from "../join_requests/types";
 import { PhotoResponse } from "../photos/types";
 import { Article } from "../articles/types";
 import { YouTubeVideoResponse } from "../youTube_api/types";
-import { UserExperienceType } from "@/components/accounts/me/experience/types";
+
+import { IdeaProject } from "../ideas/types";
+import { UserExperienceType } from "@/components/accounts/shared/experince/types";
 
 export type UserRole = "DEVELOPER" | "TEAMLEAD" | "MENTOR" | "ADMIN";
 export type UserStatus = "ACTIVE" | "INACTIVE" | "BLOCKED";
@@ -43,7 +45,7 @@ export type User = {
   articlesCount?: number;
   articles: Article[];
   userYoutubeVideo: YouTubeVideoResponse[];
-
+ ideaProjects: IdeaProject[]
   projects: Project[];
   education: Education;
   teamleadProjectsDetails: TeamleadProjectsDetails[];

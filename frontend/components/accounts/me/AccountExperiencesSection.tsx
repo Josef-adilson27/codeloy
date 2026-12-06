@@ -1,27 +1,27 @@
 "use client";
 
 import { useState } from "react";
-
+import { FiBriefcase, FiPlus } from "react-icons/fi";
+import { toast } from "sonner";
 import {
   useCreateExperience,
   useDeleteExperience,
   useGetExperience,
   useUpdateExperience,
 } from "@/api/user/user.hooks";
-import { UserExperienceType } from "./types";
+import ModalWrapper from "@/components/modals/ModalWrapper";
+import { AccountExperienceSkeleton } from "@/components/skeletons/AccountSectionSkeletons";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { useModal } from "@/contexts/ModalContext";
 import { ExperienceFormValues } from "@/schemas/experience.schema";
 
-import { useModal } from "@/contexts/ModalContext";
-import ModalWrapper from "@/components/modals/ModalWrapper";
-import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { toast } from "sonner";
-import { AccountExperienceSkeleton } from "@/components/skeletons/AccountSectionSkeletons";
-import { ExperienceList } from "./ExperienceList";
-import { FiBriefcase, FiPlus } from "react-icons/fi";
-import { ProfileSectionWrapper_shared } from "../../shared/ProfileSectionWrapper_shared";
-import { SharedEmptyState } from "../../shared/SharedEmptyState";
+import { ProfileEmptyState } from "../shared/layout/ProfileEmptyState";
+import { ProfileErrorState } from "../shared/layout/ProfileErrorState";
+import { ProfileSection } from "../shared/layout/ProfileSection";
+import { ExperienceList } from "../shared/experince/ExperienceList";
+import { UserExperienceType } from "../shared/experince/types";
 
-export const AccontExperiencesSection = () => {
+export const AccountExperiencesSection = () => {
   const {
     data: experiences = [],
     isLoading,
@@ -29,8 +29,6 @@ export const AccontExperiencesSection = () => {
     refetch,
     isError,
   } = useGetExperience();
-
-  const experience = experiences;
 
   const createExperience = useCreateExperience();
   const updateExperience = useUpdateExperience();
@@ -100,92 +98,45 @@ export const AccontExperiencesSection = () => {
     }
   };
 
-  const MS_IN_MONTH = 30.4375 * 24 * 60 * 60 * 1000;
-
-  const plural = (n: number, forms: [string, string, string]): string => {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return forms[0];
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
-      return forms[1];
-    return forms[2];
-  };
-
-  const calcTotalMonths = (list: UserExperienceType[]): number => {
-    const now = Date.now();
-
-    const intervals = list
-      .map((e) => ({
-        start: new Date(e.startDate).getTime(),
-        end: e.isCurrent || !e.endDate ? now : new Date(e.endDate).getTime(),
-      }))
-      .filter(
-        ({ start, end }) =>
-          Number.isFinite(start) && Number.isFinite(end) && end >= start,
-      )
-      .sort((a, b) => a.start - b.start);
-
-    let total = 0;
-    let curStart: number | null = null;
-    let curEnd = 0;
-
-    for (const { start, end } of intervals) {
-      if (curStart === null) {
-        curStart = start;
-        curEnd = end;
-      } else if (start <= curEnd) {
-        curEnd = Math.max(curEnd, end);
-      } else {
-        total += curEnd - curStart;
-        curStart = start;
-        curEnd = end;
-      }
-    }
-    if (curStart !== null) total += curEnd - curStart;
-
-    return Math.floor(total / MS_IN_MONTH);
-  };
-
-  const actioin = (
-    <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-      <PrimaryButton type="button" variant="primary" onClick={handleAdd}>
-        <FiPlus className="w-3.5 h-3.5" />
-        Добавить
-      </PrimaryButton>
-    </div>
+  const addButton = (
+    <PrimaryButton
+      type="button"
+      variant="primary"
+      onClick={handleAdd}
+      className="!py-1.5 !px-3 text-xs sm:text-sm"
+    >
+      <FiPlus className="w-3.5 h-3.5" />
+      Добавить
+    </PrimaryButton>
   );
 
   return (
-    <ProfileSectionWrapper_shared
+    <ProfileSection
       title="Опыт работы"
-      subtitle={`${experiences.length}`}
+      subtitle={
+        experiences.length > 0
+          ? `Добавлено мест работы: ${experiences.length}`
+          : "Компании, должности и ключевые проекты"
+      }
       icon={FiBriefcase}
-      headerAction={actioin}
+      headerAction={addButton}
     >
       {isLoading ? (
         <AccountExperienceSkeleton />
+      ) : isError || error ? (
+        <ProfileErrorState
+          message={error?.message || "Не удалось загрузить опыт работы"}
+          onRetry={() => refetch()}
+        />
       ) : experiences.length === 0 ? (
-        <SharedEmptyState
+        <ProfileEmptyState
           icon={FiBriefcase}
           title="Опыт пока не добавлен"
-          subTitle=""
+          subtitle="Расскажите о местах работы, позициях и технологиях"
         />
-      ) : isError || error ? (
-        <div className="flex flex-col items-center justify-center gap-3 p-6 bg-red-500/10 border border-red-500/20 rounded-xl text-center">
-          <p className="text-red-400 text-sm">
-            {error?.message || "Не удалось загрузить фотографии"}
-          </p>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition text-sm"
-          >
-            Попробовать снова
-          </button>
-        </div>
       ) : (
         <ExperienceList
-          experiences={experience}
+          experiences={experiences}
           onEdit={handleEdit}
           onDelete={(id) => {
             const target = experiences.find((e) => e.id === id) ?? null;
@@ -223,6 +174,6 @@ export const AccontExperiencesSection = () => {
           </div>
         </ModalWrapper>
       )}
-    </ProfileSectionWrapper_shared>
+    </ProfileSection>
   );
 };

@@ -329,7 +329,7 @@ const InfoBlock = () => {
       </ForCertainRole>
 
       {/* === Блок для РАЗРАБОТЧИКА === */}
-      <ForCertainRole role="TEAMLEAD">
+      <ForCertainRole role="DEVELOPER">
         <div className="mt-3 bg-amber-500/5 border border-amber-500/20 rounded-xl p-4 max-w-2xl">
           <button
             onClick={() => setIsOpen((v) => !v)}

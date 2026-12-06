@@ -20,7 +20,7 @@ import {
   ProjectSection,
   TextNoteBlock,
 } from "./CompleteProjectShared";
-import { DEVELOPER_USER_STATUS_META, getDeveloperAverageScore } from "../../user/utils";
+import { DEVELOPER_USER_STATUS_META, getDeveloperAverageScore } from "../utils";
 
 const ScoreBar = ({ label, value }: { label: string; value: number }) => {
   const safeValue = Math.max(0, Math.min(10, Number(value) || 0));

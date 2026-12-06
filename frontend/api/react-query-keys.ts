@@ -153,7 +153,7 @@ export const photoKeys = {
 
 export const youtubeKeys = {
   all: () => ["user_videos"] as const,
-  byUser: (userId: string) => [...youtubeKeys.all(), userId] as const,
+  byUser: (userId?: string) => [...youtubeKeys.all(), userId] as const,
 };
 
 export const githubKeys = {
@@ -183,6 +183,8 @@ export const ideasKeys = {
   detail: (id: string) => [...ideasKeys.all(), "detail", id] as const,
   comments: (ideaId: string) =>
     [...ideasKeys.all(), "comments", ideaId] as const,
+    userIdeas: (userId?: string) =>
+    [...ideasKeys.all(), "userIdeas", userId] as const,
 };
 
 export const articlesKeys = {

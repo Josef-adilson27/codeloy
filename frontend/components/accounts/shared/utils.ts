@@ -1,7 +1,10 @@
-import { DeveloperProjectsDetails, TeamleadProjectsDetails } from "@/api/auth/types";
+import {
+  DeveloperProjectsDetails,
+  Education,
+  TeamleadProjectsDetails,
+} from "@/api/auth/types";
 import { parseHttpUrl } from "@/schemas/personal-project.schema";
-
-
+import { EducationFormValues } from "@/schemas/education.schema";
 
 export const safeHttpHref = (url?: string | null): string | undefined => {
   if (!url || typeof url !== "string") return undefined;
@@ -26,6 +29,9 @@ export const normalizeStringList = (
   return [];
 };
 
+export const formatListDisplay = (value?: string | string[] | null): string =>
+  normalizeStringList(value).join(", ");
+
 export const formatRuDate = (value?: Date | string | null): string | null => {
   if (!value) return null;
   const parsed = new Date(value);
@@ -35,6 +41,62 @@ export const formatRuDate = (value?: Date | string | null): string | null => {
     month: "short",
     year: "numeric",
   });
+};
+
+export const getInitials = (name?: string | null, email?: string | null): string =>
+  (name || email || "U")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+
+export const getCompletedProjectHref = (
+  projectId: string | number,
+  isOwn: boolean,
+): string =>
+  isOwn
+    ? `/profile/account/completed_project/${projectId}`
+    : `/profile/search/user/completed_project/${projectId}`;
+
+export const EMPTY_EDUCATION: EducationFormValues = {
+  institution: "",
+  specialization: "",
+  degree: "",
+  fieldOfStudy: "",
+  startDate: "",
+  endDate: "",
+  grade: "",
+  description: "",
+  graduated: false,
+  isCurrent: false,
+};
+
+export const toEducationValues = (edu: unknown): EducationFormValues => {
+  if (!edu || typeof edu !== "object") return EMPTY_EDUCATION;
+  const e = edu as Partial<Education & EducationFormValues>;
+  return {
+    institution: e.institution ?? "",
+    specialization: e.specialization ?? "",
+    degree: e.degree ?? "",
+    fieldOfStudy: e.fieldOfStudy ?? "",
+    startDate: e.startDate ? String(e.startDate).split("T")[0] : "",
+    endDate: e.endDate ? String(e.endDate).split("T")[0] : "",
+    grade: e.grade ?? "",
+    description: e.description ?? "",
+    graduated: Boolean(e.graduated),
+    isCurrent: Boolean(e.isCurrent),
+  };
+};
+
+export const hasEducationData = (edu: unknown): boolean => {
+  const values = toEducationValues(edu);
+  return Boolean(
+    values.institution ||
+      values.specialization ||
+      values.degree ||
+      values.fieldOfStudy,
+  );
 };
 
 export const STATUS_META: Record<
@@ -107,12 +169,9 @@ const normalizeScore = (
   if (typeof value !== "number" || Number.isNaN(value) || value <= 0) {
     return null;
   }
-
-  // На случай если оценка приходит по 5-балльной шкале — приводим к 10-балльной
   if (maxScale === 5 && value <= 5) {
     return value * 2;
   }
-
   return Math.min(value, 10);
 };
 
@@ -126,9 +185,7 @@ export const getTeamleadAverageScore = (
     (score): score is number => score !== null,
   );
 
-  if (scores.length === 0) {
-    return null;
-  }
+  if (scores.length === 0) return null;
 
   const sum = scores.reduce((acc, score) => acc + score, 0);
   return Number((sum / scores.length).toFixed(2));

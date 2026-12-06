@@ -1,5 +1,12 @@
 "use client";
-import { FiCalendar, FiEdit2, FiExternalLink, FiMapPin, FiTrash2 } from "react-icons/fi";
+
+import {
+  FiCalendar,
+  FiEdit2,
+  FiExternalLink,
+  FiMapPin,
+  FiTrash2,
+} from "react-icons/fi";
 import { UserExperienceType } from "./types";
 import { calculateDuration, formatPeriod } from "./utils";
 
@@ -46,17 +53,15 @@ export const ExperienceCard = ({
                 </span>
               )}
             </div>
-            <p className="text-sm text-gray-300 mt-0.5">
-              {experience.position}
-            </p>
+            <p className="text-sm text-gray-300 mt-0.5">{experience.position}</p>
           </div>
 
-
+          {canManage && (
             <div className="flex items-center gap-1 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
-              {onEdit && (
+              {onEdit && experience.id && (
                 <button
                   type="button"
-                  onClick={() => onEdit(experience, experience.id as string)}
+                  onClick={() => onEdit(experience, experience.id!)}
                   className="p-2 rounded-lg hover:bg-gray-800 text-gray-400 hover:text-white transition"
                   title="Редактировать"
                   aria-label={`Редактировать ${experience.companyName}`}
@@ -64,10 +69,10 @@ export const ExperienceCard = ({
                   <FiEdit2 className="w-4 h-4" />
                 </button>
               )}
-              {onDelete && (
+              {onDelete && experience.id && (
                 <button
                   type="button"
-                  onClick={() => onDelete(experience.id as string)}
+                  onClick={() => onDelete(experience.id!)}
                   className="p-2 rounded-lg hover:bg-red-500/15 text-gray-400 hover:text-red-400 transition"
                   title="Удалить"
                   aria-label={`Удалить ${experience.companyName}`}
@@ -76,10 +81,9 @@ export const ExperienceCard = ({
                 </button>
               )}
             </div>
-    
+          )}
         </div>
 
-        {/* Мета */}
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-500">
           <span className="inline-flex items-center gap-1.5 tabular-nums">
             <FiCalendar className="w-3.5 h-3.5 shrink-0" />
