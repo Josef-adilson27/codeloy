@@ -16,10 +16,10 @@ export const articleFormSchema = z.object({
     .trim()
     .min(3, "Заголовок должен содержать минимум 3 символа")
     .max(160, "Максимум 160 символов"),
-  summary: z
+  description: z
     .string()
     .trim()
-    .max(400, "Анонс не должен превышать 400 символов")
+    .max(400, "Описание не должно превышать 400 символов")
     .optional(),
   content: z
     .string()

@@ -219,7 +219,6 @@ export class IdeasService {
         description: dto.description,
         githubUrl: dto.githubUrl ?? null,
         liveUrl: dto.liveUrl ?? null,
-        imageUrl: dto.imageUrl ?? null,
         category: dto.category ?? null,
         techStack: dto.techStack ?? [],
         averageRating: 0,
@@ -262,7 +261,7 @@ export class IdeasService {
     if (dto.description !== undefined) data.description = dto.description;
     if (dto.githubUrl !== undefined) data.githubUrl = dto.githubUrl;
     if (dto.liveUrl !== undefined) data.liveUrl = dto.liveUrl;
-    if (dto.imageUrl !== undefined) data.imageUrl = dto.imageUrl;
+
     if (dto.category !== undefined) data.category = dto.category;
     if (dto.techStack !== undefined) data.techStack = dto.techStack;
 

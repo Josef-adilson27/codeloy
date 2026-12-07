@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React from "react";
 import { InviteProjectModal } from "./InviteProjectModal/InviteProjectModal";
@@ -19,6 +20,11 @@ import { ExperienceFormModal } from "./ExperienceFormModal";
 import YouTubeVideoAddModal from "./YouTubeVideoAddModal";
 import PersonalProjectModal from "./PersonalProjectModal";
 import { ArticleFormModal } from "./ArticleFormModal";
+import { IdeaFormModal } from "./ideas/IdeaFormModal";
+import { IdeaDetailModal } from "./ideas/IdeaDetailModal";
+
+
+
 
 export const modalRegistry: Record<ModalKey, React.ComponentType<any>> = {
   invite: InviteProjectModal,
@@ -31,6 +37,8 @@ export const modalRegistry: Record<ModalKey, React.ComponentType<any>> = {
   createLink: CreateLinkModal,
   leaveProjectAsDeveloper: LeaveProjectModalAsDeveloper,
   leaveProjectAsTeamlead: LeaveProjectModalAsTeamlead,
+  ideaFormModal: IdeaFormModal,
+  ideaDetailModal:IdeaDetailModal,
   kickOut: KickOutProjectModal,
   articleFormModal:ArticleFormModal,
   question: QuestionsModal,

@@ -9,7 +9,7 @@ export interface Article {
   id: string;
   authorId: string;
   title: string;
-  summary: string | null;
+  description: string | null;
   content: string;
   category: string | null;
   tags: string[];
@@ -55,7 +55,7 @@ export interface GetArticlesResponse {
 
 export interface CreateArticleDto {
   title: string;
-  summary?: string;
+  description?: string;
   content: string;
   category?: string;
   tags?: string[];
@@ -65,7 +65,7 @@ export interface CreateArticleDto {
 
 export interface UpdateArticleDto {
   title?: string;
-  summary?: string | null;
+  description?: string | null;
   content?: string;
   category?: string | null;
   tags?: string[];

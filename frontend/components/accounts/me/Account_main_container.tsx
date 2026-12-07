@@ -11,6 +11,7 @@ import {
 import { LuFolderGit, LuGraduationCap } from "react-icons/lu";
 import { useGetUserPhotos } from "@/api/photos/photos.hooks";
 import { useGetPersonalProjects } from "@/api/project/project.hooks";
+import { useGetIdeas } from "@/api/ideas/ideas.hooks";
 import { useGetExperience } from "@/api/user/user.hooks";
 import { useGetUserVideos } from "@/api/youTube_api/youTube.hooks";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
@@ -28,7 +29,7 @@ import { AccountPhotosSection } from "./AccountPhotosSection";
 import { AccountEducationSection } from "./AccountEducationSection";
 import { AccountSidebar } from "./AccountSidebar";
 import { VideosSection_shared } from "../shared/videos/VideosSection_shared";
-import { FaLightbulb, FaRegLightbulb } from "react-icons/fa6";
+import { FaRegLightbulb } from "react-icons/fa6";
 import IdeasSection from "../shared/ideas/IdeasSection";
 
 type AccountTabId =
@@ -54,6 +55,10 @@ export function AccountMainContainer() {
     useGetUserVideos(user?.id);
   const { data: personalProjects = [], isLoading: isProjectsLoading } =
     useGetPersonalProjects();
+  const { data: userIdeasData } = useGetIdeas(
+    { authorId: user.id, limit: 1 },
+    { enabled: Boolean(user?.id) },
+  );
 
   const isLoading =
     !isUserFetched ||
@@ -105,7 +110,7 @@ export function AccountMainContainer() {
       id: "ideas",
       label: "Идеи",
       icon: <FaRegLightbulb className="w-4 h-4" />,
-      count: user.articles?.length ?? user.articlesCount ?? 0,
+      count: userIdeasData?.total ?? user.ideaProjects?.length ?? 0,
     },
     {
       id: "subscription",

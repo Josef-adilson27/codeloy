@@ -8,7 +8,9 @@ import {
   FiUser,
 } from "react-icons/fi";
 import { LuFolderGit, LuGraduationCap } from "react-icons/lu";
+import { FaRegLightbulb } from "react-icons/fa6";
 import { useGetArticles } from "@/api/articles/articles.hooks";
+import { useGetIdeas } from "@/api/ideas/ideas.hooks";
 import { User } from "@/api/auth/types";
 import { getRoleText } from "@/helpers/helpers";
 import { useRoleProjects } from "@/hooks/useRoleProjects";
@@ -21,6 +23,7 @@ import { UserEducationSection } from "./UserEducationSection";
 import { UserExperiencesSection } from "./UserExperiencesSection";
 import { UserPhotosSection } from "./UserPhotosSection";
 import { ArticlesSection } from "../shared/articles/ArticlesSection";
+import { IdeasSection } from "../shared/ideas/IdeasSection";
 import { ProfileProjectsSection } from "../shared/projects/UserPersonalProjects";
 import { VideosSection_shared } from "../shared/videos/VideosSection_shared";
 import { UserProfileSidebar } from "./UserProfileSidebar";
@@ -30,6 +33,7 @@ type PublicProfileTabId =
   | "main"
   | "projects"
   | "articles"
+  | "ideas"
   | "experience"
   | "photos"
   | "education";
@@ -47,10 +51,15 @@ export function UserProfileMainContainer({ user }: { user: User }) {
     { authorId: user.id, limit: 1 },
     { enabled: Boolean(user?.id) },
   );
+  const { data: ideasData } = useGetIdeas(
+    { authorId: user.id, limit: 1 },
+    { enabled: Boolean(user?.id) },
+  );
 
   const totalProjectsCount =
     detailedProjects.length + personalProjectsList.length;
   const articlesCount = articlesData?.total ?? user.articlesCount ?? 0;
+  const ideasCount = ideasData?.total ?? user.ideaProjects?.length ?? 0;
 
   const tabs: ProfileTabItem<PublicProfileTabId>[] = [
     {
@@ -85,7 +94,13 @@ export function UserProfileMainContainer({ user }: { user: User }) {
       id: "articles",
       label: "Статьи",
       icon: <FiBookOpen className="w-4 h-4" />,
-      count: user.articles?.length ?? user.articlesCount ?? 0,
+      count: articlesCount,
+    },
+    {
+      id: "ideas",
+      label: "Идеи",
+      icon: <FaRegLightbulb className="w-4 h-4" />,
+      count: ideasCount,
     },
 
   ];
@@ -107,6 +122,7 @@ export function UserProfileMainContainer({ user }: { user: User }) {
       {activeTab === "main" && <UserAboutSection user={user} />}
       {activeTab === "projects" && <ProfileProjectsSection user={user} />}
       {activeTab === "articles" && <ArticlesSection user={user} />}
+      {activeTab === "ideas" && <IdeasSection user={user} />}
       {activeTab === "experience" && <UserExperiencesSection user={user} />}
       {activeTab === "photos" && <UserPhotosSection user={user} />}
       {activeTab === "education" && <UserEducationSection user={user} />}

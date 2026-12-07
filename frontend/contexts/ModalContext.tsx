@@ -20,7 +20,8 @@ import {
   useCallback,
 } from "react";
 import { Article } from "@/api/articles/types";
-import { UserExperienceType } from "@/components/accounts/me/experience/types";
+import { UserExperienceType } from "@/components/accounts/shared/experince/types";
+import { IdeaProject } from "@/api/ideas/types";
 
 export type ModalPropsMap = {
   invite: { userId: string; teamleadProjects: TeamleadProjectsDetails[] };
@@ -54,9 +55,15 @@ export type ModalPropsMap = {
   personalProjectModal: {
     project?: PersonalProjectResponse | null;
   };
-  articleFormModal:{
-      editingArticle: Article | null;
-  }
+  articleFormModal: {
+    editingArticle: Article | null;
+  };
+  ideaFormModal: {
+    editingIdea: IdeaProject | null;
+  };
+  ideaDetailModal: {
+      idea: IdeaProject;
+  };
 };
 
 export type ModalKey = keyof ModalPropsMap;
@@ -92,7 +99,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
       return next;
     });
   }, []);
-  
+
   const isModalOpen = useCallback(
     (key: ModalKey) => key in openModals,
     [openModals],

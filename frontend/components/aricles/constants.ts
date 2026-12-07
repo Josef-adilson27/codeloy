@@ -70,14 +70,4 @@ export const stripMarkdownPreview = (
   return `${cleaned.slice(0, maxLength).trimEnd()}...`;
 };
 
-export const formatArticleDate = (iso: string): string => {
-  try {
-    return new Intl.DateTimeFormat("ru-RU", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(iso));
-  } catch {
-    return "";
-  }
-};
+

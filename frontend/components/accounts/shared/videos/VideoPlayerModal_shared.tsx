@@ -7,8 +7,9 @@ import {
   FaXmark,
 } from "react-icons/fa6";
 
-import { formatDate } from "./utils";
+
 import { YouTubeVideoResponse } from "@/api/youTube_api/types";
+import { formatDate } from "@/helpers/helpers";
 
 interface VideoPlayerModalProps {
   video: YouTubeVideoResponse;

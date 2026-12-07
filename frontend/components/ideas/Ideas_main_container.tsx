@@ -16,11 +16,14 @@ import { useDebounce } from "@/hooks/data/useDebounce";
 import { IdeasGridSkeleton } from "@/components/skeletons/IdeasSkeleton";
 import { pluralizeRu } from "./constants";
 import { IdeaCard } from "./IdeaCard";
-import { IdeaFormModal } from "./IdeaFormModal";
 import { IdeasFilters } from "./IdeasFilters";
 
-export const IdeasContainer = () => {
+import { useModal } from "@/contexts/ModalContext";
+
+export const IdeasMainContainer = () => {
   const { user } = useAppUserData();
+
+  const { openModal } = useModal();
 
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebounce(searchInput, 450);
@@ -34,17 +37,19 @@ export const IdeasContainer = () => {
   const [hasGithub, setHasGithub] = useState(false);
   const [hasLiveUrl, setHasLiveUrl] = useState(false);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingIdea, setEditingIdea] = useState<IdeaProject | null>(null);
+  const [selectedIdea, setSelectedIdea] = useState<IdeaProject | null>(null);
 
-  const {
-    page,
-    limit,
-    totalPages,
-    setTotalItems,
-    goToPage,
-    resetPage,
-  } = usePagination({ initialPage: 1, initialLimit: 8 });
+  useEffect(() => {
+    if (selectedIdea) {
+      openModal("ideaDetailModal", {
+        idea: selectedIdea,
+      });
+    }
+    setSelectedIdea(null);
+  }, [selectedIdea, openModal]);
+
+  const { page, limit, totalPages, setTotalItems, goToPage, resetPage } =
+    usePagination({ initialPage: 1, initialLimit: 8 });
 
   const { data, isLoading, isFetching, isError, refetch } = useGetIdeas({
     page,
@@ -86,12 +91,12 @@ export const IdeasContainer = () => {
 
   const hasActiveFilters = Boolean(
     debouncedSearch ||
-      category ||
-      minRating > 0 ||
-      techStack.length > 0 ||
-      onlyMine ||
-      hasGithub ||
-      hasLiveUrl,
+    category ||
+    minRating > 0 ||
+    techStack.length > 0 ||
+    onlyMine ||
+    hasGithub ||
+    hasLiveUrl,
   );
 
   const clearFilters = () => {
@@ -106,7 +111,9 @@ export const IdeasContainer = () => {
 
   const toggleTech = (tech: string) => {
     setTechStack((prev) =>
-      prev.includes(tech) ? prev.filter((item) => item !== tech) : [...prev, tech],
+      prev.includes(tech)
+        ? prev.filter((item) => item !== tech)
+        : [...prev, tech],
     );
   };
 
@@ -115,13 +122,15 @@ export const IdeasContainer = () => {
   };
 
   const openCreateModal = () => {
-    setEditingIdea(null);
-    setIsModalOpen(true);
+    openModal("ideaFormModal", {
+      editingIdea: null,
+    });
   };
 
   const openEditModal = (idea: IdeaProject) => {
-    setEditingIdea(idea);
-    setIsModalOpen(true);
+    openModal("ideaFormModal", {
+      editingIdea: idea,
+    });
   };
 
   return (
@@ -131,17 +140,18 @@ export const IdeasContainer = () => {
         <div className="space-y-1">
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-2xl sm:text-3xl font-bold text-white">
-              Идеи и проекты
+              Идеи проектов
             </h1>
             {!isLoading && (
               <span className="text-xs text-gray-400 tabular-nums">
                 · {totalItems}{" "}
-                {pluralizeRu(totalItems, ["проект", "проекта", "проектов"])}
+                {pluralizeRu(totalItems, ["идея", "идеи", "идей"])}
               </span>
             )}
           </div>
           <p className="text-sm text-gray-400 max-w-2xl">
-            Делитесь своими проектами, оставляйте ссылки на GitHub и демо, оценивайте идеи звёздочками и обсуждайте их в комментариях.
+            Делитесь идеями и pet-проектами, оставляйте ссылки на GitHub и демо,
+            оценивайте концепции звёздочками и обсуждайте их в комментариях.
           </p>
         </div>
 
@@ -150,7 +160,7 @@ export const IdeasContainer = () => {
           className="whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           <FiPlus className="w-4 h-4" />
-          <span>Добавить проект</span>
+          <span>Добавить идею</span>
         </PrimaryButton>
       </div>
 
@@ -189,7 +199,7 @@ export const IdeasContainer = () => {
       ) : isError ? (
         <div className="rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] p-10 text-center space-y-3">
           <p className="text-sm text-gray-300">
-            Не удалось загрузить список проектов.
+            Не удалось загрузить идеи проектов.
           </p>
           <button
             type="button"
@@ -208,12 +218,12 @@ export const IdeasContainer = () => {
             <h2 className="text-base font-semibold text-white">
               {hasActiveFilters
                 ? "По выбранным фильтрам ничего не найдено"
-                : "Проектов пока нет"}
+                : "Идей пока нет"}
             </h2>
             <p className="text-sm text-gray-400">
               {hasActiveFilters
                 ? "Попробуйте ослабить фильтры или сбросить поиск."
-                : "Станьте первым, кто добавит свой проект и соберёт отзывы сообщества."}
+                : "Станьте первым, кто добавит свою идею и соберёт отзывы сообщества."}
             </p>
           </div>
           {hasActiveFilters ? (
@@ -227,14 +237,21 @@ export const IdeasContainer = () => {
           ) : (
             <PrimaryButton onClick={openCreateModal} className="mx-auto">
               <FiPlus className="w-4 h-4" />
-              <span>Добавить первый проект</span>
+              <span>Добавить первую идею</span>
             </PrimaryButton>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch">
           {ideas.map((idea) => (
-            <IdeaCard key={idea.id} idea={idea} onEdit={openEditModal} />
+            <IdeaCard
+              key={idea.id}
+              idea={idea}
+              onEdit={openEditModal}
+              onOpen={setSelectedIdea}
+              selectedTechStack={techStack}
+              onTechClick={toggleTech}
+            />
           ))}
         </div>
       )}
@@ -247,15 +264,6 @@ export const IdeasContainer = () => {
           disabled={isFetching}
         />
       )}
-
-      <IdeaFormModal
-        isOpen={isModalOpen}
-        editingIdea={editingIdea}
-        onClose={() => {
-          setIsModalOpen(false);
-          setEditingIdea(null);
-        }}
-      />
     </div>
   );
 };

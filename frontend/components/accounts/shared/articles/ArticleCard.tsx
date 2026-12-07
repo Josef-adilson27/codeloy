@@ -15,12 +15,13 @@ import {
   useToggleArticleLike,
 } from "@/api/articles/articles.hooks";
 import type { Article } from "@/api/articles/types";
-import { useAppUserData } from "@/contexts/AppUserDataContext";
+
 import { ArticleComments } from "../../../aricles/ArticleComments";
 import {
-  formatArticleDate,
+
   stripMarkdownPreview,
 } from "../../../aricles/constants";
+import { formatDate } from "@/helpers/helpers";
 
 interface ArticleCardProps {
   article: Article;
@@ -80,7 +81,7 @@ export const ArticleCard = ({ article, onEdit }: ArticleCardProps) => {
               {article.author?.name || "Участник"}
             </p>
             <div className="flex items-center gap-1.5 text-xs text-gray-400 flex-wrap tabular-nums">
-              <span>{formatArticleDate(article.createdAt)}</span>
+              <span>{formatDate(article.createdAt)}</span>
               <span aria-hidden="true">·</span>
               <span>{article.readTimeMinutes} мин чтения</span>
               {article.category && (

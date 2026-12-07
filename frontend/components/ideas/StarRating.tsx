@@ -26,10 +26,10 @@ export const StarRating = ({
   const activeValue = hoveredStar ?? myRating ?? Math.round(averageRating);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-      <div className="flex items-center gap-3 flex-wrap">
+    <div className="flex items-center justify-between gap-2 min-h-[28px]">
+      <div className="flex items-center gap-2.5 min-w-0">
         <div
-          className="inline-flex items-center gap-0.5"
+          className="inline-flex items-center gap-0.5 shrink-0"
           onMouseLeave={() => setHoveredStar(null)}
           role="group"
           aria-label="Оценка проекта от 1 до 5 звёзд"
@@ -58,7 +58,7 @@ export const StarRating = ({
                     ? "Нажмите ещё раз, чтобы снять оценку"
                     : `Оценить на ${star}`
                 }
-                className="p-1 rounded-md transition-transform duration-150 hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+                className="min-w-[26px] min-h-[26px] inline-flex items-center justify-center rounded-md transition-transform duration-150 hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
               >
                 <FiStar
                   className={`w-4 h-4 transition-colors ${
@@ -76,7 +76,7 @@ export const StarRating = ({
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs tabular-nums">
+        <div className="flex items-center gap-1.5 text-xs tabular-nums whitespace-nowrap">
           <span className="font-semibold text-white">
             {ratingsCount > 0 ? averageRating.toFixed(1) : "0.0"}
           </span>
@@ -88,15 +88,16 @@ export const StarRating = ({
       </div>
 
       {myRating !== null && (
-        <div className="inline-flex items-center gap-1.5 text-xs text-amber-300">
-          <span>Ваша оценка: {myRating} ★</span>
+        <div className="inline-flex items-center gap-1 text-xs text-amber-300 tabular-nums whitespace-nowrap shrink-0">
+          <span>Ваша: {myRating} ★</span>
           {onClear && (
             <button
               type="button"
               disabled={disabled}
               onClick={onClear}
               aria-label="Снять мою оценку"
-              className="p-0.5 text-gray-400 hover:text-white transition cursor-pointer disabled:opacity-50"
+              title="Снять оценку"
+              className="min-w-[22px] min-h-[22px] inline-flex items-center justify-center rounded-md text-gray-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer disabled:opacity-50"
             >
               <FiX className="w-3.5 h-3.5" />
             </button>

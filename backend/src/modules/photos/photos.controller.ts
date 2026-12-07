@@ -36,7 +36,8 @@ export class PhotosController {
     @Param('userId') userId: string,
     @CurrentUser() currentUser: UserJwtType,
   ) {
-    return this.photosService.getUserPhotos(userId ?? currentUser.id);
+    const targetUserId = userId ?? currentUser.id;
+    return this.photosService.getUserPhotos(targetUserId);
   }
 
   @Patch('upload_avatar')

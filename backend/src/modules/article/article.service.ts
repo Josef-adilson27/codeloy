@@ -12,6 +12,7 @@ import {
 import { CreateArticleDto } from './dto/create-article.dto';
 import { GetArticlesDto } from './dto/get-articles.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
+import { Article } from '@prisma/client';
 
 @Injectable()
 export class ArticlesService {
@@ -81,7 +82,7 @@ export class ArticlesService {
       id: article.id,
       authorId: article.authorId,
       title: article.title,
-      summary: article.summary ?? null,
+      description: article.description ?? null,
       content: article.content,
       category: article.category ?? null,
       tags: Array.isArray(article.tags) ? article.tags : [],
@@ -157,13 +158,13 @@ export class ArticlesService {
       orderBy: { [safeSortBy]: safeSortOrder },
     });
 
-    const filteredArticles = rawArticles.filter((article: any) => {
+    const filteredArticles = rawArticles.filter((article: Article) => {
       if (search) {
         const needle = search.toLowerCase();
         const inTitle = String(article.title || '')
           .toLowerCase()
           .includes(needle);
-        const inSummary = String(article.summary || '')
+        const inSummary = String(article.description || '')
           .toLowerCase()
           .includes(needle);
         const inContent = String(article.content || '')
@@ -252,7 +253,7 @@ export class ArticlesService {
       data: {
         authorId: userId,
         title: dto.title,
-        summary: dto.summary ?? null,
+        description: dto.description ?? null,
         content: dto.content,
         category: dto.category ?? null,
         tags: dto.tags ?? [],
@@ -298,7 +299,7 @@ export class ArticlesService {
 
     const data: Record<string, unknown> = {};
     if (dto.title !== undefined) data.title = dto.title;
-    if (dto.summary !== undefined) data.summary = dto.summary;
+    if (dto.description !== undefined) data.description = dto.description;
     if (dto.content !== undefined) {
       data.content = dto.content;
       data.readTimeMinutes = this.calculateReadTime(dto.content);

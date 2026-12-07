@@ -14,7 +14,7 @@ export interface IdeaProject {
   liveUrl: string | null;
   category: string | null;
   techStack: string[];
-  imageUrl: string | null;
+
   averageRating: number;
   ratingsCount: number;
   myRating: number | null;

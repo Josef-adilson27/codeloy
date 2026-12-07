@@ -28,7 +28,9 @@ const MDEditor = dynamic(() => import("@uiw/react-md-editor"), {
 });
 
 type Props = ModalPropsMap["articleFormModal"] & { onClose: () => void };
+
 export const ArticleFormModal = ({ editingArticle, onClose }: Props) => {
+  
   const { isModalOpen } = useModal();
   const isOpen = isModalOpen("articleFormModal");
   const createArticle = useCreateArticle();
@@ -50,7 +52,7 @@ export const ArticleFormModal = ({ editingArticle, onClose }: Props) => {
     resolver: zodResolver(articleFormSchema),
     defaultValues: {
       title: "",
-      summary: "",
+      description: "",
       content: DEFAULT_ARTICLE_TEMPLATE,
       category: "",
       coverUrl: "",
@@ -67,7 +69,7 @@ export const ArticleFormModal = ({ editingArticle, onClose }: Props) => {
     if (editingArticle) {
       reset({
         title: editingArticle.title,
-        summary: editingArticle.summary ?? "",
+        description: editingArticle.description ?? "",
         content: editingArticle.content,
         category: editingArticle.category ?? "",
         coverUrl: editingArticle.coverUrl ?? "",
@@ -77,7 +79,7 @@ export const ArticleFormModal = ({ editingArticle, onClose }: Props) => {
     } else {
       reset({
         title: "",
-        summary: "",
+        description: "",
         content: DEFAULT_ARTICLE_TEMPLATE,
         category: "",
         coverUrl: "",
@@ -128,7 +130,9 @@ export const ArticleFormModal = ({ editingArticle, onClose }: Props) => {
         id: editingArticle.id,
         data: {
           title: values.title.trim(),
-          summary: values.summary?.trim() ? values.summary.trim() : null,
+          description: values.description?.trim()
+            ? values.description.trim()
+            : null,
           content: values.content.trim(),
           category: values.category?.trim() ? values.category.trim() : null,
           coverUrl: values.coverUrl?.trim() ? values.coverUrl.trim() : null,
@@ -139,7 +143,7 @@ export const ArticleFormModal = ({ editingArticle, onClose }: Props) => {
     } else {
       await createArticle.mutateAsync({
         title: values.title.trim(),
-        summary: values.summary?.trim() || undefined,
+        description: values.description?.trim() || undefined,
         content: values.content.trim(),
         category: values.category?.trim() || undefined,
         coverUrl: values.coverUrl?.trim() || undefined,
@@ -210,12 +214,12 @@ export const ArticleFormModal = ({ editingArticle, onClose }: Props) => {
             <input
               type="text"
               placeholder="1–2 предложения, которые отобразятся в ленте статей..."
-              {...register("summary")}
+              {...register("description")}
               className="w-full rounded-xl bg-black/30 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/60 transition"
             />
-            {errors.summary && (
+            {errors.description && (
               <p className="text-xs text-rose-400 mt-1">
-                {errors.summary.message}
+                {errors.description.message}
               </p>
             )}
           </div>
@@ -240,7 +244,6 @@ export const ArticleFormModal = ({ editingArticle, onClose }: Props) => {
                 ))}
               </select>
             </div>
-
             <div>
               <label className="block text-xs font-medium text-gray-300 mb-1.5">
                 URL обложки{" "}

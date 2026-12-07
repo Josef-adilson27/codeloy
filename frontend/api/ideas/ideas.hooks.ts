@@ -15,17 +15,19 @@ import {
   IdeaProject,
   UpdateIdeaDto,
 } from "./types";
-import { ideasKeys } from "../react-query-keys";
+import { authKeys, ideasKeys } from "../react-query-keys";
 
 
 
 
 export const useGetIdeas = (
   params: GetIdeasParams = {},
+  options?: { enabled?: boolean },
 ): UseQueryResult<GetIdeasResponse, Error> => {
   return useQuery({
     queryKey: ideasKeys.list(params),
     queryFn: () => ideasApi.getIdeas(params),
+    enabled: options?.enabled ?? true,
     staleTime: 30_000,
     placeholderData: (prev) => prev,
   });
@@ -49,7 +51,8 @@ export const useCreateIdea = () => {
     mutationFn: (data: CreateIdeaDto) => ideasApi.createIdea(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
-      toast.success("Проект опубликован в разделе «Идеи»");
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
+      toast.success("Идея опубликована");
     },
   });
 };
@@ -65,7 +68,8 @@ export const useUpdateIdea = () => {
       queryClient.invalidateQueries({
         queryKey: ideasKeys.detail(variables.id),
       });
-      toast.success("Проект обновлён");
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
+      toast.success("Идея обновлена");
     },
   });
 };
@@ -77,7 +81,8 @@ export const useDeleteIdea = () => {
     mutationFn: (id: string) => ideasApi.deleteIdea(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
-      toast.success("Проект удалён");
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
+      toast.success("Идея удалена");
     },
   });
 };
@@ -95,6 +100,8 @@ export const useRateProjectIdea = () => {
     },
   });
 };
+
+export const useRateIdea = useRateProjectIdea;
 
 export const useRemoveIdeaRating = () => {
   const queryClient = useQueryClient();
@@ -136,6 +143,9 @@ export const useCreateIdeaComment = () => {
       queryClient.invalidateQueries({
         queryKey: ideasKeys.comments(variables.ideaId),
       });
+      queryClient.invalidateQueries({
+        queryKey: ideasKeys.detail(variables.ideaId),
+      });
       queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
     },
   });
@@ -174,6 +184,9 @@ export const useDeleteIdeaComment = () => {
     onSuccess: (_res, variables) => {
       queryClient.invalidateQueries({
         queryKey: ideasKeys.comments(variables.ideaId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: ideasKeys.detail(variables.ideaId),
       });
       queryClient.invalidateQueries({ queryKey: ideasKeys.all() });
     },

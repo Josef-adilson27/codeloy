@@ -9,7 +9,7 @@ model IdeaProject {
   liveUrl       String?
   category      String?
   techStack     String[] @default([])
-  imageUrl      String?
+
 
   averageRating Float    @default(0)
   ratingsCount  Int      @default(0)

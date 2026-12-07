@@ -8,18 +8,16 @@ import type {
   ArticleSortField,
   ArticleSortOrder,
 } from "@/api/articles/types";
-import { usePagination } from "@/hooks/usePagination";
-
+import { ArticlesSkeleton } from "@/components/skeletons/ArticlesSkeleton";
 import { Pagination } from "@/components/ui/Pagination";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { useModal } from "@/contexts/ModalContext";
 import { useDebounce } from "@/hooks/data/useDebounce";
-import { ArticleCard } from "../accounts/shared/articles/ArticleCard";
-import { ArticleFormModal } from "../modals/ArticleFormModal";
+import { usePagination } from "@/hooks/usePagination";
+import { ArticleCard } from "./ArticleCard";
 import { ArticlesFilters } from "./ArticlesFilters";
 import { pluralizeRu } from "./constants";
-import SkeletonFactory from "../skeletons/SkeletonFactory";
-import { useModal } from "@/contexts/ModalContext";
 
 export const ArticlesContainer = () => {
   const [searchInput, setSearchInput] = useState("");
@@ -32,11 +30,7 @@ export const ArticlesContainer = () => {
   const [onlyMine, setOnlyMine] = useState(false);
   const [onlyDrafts, setOnlyDrafts] = useState(false);
 
-
-  const [editingArticle, setEditingArticle] = useState<Article | null>(null);
-
-
-  const {openModal} = useModal()
+  const { openModal } = useModal();
 
   const { page, limit, totalPages, setTotalItems, goToPage, resetPage } =
     usePagination({ initialPage: 1, initialLimit: 8 });
@@ -57,7 +51,7 @@ export const ArticlesContainer = () => {
 
   const articles = data?.items ?? [];
   const totalItems = data?.total ?? 0;
-
+console.log(articles);
   useEffect(() => {
     if (data?.total !== undefined) {
       setTotalItems(data.total);
@@ -100,15 +94,11 @@ export const ArticlesContainer = () => {
   };
 
   const openCreateModal = () => {
-    setEditingArticle(null);
-    openModal("articleFormModal",{
-      editingArticle:editingArticle
-    })
+    openModal("articleFormModal", { editingArticle: null });
   };
 
   const openEditModal = (article: Article) => {
-    setEditingArticle(article);
-
+    openModal("articleFormModal", { editingArticle: article });
   };
 
   return (
@@ -169,10 +159,7 @@ export const ArticlesContainer = () => {
 
       {/* Content */}
       {isLoading && !data ? (
-        
-    
-     <SkeletonFactory type="account.user" />
-  
+        <ArticlesSkeleton count={4} />
       ) : isError ? (
         <div className="rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] p-10 text-center space-y-3">
           <p className="text-sm text-gray-300">
@@ -219,12 +206,14 @@ export const ArticlesContainer = () => {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-1 gap-5 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch">
           {articles.map((article) => (
             <ArticleCard
               key={article.id}
               article={article}
               onEdit={openEditModal}
+              selectedTags={tags}
+              onTagClick={toggleTag}
             />
           ))}
         </div>
@@ -238,8 +227,6 @@ export const ArticlesContainer = () => {
           disabled={isFetching}
         />
       )}
-
-
     </div>
   );
 };

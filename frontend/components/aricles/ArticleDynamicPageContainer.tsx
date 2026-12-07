@@ -13,10 +13,11 @@ import {
 
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { ArticleComments } from "./ArticleComments";
-import { ArticleFormModal } from "../modals/ArticleFormModal";
+
 import { MarkdownContent } from "./MarkdownContent";
-import { formatArticleDate } from "./constants";
+
 import SkeletonFactory from "../skeletons/SkeletonFactory";
+import { formatDate } from "@/helpers/helpers";
 
 interface ArticleDynamicPageContainerProps {
   articleId: string;
@@ -124,7 +125,7 @@ export const ArticleDynamicPageContainer = ({
       <article className="rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] p-5 sm:p-8 space-y-6">
         <header className="space-y-4">
           <div className="flex items-center gap-2 text-xs text-gray-400 flex-wrap tabular-nums">
-            <span>{formatArticleDate(article.createdAt)}</span>
+            <span>{formatDate(article.createdAt)}</span>
             <span aria-hidden="true">·</span>
             <span>{article.readTimeMinutes} мин чтения</span>
             {article.category && (
@@ -145,9 +146,9 @@ export const ArticleDynamicPageContainer = ({
             {article.title}
           </h1>
 
-          {article.summary && (
+          {article.description && (
             <p className="text-base text-gray-300 leading-relaxed">
-              {article.summary}
+              {article.description}
             </p>
           )}
 

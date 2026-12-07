@@ -15,8 +15,10 @@ import {
   FaPen,
   FaTrash,
 } from "react-icons/fa6";
-import { formatDate, formatDuration, formatViews } from "./utils";
+import {  formatDuration, formatViews } from "./utils";
 import { VIDEO_TYPE_COLORS, VIDEO_TYPE_LABELS } from "./constants";
+import { formatDate } from "@/helpers/helpers";
+import Image from "next/image";
 
 interface VideoCardProps {
   video: YouTubeVideoResponse;
@@ -74,7 +76,9 @@ export const VideoCard_shared = memo(function VideoCard({
             <FaYoutube className="w-10 h-10 text-gray-700" />
           </div>
         ) : (
-          <img
+          <Image
+          width={100}
+          height={100}
             src={video.thumbnail}
             alt={video.title}
             loading="lazy"

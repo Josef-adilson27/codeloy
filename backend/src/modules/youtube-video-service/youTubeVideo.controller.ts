@@ -26,9 +26,10 @@ export class YouTubeVideoServiceController {
   @Get(':userId')
   async getUserVideos(
     @Param('userId') userId: string,
-    @CurrentUser() user: UserJwtType,
+    @CurrentUser() currentUser: UserJwtType,
   ): Promise<VideoResponseDto[]> {
-    return  await this.youTubeService.getUserVideos(userId, user.id);
+     const targetUserId = userId ?? currentUser.id;
+    return  await this.youTubeService.getUserVideos(targetUserId);
   }
 
   @Post()

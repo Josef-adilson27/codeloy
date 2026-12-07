@@ -61,13 +61,13 @@ export class UserController {
     return this.userService.getFilteredUsers(filters);
   }
 
-  @Get('get_user_by_id/:id')
+  @Get('get_user_by_id/:user')
   @HttpCode(HttpStatus.OK)
   async getUserById(
-    @Param('id') id: string,
+    @Param('user') user: string,
     @CurrentUser() currentUser: UserJwtType,
   ) {
-    return this.userService.findById(id, currentUser?.id === id);
+    return this.userService.findById(user, currentUser?.id === user);
   }
 
   @Patch('upload_avatar')

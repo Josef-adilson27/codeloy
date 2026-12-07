@@ -14,7 +14,8 @@ import {
 
 import ModalWrapper from "@/components/modals/ModalWrapper";
 import { ModalPropsMap } from "@/contexts/ModalContext";
-import { UserExperienceType } from "../accounts/me/experience/types";
+import { UserExperienceType } from "../accounts/shared/experince/types";
+
 
 const EMPTY_VALUES: ExperienceFormValues = {
   companyName: "",

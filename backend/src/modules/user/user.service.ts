@@ -134,6 +134,9 @@ export class UsersService {
         userYoutubeVideo: {
           orderBy: { createdAt: 'desc' },
         },
+        ideaProjects:{
+          orderBy: { createdAt: 'desc' },
+        },
       },
     });
 

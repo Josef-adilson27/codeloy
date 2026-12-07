@@ -59,24 +59,15 @@ export class YoutubeService {
   private readonly logger = new Logger(YoutubeService.name);
 
   async getUserVideos(
-    userId: string,
-    viewerId?: string,
+    targetUserId: string,
   ): Promise<VideoResponseDto[]> {
-    const owner = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true },
-    });
-    if (!owner) throw new NotFoundException('Пользователь не найден');
-
-    // Скрытые видео видит только сам владелец
-    const isOwner = viewerId === userId;
 
     return this.prisma.userYoutubeVideo.findMany({
-      where: { userId, ...(isOwner ? {} : { isVisible: true }) },
+      where: { userId: targetUserId },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
-        userId:true,
+        userId: true,
         youtubeId: true,
         title: true,
         description: true,

@@ -30,9 +30,9 @@ export class UpdateArticleDto {
   @Transform(emptyStringToNull)
   @IsOptional()
   @ValidateIf((_obj, value) => value !== null && value !== undefined)
-  @IsString({ message: 'Анонс должен быть строкой' })
-  @MaxLength(400, { message: 'Анонс не должен превышать 400 символов' })
-  summary?: string | null;
+  @IsString({ message: 'Описание должен быть строкой' })
+  @MaxLength(400, { message: 'Описание не должно превышать 400 символов' })
+  description?: string | null;
 
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsOptional()

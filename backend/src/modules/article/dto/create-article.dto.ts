@@ -27,7 +27,7 @@ export class CreateArticleDto {
   @IsOptional()
   @IsString({ message: 'Анонс должен быть строкой' })
   @MaxLength(400, { message: 'Анонс не должен превышать 400 символов' })
-  summary?: string;
+  description?: string;
 
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString({ message: 'Текст статьи должен быть строкой' })
