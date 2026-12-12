@@ -40,6 +40,8 @@ import {
 } from "./constants";
 import { ProjectStatus } from "@/api/project/types";
 import { usePagination } from "@/hooks/usePagination";
+import { TechStackTextList } from "@/components/ui/techStackLists/TechStackTextList";
+import { getAreaLabel } from "@/constants/areas";
 
 const SORT_OPTIONS = [
   { value: "createdAt:desc", label: "Сначала новые" },
@@ -271,11 +273,18 @@ export const AdminProjectsSection = () => {
                             {project.name}
                           </Link>
                           <p className="text-xs text-gray-500 truncate">
-                            {project.area}
+                            {getAreaLabel(project.area)}
                             {project.techStack.length > 0 && (
                               <>
                                 <span aria-hidden="true"> · </span>
-                                {project.techStack.slice(0, 3).join(", ")}
+                                <TechStackTextList
+                                  techStack={project.techStack}
+                                  variant="inline"
+                                  maxVisible={3}
+                                  separator=", "
+                                  emptyText={null}
+                                  className="text-gray-500"
+                                />
                               </>
                             )}
                           </p>
@@ -446,7 +455,7 @@ export const AdminProjectsSection = () => {
                         {project.name}
                       </Link>
                       <p className="text-xs text-gray-500 truncate">
-                        {project.area}
+                        {getAreaLabel(project.area)}
                         {project.teamlead?.name && (
                           <>
                             <span aria-hidden="true"> · </span>

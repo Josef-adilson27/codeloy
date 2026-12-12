@@ -9,6 +9,7 @@ import {
   useRejectJoinRequest,
 } from "@/api/join_requests/requests.hooks";
 import { JoinRequestsSkeleton } from "@/components/skeletons/JoinRequestsSkeleton";
+import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
 
 export function JoinRequestsList() {
 
@@ -114,26 +115,15 @@ export function JoinRequestsList() {
                       </p>
                     )}
 
-                    {request.user?.techStack?.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {request.user.techStack
-                          .split(", ")
-                          .slice(0, 3)
-                          .map((tech: string) => (
-                            <span
-                              key={tech}
-                              className="px-2 py-0.5 text-xs bg-secondary rounded-full text-secondary-foreground"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        {request.user.techStack.length > 3 && (
-                          <span className="px-2 py-0.5 text-xs text-muted-foreground">
-                            +{request.user.techStack.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    )}
+                    <CardTechStackList
+                      techStack={request.user?.techStack}
+                      maxVisible={4}
+                      size={15}
+                      showLabels
+                      singleLine={false}
+                      emptyText={null}
+                      className="mt-1.5"
+                    />
 
                     {request.message && (
                       <p className="text-sm mt-1 text-muted-foreground italic line-clamp-2">

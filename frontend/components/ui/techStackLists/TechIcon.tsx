@@ -1,34 +1,64 @@
 "use client";
-import Image from "next/image";
-import { TechItem } from "./consts";
+
+import { getTechIcon, shouldInvertTechIcon } from "@/constants/technologies";
+import { TechItem } from "@/constants/types";
+import { useState } from "react";
+import { FiCode } from "react-icons/fi";
 
 interface TechIconProps {
-  tech: TechItem;
+  tech: TechItem | string;
   size?: number;
   showLabel?: boolean;
   className?: string;
+  labelClassName?: string;
 }
 
 export const TechIcon = ({
   tech,
-  size = 24,
+  size = 20,
   showLabel = false,
   className = "",
+  labelClassName = "text-xs text-gray-300",
 }: TechIconProps) => {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  const rawName = typeof tech === "string" ? tech : tech.name;
+  const resolved = getTechIcon(rawName);
+  const displayName = resolved?.name ?? rawName;
+  const iconUrl =
+    typeof tech === "string"
+      ? resolved?.icon ?? ""
+      : tech.icon || resolved?.icon || "";
+
+  const invertOnDark = shouldInvertTechIcon(displayName);
+  const showImage = Boolean(iconUrl) && failedSrc !== iconUrl;
+
   return (
     <span
-      className={`inline-flex items-center gap-1.5 ${className}`}
-      title={tech.name}
+      className={`inline-flex items-center gap-1.5 shrink-0 ${className}`}
+      title={displayName}
     >
-      <Image
-        src={tech.icon}
-        alt={tech.name}
-        width={size}
-        height={size}
-        unoptimized 
-        className="object-contain flex-shrink-0"
-      />
-      {showLabel && <span className="text-sm text-gray-300">{tech.name}</span>}
+      {showImage ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={iconUrl}
+          alt={displayName}
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailedSrc(iconUrl)}
+          className={`object-contain shrink-0 ${invertOnDark ? "invert brightness-95" : ""}`}
+          style={{ width: size, height: size }}
+        />
+      ) : (
+        <FiCode
+          aria-hidden="true"
+          className="text-blue-400 shrink-0"
+          style={{ width: Math.max(12, size - 2), height: Math.max(12, size - 2) }}
+        />
+      )}
+      {showLabel && <span className={labelClassName}>{displayName}</span>}
     </span>
   );
 };

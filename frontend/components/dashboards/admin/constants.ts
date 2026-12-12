@@ -29,18 +29,7 @@ export const VACANCY_LEVEL_OPTIONS: ReadonlyArray<{
   { value: "ARCHTECT", label: "Architect" },
 ];
 
-export const TECH_STACK_PRESETS: readonly string[] = [
-  "TypeScript",
-  "React",
-  "Next.js",
-  "Node.js",
-  "NestJS",
-  "Python",
-  "Django",
-  "Go",
-  "PostgreSQL",
-  "Docker",
-];
+export { TECH_STACK_PRESETS } from  "@/constants/technologies";
 
 export const getRoleLabel = (role: string): string => {
   switch (role) {

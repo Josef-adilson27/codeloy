@@ -8,26 +8,17 @@ import {
   useCallback,
   useMemo,
 } from "react";
-import {
-  GetFilteredProjects,
-  ProjectLevel,
-  ProjectStatus,
-} from "@/types/project";
+
 import { TechStackSelector } from "../TechStackSelector";
 import { FilterActions } from "../FilterActions";
 import { StatusFilter } from "./ProjectStatusFilter";
 import { SearchInput } from "../SearchInput";
 import { FilterHeader } from "../FilterHeader";
+import { GetFilteredProjects, ProjectStatus } from "@/api/project/types";
+import { PROJECT_TECH_FILTERS } from "@/constants/technologies";
 
-const ALL_TECH_STACK = [
-  "React",
-  "TypeScript",
-  "Next.js",
-  "Node.js",
-  "Python",
-  "Vue",
-  "Angular",
-];
+
+const ALL_TECH_STACK = [...PROJECT_TECH_FILTERS];
 
 const PROJECT_STATUSES = [
   { value: "", label: "Все", color: "gray" },
@@ -89,12 +80,7 @@ export const ProjectSearchFilters = memo(
       [],
     );
 
-    const handleLevelChange = useCallback((level: string | undefined) => {
-      setLocal((prev) => ({
-        ...prev,
-        level: level as ProjectLevel | undefined,
-      }));
-    }, []);
+
 
     const handleClear = useCallback(() => {
       setLocal({

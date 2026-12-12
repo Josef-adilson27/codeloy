@@ -26,6 +26,8 @@ class UsersApi {
     page: number;
     limit: number;
     totalPages: number;
+    myRank?: number | null;
+    myRating?: number | null;
   }> => {
     return this.baseApi.request("/api/users/get_users_by_filters", {
       method: "POST",

@@ -3,6 +3,7 @@ import { FiInfo } from "react-icons/fi";
 import { getRoleDisplayName } from "./roleNames";
 import { DeveloperRoleReqiuredForProject } from "@/api/project/types";
 import { LEVEL_LABELS } from "@/components/project_create/requireRolesCreate/constants";
+import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
 
 export const SelectedRequirementInfo = ({
   requirement,
@@ -22,18 +23,15 @@ export const SelectedRequirementInfo = ({
         {requirement.requirements && (
           <p className="text-xs text-gray-400 mt-1">{requirement.requirements}</p>
         )}
-        {requirement.techStack?.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-2">
-            {requirement.techStack.map((tech) => (
-              <span
-                key={tech}
-                className="px-2 py-0.5 text-[10px] bg-gray-800/50 rounded-full text-gray-400"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        )}
+        <CardTechStackList
+          techStack={requirement.techStack}
+          maxVisible={6}
+          size={14}
+          showLabels
+          singleLine={false}
+          emptyText={null}
+          className="mt-2"
+        />
         <p className="text-xs text-gray-500 mt-2">
           Осталось мест: {requirement.count}
         </p>

@@ -3,16 +3,7 @@ import type {
   VotingProjectStatus,
 } from "@/api/project-votes_api/types";
 
-export const VOTE_TECH_PRESETS = [
-  "TypeScript",
-  "React",
-  "Next.js",
-  "NestJS",
-  "Node.js",
-  "PostgreSQL",
-  "Vue",
-  "Python",
-] as const;
+export { TECH_STACK_PRESETS as VOTE_TECH_PRESETS } from "@/constants/technologies";
 
 export const VOTE_STATUS_META: Record<
   VotingProjectStatus,

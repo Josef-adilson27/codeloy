@@ -52,9 +52,9 @@ const formatProjectsCount = (count: number): string => {
 };
 
 const getRankTone = (rank: number): string => {
-  if (rank === 1) return "text-amber-400";
+  if (rank === 1) return "text-yellow-300";
   if (rank === 2) return "text-slate-200";
-  if (rank === 3) return "text-amber-600";
+  if (rank === 3) return "text-[#e59258]";
   return "text-gray-500";
 };
 
@@ -67,14 +67,13 @@ export const UserCard = memo(
     const experienceYears = Number(user.experience ?? 0);
     const completedProjects = Number(user.completedProjectsCount ?? 0);
     const ratingValue = Number(user.rating ?? 0);
-    const levelLabel = user.level
-      ? (LEVEL_LABELS[user.level] ?? user.level)
-      : null;
+    const levelLabel = user.level ? LEVEL_LABELS[user.level] ?? user.level : null;
     const techList = Array.isArray(user.techStack) ? user.techStack : [];
+    const specialization = user.specialization?.trim();
 
     return (
       <div
-        className={`group flex items-center gap-3.5 sm:gap-4 p-4 rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] hover:border-blue-500/40 hover:bg-white/[0.03] transition-colors duration-200 cursor-pointer ${className}`}
+        className={`group h-[124px] flex items-center gap-3.5 sm:gap-4 px-4 py-3.5 rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] hover:border-blue-500/40 hover:bg-white/[0.03] transition-colors duration-200 cursor-pointer overflow-hidden ${className}`}
       >
         {typeof rank === "number" && (
           <div
@@ -108,56 +107,70 @@ export const UserCard = memo(
           </div>
         </div>
 
-        <div className="flex-1 min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <div className="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-0 h-5">
             <h3 className="text-white font-semibold truncate text-sm sm:text-base group-hover:text-blue-400 transition-colors">
               {user.name || "Пользователь"}
             </h3>
-            <span className="text-gray-600" aria-hidden="true">
+            <span className="text-gray-600 shrink-0" aria-hidden="true">
               ·
             </span>
-            <RoleBadge role={user.role} />
+            <span className="shrink-0">
+              <RoleBadge role={user.role} />
+            </span>
             {levelLabel && (
               <>
-                <span className="text-gray-600" aria-hidden="true">
+                <span className="text-gray-600 shrink-0" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-xs text-gray-400">{levelLabel}</span>
+                <span className="text-xs text-gray-400 whitespace-nowrap shrink-0">
+                  {levelLabel}
+                </span>
               </>
             )}
           </div>
 
-          {user.specialization && (
-            <p className="text-xs text-gray-300 truncate">
-              {user.specialization}
-            </p>
-          )}
+          <p
+            className={`text-xs truncate h-4 leading-4 ${
+              specialization ? "text-gray-300" : "text-gray-600"
+            }`}
+          >
+            {specialization || "Специализация не указана"}
+          </p>
 
           {showStats && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-400 tabular-nums">
-              <span className="inline-flex items-center gap-1 text-gray-200 font-medium">
+            <div className="flex items-center gap-x-2 text-xs text-gray-400 tabular-nums whitespace-nowrap overflow-hidden h-4 leading-4">
+              <span className="inline-flex items-center gap-1 text-gray-200 font-medium shrink-0">
                 <FiStar className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
                 {ratingValue}
               </span>
-              <span aria-hidden="true">·</span>
-              <span>{formatProjectsCount(completedProjects)}</span>
+              <span className="shrink-0" aria-hidden="true">
+                ·
+              </span>
+              <span className="shrink-0">
+                {formatProjectsCount(completedProjects)}
+              </span>
               {experienceYears > 0 && (
                 <>
-                  <span aria-hidden="true">·</span>
-                  <span>Опыт {formatExperience(experienceYears)}</span>
+                  <span className="shrink-0" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="shrink-0">
+                    Опыт {formatExperience(experienceYears)}
+                  </span>
                 </>
               )}
               {user.location && (
                 <>
-                  <span aria-hidden="true">·</span>
-                  <span className="truncate max-w-[140px]">
-                    {user.location}
+                  <span className="shrink-0" aria-hidden="true">
+                    ·
                   </span>
+                  <span className="truncate min-w-0">{user.location}</span>
                 </>
               )}
             </div>
           )}
-      
+
           <CardTechStackList techStack={techList} maxVisible={5} size={20} />
         </div>
 

@@ -2,7 +2,6 @@ import {
   TaskArea,
   TaskPriority,
   TaskStatus,
-  TaskType,
 } from "@/api/taskboard/types";
 import { z } from "zod";
 
@@ -27,10 +26,14 @@ const TaskAreaEnum = z.enum([
   "ALL",
   "FRONTEND",
   "BACKEND",
+  "FULLSTACK",
+  "MOBILE",
+  "UI_UX",
+  "ARCHITECTURE",
+  "DATABASES",
   "DEVOPS",
   "QA",
   "SECURITY",
-  "MOBILE",
   "AI",
   "ANALYTICS",
 ]) satisfies z.ZodType<TaskArea>;

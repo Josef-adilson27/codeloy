@@ -1,9 +1,11 @@
+"use client"
 import { useState } from "react";
 import { FiChevronUp, FiChevronDown, FiCheck } from "react-icons/fi";
 
 import { getRoleDisplayName } from "./roleNames";
 import { DeveloperRoleReqiuredForProject } from "@/api/project/types";
 import { LEVEL_LABELS } from "@/components/project_create/requireRolesCreate/constants";
+import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
 
 export const RequirementDropdown = ({
   groupedRequirements,
@@ -76,23 +78,15 @@ export const RequirementDropdown = ({
                             ({req.count} мест)
                           </span>
                         </div>
-                        {req.techStack?.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {req.techStack.slice(0, 3).map((tech) => (
-                              <span
-                                key={tech}
-                                className="px-1.5 py-0.5 text-[9px] bg-gray-700/50 rounded text-gray-400"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                            {req.techStack.length > 3 && (
-                              <span className="px-1.5 py-0.5 text-[9px] text-gray-500">
-                                +{req.techStack.length - 3}
-                              </span>
-                            )}
-                          </div>
-                        )}
+                        <CardTechStackList
+                          techStack={req.techStack}
+                          maxVisible={3}
+                          size={13}
+                          showLabels
+                          singleLine={false}
+                          emptyText={null}
+                          className="mt-1"
+                        />
                         {req.requirements && (
                           <p className="text-[10px] text-gray-500 mt-1 truncate">
                             {req.requirements}

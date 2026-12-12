@@ -1,9 +1,8 @@
 "use client";
-
 import Link from "next/link";
 import { Project, ProjectParticipant } from "@/api/project/types";
-import { BackButton } from "@/components/ui/BackButton";
-import { areaOptions } from "@/components/project_create/constants";
+import { getAreaLabel } from "@/constants/areas";
+
 
 import {
   FiCalendar,
@@ -12,13 +11,13 @@ import {
   FiExternalLink,
   FiGithub,
   FiGlobe,
-  FiLayers,
   FiLink2,
   FiMessageSquare,
   FiPauseCircle,
   FiStar,
 } from "react-icons/fi";
 import { formatRuDate, safeHttpHref, STATUS_META } from "../accounts/shared/utils";
+import { AreaIcon } from "../ui/areas/AreaIcon";
 
 
 interface ProjectHeaderProps {
@@ -56,9 +55,7 @@ export const ProjectHeader = ({
           className: "bg-gray-800 text-gray-300 border-gray-700",
         });
 
-  const areaLabel =
-    areaOptions.find((opt) => opt.value === project.area)?.label ??
-    project.area;
+  const areaLabel = getAreaLabel(project.area);
 
   const githubHref = safeHttpHref(project.githubUrl);
   const liveHref = safeHttpHref(project.liveUrl);
@@ -121,10 +118,12 @@ export const ProjectHeader = ({
           </span>
 
           {areaLabel && (
-            <span className="inline-flex items-center gap-1.5 text-gray-300">
-              <FiLayers className="w-3.5 h-3.5 text-gray-500" />
-              <span>{areaLabel}</span>
-            </span>
+            <AreaIcon
+              area={project.area}
+              size={14}
+              showLabel
+              labelClassName="text-gray-300"
+            />
           )}
 
           {typeof project.rating === "number" && project.rating > 0 && (

@@ -1,24 +1,8 @@
-export const IDEA_CATEGORIES = [
-  "Web",
-  "Mobile",
-  "AI / ML",
-  "DevTools",
-  "SaaS",
-  "GameDev",
-  "Open Source",
-  "Другое",
-] as const;
+import { IDEA_AREA_CATEGORIES } from "@/constants/areas";
 
-export const IDEA_TECH_PRESETS = [
-  "TypeScript",
-  "React",
-  "Next.js",
-  "NestJS",
-  "Node.js",
-  "PostgreSQL",
-  "Python",
-  "Docker",
-] as const;
+export const IDEA_CATEGORIES = IDEA_AREA_CATEGORIES;
+
+export { TECH_STACK_PRESETS as IDEA_TECH_PRESETS } from "@/constants/technologies";
 export const IDEA_CATEGORY_OPTIONS = IDEA_CATEGORIES.map((category) => ({
   value: category,
   label: category,

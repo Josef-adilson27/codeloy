@@ -19,6 +19,8 @@ import {  formatDuration, formatViews } from "./utils";
 import { VIDEO_TYPE_COLORS, VIDEO_TYPE_LABELS } from "./constants";
 import { formatDate } from "@/helpers/helpers";
 import Image from "next/image";
+import CardTagsList from "@/components/ui/tagLists/CardTagsList";
+
 
 interface VideoCardProps {
   video: YouTubeVideoResponse;
@@ -182,23 +184,14 @@ export const VideoCard_shared = memo(function VideoCard({
           </p>
         )}
 
-        {video.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {video.tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="px-1.5 py-0.5 bg-gray-800/80 rounded text-xs text-gray-400"
-              >
-                #{tag}
-              </span>
-            ))}
-            {video.tags.length > 3 && (
-              <span className="px-1.5 py-0.5 text-xs text-gray-500">
-                +{video.tags.length - 3}
-              </span>
-            )}
-          </div>
-        )}
+        <CardTagsList
+          tags={video.tags}
+          maxVisible={3}
+          color="gray"
+          size="xs"
+          emptyText={null}
+          className="mt-0"
+        />
 
         {/* Метрики */}
         <div className="flex items-center gap-3 text-xs text-gray-500 pt-2 mt-auto border-t border-gray-800 tabular-nums">

@@ -24,8 +24,8 @@ import { formatDate, getRoleText } from "@/helpers/helpers";
 import { pluralizeRu } from "./constants";
 import { IdeaComments } from "./IdeaComments";
 import { StarRating } from "./StarRating";
-import CardTechStackList from "../ui/techStackLists/CardTechStackList";
 import { PageTechStackList } from "../ui/techStackLists/PageTechStackList";
+import { TechStackTextList } from "../ui/techStackLists/TechStackTextList";
 
 interface IdeaDynamicPageContainerProps {
   ideaId: string;
@@ -309,9 +309,13 @@ export const IdeaDynamicPageContainer = ({
             <div className="space-y-1 sm:col-span-1 lg:col-span-2">
               <dt className="text-xs text-gray-400">Стек технологий</dt>
               <dd className="text-gray-200 break-words">
-                {idea.techStack.length > 0
-                  ? idea.techStack.join(" · ")
-                  : "Не указан"}
+                <TechStackTextList
+                  techStack={idea.techStack}
+                  variant="inline"
+                  size="sm"
+                  emptyText="Не указан"
+                  className="text-gray-200"
+                />
               </dd>
             </div>
 
@@ -435,7 +439,11 @@ export const IdeaDynamicPageContainer = ({
         </div>
 
         <div className="pt-4 border-t border-white/[0.08]">
-          <PageTechStackList techStack={idea.techStack} title="Стек технологий"/>
+          <PageTechStackList
+            techStack={idea.techStack}
+            title="Стек технологий"
+            mode="both"
+          />
         </div>
 
         {/* Comments Section (always expanded on detail page) */}

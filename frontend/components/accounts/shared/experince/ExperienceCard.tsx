@@ -54,7 +54,9 @@ export const ExperienceCard = ({
                 </span>
               )}
             </div>
-            <p className="text-sm text-gray-300 mt-0.5">{experience.position}</p>
+            <p className="text-sm text-gray-300 mt-0.5">
+              {experience.position}
+            </p>
           </div>
 
           {canManage && (
@@ -115,7 +117,7 @@ export const ExperienceCard = ({
           </p>
         )}
 
-      <CardTechStackList techStack={experience.techStack}/>
+        <CardTechStackList techStack={experience.techStack} />
       </div>
     </div>
   );

@@ -3,17 +3,16 @@
 import { FiExternalLink, FiGithub } from "react-icons/fi";
 import { User } from "@/api/auth/types";
 import { formatListDisplay, safeHttpHref } from "../utils";
+import { TechStackTextList } from "@/components/ui/techStackLists/TechStackTextList";
+import { normalizeTechnolgiesList } from "@/constants/technologies";
 
 export const ProfileAboutView = ({ user }: { user: User }) => {
-
-  const fieldNotDefined  =  "Не указано"
+  const fieldNotDefined = "Не указано";
 
   const languagesDisplay = formatListDisplay(user.languages);
-  const techStackDisplay = formatListDisplay(user.techStack);
+  const techStackList = normalizeTechnolgiesList(user.techStack);
   const githubHref = safeHttpHref(user.github);
   const websiteHref = safeHttpHref(user.myWebSite);
-
-
 
   return (
     <div className="space-y-5">
@@ -51,7 +50,7 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
         <div>
           <dt className="text-xs text-gray-500">Опыт работы</dt>
           <dd className="text-sm text-white font-medium mt-0.5 tabular-nums">
-            {user.experience|| fieldNotDefined}
+            {user.experience || fieldNotDefined}
           </dd>
         </div>
 
@@ -117,7 +116,13 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
         <div>
           <dt className="text-xs text-gray-500">Стек</dt>
           <dd className="text-sm text-white font-medium mt-0.5">
-            {techStackDisplay || fieldNotDefined}
+            <TechStackTextList
+              techStack={techStackList}
+              variant="inline"
+              size="sm"
+              emptyText={fieldNotDefined}
+              className="text-white font-medium"
+            />
           </dd>
         </div>
       </dl>

@@ -1,24 +1,8 @@
-export const ARTICLE_CATEGORIES = [
-  "Архитектура",
-  "Frontend",
-  "Backend",
-  "DevOps",
-  "Базы данных",
-  "Тестирование",
-  "Карьера и опыт",
-  "Другое",
-] as const;
+import { ARTICLE_AREA_CATEGORIES } from "@/constants/areas";
 
-export const ARTICLE_TAG_PRESETS = [
-  "TypeScript",
-  "React",
-  "Next.js",
-  "NestJS",
-  "PostgreSQL",
-  "Docker",
-  "Алгоритмы",
-  "Best Practices",
-] as const;
+export const ARTICLE_CATEGORIES = ARTICLE_AREA_CATEGORIES;
+
+export { TAG_PRESETS as ARTICLE_TAG_PRESETS } from "@/constants/tags";
 
 export const DEFAULT_ARTICLE_TEMPLATE = `## Введение
 
@@ -69,5 +53,3 @@ export const stripMarkdownPreview = (
   if (cleaned.length <= maxLength) return cleaned;
   return `${cleaned.slice(0, maxLength).trimEnd()}...`;
 };
-
-

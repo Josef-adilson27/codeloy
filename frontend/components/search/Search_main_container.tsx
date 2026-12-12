@@ -11,7 +11,7 @@ import { FiUsers } from "react-icons/fi";
 import { LuFolderGit } from "react-icons/lu";
 import { BackButton } from "../ui/BackButton";
 import { UserSearchFilters } from "./userFilters/UserSearchFilters";
-import { GetFilteredUsers } from "@/api/user/types";
+import { GetFilteredUsers, UserSortBy } from "@/api/user/types";
 import { GetFilteredProjects } from "@/api/project/types";
 import { usePagination } from "../../hooks/usePagination";
 
@@ -23,6 +23,9 @@ const EMPTY_USERS_FILTERS: GetFilteredUsers = {
   rating: undefined,
   tech: undefined,
   role: undefined,
+  level: undefined,
+  specialty: undefined,
+  sortBy: "rating",
 };
 
 const EMPTY_PROJECTS_FILTERS: GetFilteredProjects = {
@@ -127,6 +130,14 @@ export const SearchMainContainer = () => {
     [resetUsersPage],
   );
 
+  const handleUsersSortChange = useCallback(
+    (sortBy: UserSortBy) => {
+      setUsersFilters((prev) => ({ ...prev, sortBy }));
+      resetUsersPage();
+    },
+    [resetUsersPage],
+  );
+
   const handleProjectsFiltersChange = useCallback(
     (newFilters: GetFilteredProjects) => {
       setProjectsFilters(newFilters);
@@ -148,9 +159,9 @@ export const SearchMainContainer = () => {
     <div className="w-full  mx-auto ">
       {/* Заголовок */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white">Поиск</h1>
+        <h1 className="text-3xl font-bold text-white">Поиск и рейтинг</h1>
         <p className="text-gray-500 mt-1">
-          Находите проекты и специалистов для совместной работы
+          Рейтинг разработчиков, поиск специалистов и проектов для совместной работы
         </p>
       </div>
       <div className="py-3">
@@ -158,6 +169,7 @@ export const SearchMainContainer = () => {
       </div>
       {/* Основной контент */}
       <div className="flex flex-col xl:flex-row gap-6">
+        
         {/* Левая колонка: Табы + Фильтры */}
         <div className="xl:w-[380px] flex-shrink-0">
           {/* Табы */}
@@ -222,8 +234,13 @@ export const SearchMainContainer = () => {
               isFetching={isFetching}
               clearAllFilters={clearUsersFilters}
               page={usersPage}
+              limit={usersLimit}
               totalPages={usersTotalPages}
               onPageChange={goToUsersPage}
+              sortBy={usersFilters.sortBy ?? "rating"}
+              onSortChange={handleUsersSortChange}
+              myRank={usersData?.myRank}
+              myRating={usersData?.myRating}
               disabled={isUsersFetching}
             />
           ) : (

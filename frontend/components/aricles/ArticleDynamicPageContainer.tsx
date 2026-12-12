@@ -18,6 +18,8 @@ import { formatDate, getRoleText } from "@/helpers/helpers";
 import { ArticleComments } from "./ArticleComments";
 import { MarkdownContent } from "./MarkdownContent";
 import SkeletonFactory from "../skeletons/SkeletonFactory";
+import PageTagsList from "../ui/tagLists/PageTagsList";
+
 
 interface ArticleDynamicPageContainerProps {
   articleId: string;
@@ -278,12 +280,13 @@ export const ArticleDynamicPageContainer = ({
 
         {/* Tags */}
         {article.tags.length > 0 && (
-          <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            {article.tags.map((tag) => (
-              <span key={tag} className="text-xs text-gray-400">
-                #{tag}
-              </span>
-            ))}
+          <div className="pt-4 border-t border-white/[0.08]">
+            <PageTagsList
+              tags={article.tags}
+              mode="both"
+              color="gray"
+              emptyText={null}
+            />
           </div>
         )}
 

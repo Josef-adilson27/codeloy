@@ -1,6 +1,6 @@
 "use client";
 
-import { FiCheck, FiCode } from "react-icons/fi";
+import { FiCheck } from "react-icons/fi";
 import { useCreateProjectJoinRequestByDeveloper } from "@/api/join_requests/requests.hooks";
 import { UserLevel, UserRole } from "@/api/auth/types";
 import {
@@ -12,6 +12,7 @@ import {
   LEVEL_LABELS,
   POSITION_LABELS,
 } from "@/components/project_create/requireRolesCreate/constants";
+import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
 
 const LEVEL_STYLES: Record<UserLevel, string> = {
   JUNIOR: "bg-emerald-500/10 text-emerald-400 border-emerald-500/25",
@@ -98,24 +99,14 @@ export const RoleCard = ({
           </span>
         </div>
 
-        {requiredRole.techStack && requiredRole.techStack.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {requiredRole.techStack.slice(0, 5).map((tech) => (
-              <span
-                key={tech}
-                className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] bg-gray-900/80 text-gray-300 rounded-md border border-gray-800"
-              >
-                <FiCode className="w-3 h-3 text-blue-400 shrink-0" />
-                {tech}
-              </span>
-            ))}
-            {requiredRole.techStack.length > 5 && (
-              <span className="px-2 py-0.5 text-[11px] bg-gray-900/80 text-gray-400 rounded-md border border-gray-800 tabular-nums">
-                +{requiredRole.techStack.length - 5}
-              </span>
-            )}
-          </div>
-        )}
+        <CardTechStackList
+          techStack={requiredRole.techStack}
+          maxVisible={5}
+          size={15}
+          showLabels
+          singleLine={false}
+          emptyText={null}
+        />
 
         {requiredRole.requirements?.trim() && (
           <p className="text-xs text-gray-400 leading-relaxed line-clamp-3">

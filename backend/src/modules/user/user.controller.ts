@@ -57,8 +57,9 @@ export class UserController {
   async getFilteredUsers(
     @Body()
     filters: UserFiltersDto,
+    @CurrentUser() currentUser?: UserJwtType,
   ) {
-    return this.userService.getFilteredUsers(filters);
+    return this.userService.getFilteredUsers(filters, currentUser?.id);
   }
 
   @Get('get_user_by_id/:user')

@@ -10,6 +10,7 @@ import {
 } from "react-icons/fi";
 import { useClickOutside } from "@/hooks/dom/useClickOutside";
 import { TECH_OPTIONS } from "../constants";
+import { TechIcon } from "@/components/ui/techStackLists/TechIcon";
 
 interface TechSelectProps {
   selected: string[];
@@ -138,6 +139,7 @@ export const TechSelect = ({
               key={tech}
               className="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs bg-blue-500/15 text-blue-300 rounded-md border border-blue-500/25"
             >
+              <TechIcon tech={tech} size={13} />
               <span>{tech}</span>
               {!disabled && (
                 <button
@@ -217,7 +219,10 @@ export const TechSelect = ({
                         : "text-gray-300 hover:bg-white/[0.06] hover:text-white"
                     }`}
                   >
-                    <span className="truncate">{tech}</span>
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      <TechIcon tech={tech} size={15} />
+                      <span className="truncate">{tech}</span>
+                    </span>
                     {isSelected && (
                       <FiCheck className="w-4 h-4 text-blue-400 shrink-0" />
                     )}

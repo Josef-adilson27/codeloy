@@ -10,6 +10,8 @@ import {
 
 import { YouTubeVideoResponse } from "@/api/youTube_api/types";
 import { formatDate } from "@/helpers/helpers";
+import PageTagsList from "@/components/ui/tagLists/PageTagsList";
+
 
 interface VideoPlayerModalProps {
   video: YouTubeVideoResponse;
@@ -104,18 +106,12 @@ export const VideoPlayerModal_shared = ({ video, onClose }: VideoPlayerModalProp
             </a>
           </div>
 
-          {video.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {video.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-2 py-0.5 bg-blue-500/10 border border-blue-500/20 rounded text-xs text-blue-400"
-                >
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          )}
+          <PageTagsList
+            tags={video.tags}
+            mode="both"
+            color="blue"
+            emptyText={null}
+          />
         </div>
       </div>
     </div>

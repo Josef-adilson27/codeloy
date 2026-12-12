@@ -43,6 +43,7 @@ import {
   TECH_STACK_PRESETS,
 } from "./constants";
 import { usePagination } from "@/hooks/usePagination";
+import { TechStackTextList } from "@/components/ui/techStackLists/TechStackTextList";
 
 type ConfirmState =
   | { type: "delete"; user: User }
@@ -388,14 +389,15 @@ export const AdminUsersSection = () => {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <p className="text-xs text-gray-400 truncate max-w-[180px]">
-                          {item.techStack.length > 0
-                            ? item.techStack.slice(0, 3).join(" · ") +
-                              (item.techStack.length > 3
-                                ? ` +${item.techStack.length - 3}`
-                                : "")
-                            : "Не указан"}
-                        </p>
+                        <div className="truncate max-w-[180px]">
+                          <TechStackTextList
+                            techStack={item.techStack}
+                            variant="inline"
+                            maxVisible={3}
+                            emptyText="Не указан"
+                            className="text-gray-400"
+                          />
+                        </div>
                       </td>
 
                       <td className="px-4 py-3.5 text-right text-sm text-gray-300 tabular-nums">

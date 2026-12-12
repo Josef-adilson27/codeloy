@@ -63,12 +63,6 @@ export const VotesCard = ({
   const votesCount = getVoteCount(votingProject);
   const commentsCount = votingProject.comments?.length ?? 0;
 
-  const visibleTech = votingProject.techStack.slice(0, 4);
-  const extraTechCount = Math.max(
-    0,
-    votingProject.techStack.length - visibleTech.length,
-  );
-
   return (
     <article className="h-full rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] hover:border-white/15 transition-colors overflow-hidden flex flex-col">
       <div className="flex-1 p-5 flex flex-col gap-3.5 min-h-0">

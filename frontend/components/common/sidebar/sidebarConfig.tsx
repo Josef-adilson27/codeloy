@@ -18,7 +18,7 @@ export interface SidebarNavItemConfig {
   label: string;
   iconSrc: string;
   exact?: boolean;
-  hideForRole?:boolean,
+  hideForRole?: boolean;
   external?: boolean;
   badgeKey?: SidebarBadgeKey;
 }
@@ -41,31 +41,20 @@ export const SIDEBAR_NAV_ITEMS: SidebarNavItemConfig[] = [
     iconSrc: Message.src,
     badgeKey: "unreadMessagesCount",
   },
-  // {
-  //   href: "/profile/ratings",
-  //   label: "Рейтинг",
-  //   iconSrc: Rating.src,
-  // },
 
-  // {
-  //   href: "/profile/polygon",
-  //   label: "Полигон",
-  //   iconSrc: Polygon.src,
-  //   badgeKey: "polygonCount",
-  // },
   {
     href: "/profile/votes",
     label: "Голосование",
     iconSrc: Voting.src,
     badgeKey: "votesCount",
   },
-  
-   {
+
+  {
     href: "/profile/ideas",
     label: "Идеи",
     iconSrc: Ideas.src,
   },
-    {
+  {
     href: "/profile/articles",
     label: "Статьи",
     iconSrc: Articles.src,

@@ -24,9 +24,11 @@ import {
 import { PrimaryButton } from "../ui/PrimaryButton";
 import { PrimaryInput } from "../ui/PrimaryInput";
 import { AreaOption, AreaSelect } from "./AreaSelect";
-import { areaOptions, QUICK_TECH_SUGGESTIONS } from "./constants";
+import { QUICK_TECH_SUGGESTIONS } from "./constants";
+
 import { MarkdownEditor } from "./MarkdownEditor";
 import { DeveloperRolesCreator } from "./requireRolesCreate/DeveloperRolesCreator";
+import { getAreaLabel, PROJECT_AREA_OPTIONS } from "@/constants/areas";
 
 export interface ProjectFormInitialValues {
   name: string;
@@ -51,7 +53,7 @@ const DEFAULT_VALUES: ProjectFormInitialValues = {
   name: "",
   description: "",
   techStack: "",
-  area: areaOptions[0].value,
+  area: PROJECT_AREA_OPTIONS[0].value,
   githubUrl: "",
   liveUrl: "",
   requiredRoles: [],
@@ -90,13 +92,16 @@ export const ProjectFormContainer = ({
 
   const resolvedAreaOptions = useMemo<AreaOption[]>(() => {
     const currentArea = resolvedInitial.area?.trim();
-    if (!currentArea) return areaOptions;
-    const exists = areaOptions.some(
+    if (!currentArea) return PROJECT_AREA_OPTIONS;
+    const exists = PROJECT_AREA_OPTIONS.some(
       (opt) => opt.value.toLowerCase() === currentArea.toLowerCase(),
     );
     return exists
-      ? areaOptions
-      : [{ value: currentArea, label: currentArea }, ...areaOptions];
+      ? PROJECT_AREA_OPTIONS
+      : [
+          { value: currentArea, label: getAreaLabel(currentArea) },
+          ...PROJECT_AREA_OPTIONS,
+        ];
   }, [resolvedInitial.area]);
 
   const [roles, setRoles] = useState<DeveloperRoleReqiuredForProject[]>(

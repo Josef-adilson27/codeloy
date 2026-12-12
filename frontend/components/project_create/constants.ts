@@ -1,44 +1,6 @@
-export const areaOptions = [
-  // Frontend
-  { value: "WEB", label: "Веб-разработка" },
-  { value: "Mobile", label: "Мобильная разработка" },
-  { value: "Desktop", label: "Десктопные приложения" },
-  { value: "SPA", label: "SPA" },
-  { value: "PWA", label: "PWA" },
-  { value: "UI/UX", label: "UI/UX дизайн" },
+import { PROJECT_AREA_OPTIONS } from "@/constants/areas";
+import { TECH_STACK_PRESETS } from "@/constants/technologies";
 
-  // Backend
-  { value: "Backend", label: "API разработка" },
+export const areaOptions = PROJECT_AREA_OPTIONS;
 
-  // DevOps
-  { value: "DevOps", label: "DevOps" },
-  { value: "Cloud", label: "Облачные технологии" },
-  { value: "CI/CD", label: "CI/CD" },
-  { value: "Security", label: "Безопасность" },
-
-  // AI & Data
-  { value: "AI", label: "Искусственный интеллект" },
-  { value: "MachineLearning", label: "Машинное обучение" },
-  { value: "DataScience", label: "Data Science" },
-  { value: "BigData", label: "Big Data" },
-  { value: "Analytics", label: "Аналитика данных" },
-
-  { value: "GameDev", label: "Разработка игр" },
-
-  { value: "QA", label: "Тестирование" },
-  { value: "Automation", label: "Автоматизация тестирования" },
-
-  { value: "Blockchain", label: "Блокчейн" },
-];
-
-export const QUICK_TECH_SUGGESTIONS = [
-  "React",
-  "Next.js",
-  "TypeScript",
-  "Node.js",
-  "NestJS",
-  "PostgreSQL",
-  "Python",
-  "Docker",
-  "Tailwind",
-];
+export const QUICK_TECH_SUGGESTIONS = TECH_STACK_PRESETS;

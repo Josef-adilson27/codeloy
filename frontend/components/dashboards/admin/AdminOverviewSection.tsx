@@ -10,6 +10,7 @@ import {
   getRoleLabel,
   getUserStatusMeta,
 } from "./constants";
+import { getAreaLabel } from "@/constants/areas";
 
 interface AdminOverviewSectionProps {
   stats: AdminDashboardStatsResponse;
@@ -267,7 +268,7 @@ export const AdminOverviewSection = ({
                           {statusMeta.label}
                         </span>
                         <span aria-hidden="true"> · </span>
-                        <span>{project.area}</span>
+                        <span>{getAreaLabel(project.area)}</span>
                         {project.teamlead?.name && (
                           <>
                             <span aria-hidden="true"> · </span>

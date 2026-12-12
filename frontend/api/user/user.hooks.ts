@@ -13,13 +13,18 @@ export function useGetUsersByFilters(
   filters?: GetFilteredUsers,
   page: number = 1,
   limit: number = 10,
+  options?: { enabled?: boolean },
 ) {
+  const enabled = options?.enabled ?? activeTab === "users";
+
   return useQuery<{
     users: User[];
     total: number;
     page: number;
     limit: number;
     totalPages: number;
+    myRank?: number | null;
+    myRating?: number | null;
   }>({
     queryKey: userKeys.filtered(filters, page, limit),
     queryFn: () =>
@@ -28,9 +33,10 @@ export function useGetUsersByFilters(
         page,
         limit,
       }),
+    enabled,
     placeholderData: (previousData) => previousData,
     staleTime: 5 * 60 * 1000,
-    gcTime: 60 * 5000,
+    gcTime: 10 * 60 * 1000,
   });
 }
 

@@ -25,6 +25,7 @@ import {
 } from "./constants";
 import { VoteComments } from "./VoteComments";
 import { ActionButtons } from "./votesCard/ActionButtons";
+import { PageTechStackList } from "../ui/techStackLists/PageTechStackList";
 
 interface VoteDynamicPageContainerProps {
   voteId: string;
@@ -273,20 +274,13 @@ export const VoteDynamicPageContainer = ({
         {/* Tech Stack */}
         <section aria-label="Стек технологий" className="space-y-2">
           <h2 className="text-xs font-medium text-gray-400">Стек технологий</h2>
-          {vote.techStack.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {vote.techStack.map((tech) => (
-                <span
-                  key={tech}
-                  className="px-2.5 py-1 rounded-lg text-xs bg-white/[0.04] border border-white/[0.08] text-gray-200"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-gray-500">Стек не указан</p>
-          )}
+          <PageTechStackList
+            techStack={vote.techStack}
+            title=""
+            mode="both"
+            iconSize={16}
+            emptyText="Стек не указан"
+          />
         </section>
 
         {/* Structured Project Parameters */}

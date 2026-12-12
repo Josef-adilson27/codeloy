@@ -1,3 +1,8 @@
+import {
+  TASK_AREA_OPTIONS,
+  type TaskAreaValue,
+} from "@/constants/areas";
+
 export type TaskStatus =
   | "BACKLOG"
   | "TODO"
@@ -9,29 +14,9 @@ export type TaskStatus =
 
 export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 
-export type TaskArea =
-  | "ALL"
-  | "BACKEND"
-  | "FRONTEND"
-  | "DEVOPS"
-  | "QA"
-  | "SECURITY"
-  | "MOBILE"
-  | "AI"
-  | "ANALYTICS";
+export type TaskArea = TaskAreaValue;
 
-// Приводим value строго к значениям типов TaskArea, TaskStatus, TaskType
-export const TASK_AREA_OPTIONS: { value: TaskArea; label: string }[] = [
-  { value: "ALL", label: "All" },
-  { value: "FRONTEND", label: "Frontend" },
-  { value: "BACKEND", label: "Backend" },
-  { value: "MOBILE", label: "Mobile" },
-  { value: "DEVOPS", label: "DevOps" },
-  { value: "QA", label: "QA" },
-  { value: "SECURITY", label: "Security" },
-  { value: "AI", label: "AI" },
-  { value: "ANALYTICS", label: "Analytics" },
-];
+export { TASK_AREA_OPTIONS };
 
 export const TASK_STATUS_OPTIONS: { value: TaskStatus; label: string }[] = [
   { value: "BACKLOG", label: "Backlog" },

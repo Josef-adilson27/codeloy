@@ -18,6 +18,7 @@ import { ProfileAboutView } from "../shared/sections/ProfileAboutView";
 import { formatListDisplay } from "../shared/utils";
 import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
 import ComboBox from "@/components/ui/inputs/ComboBox";
+import { SPECIALIZATION_PRESETS } from "@/constants/areas";
 
 const LEVEL_OPTIONS: { value: string; label: string }[] = [
   { value: "JUNIOR", label: "Junior" },
@@ -71,6 +72,27 @@ export const AccountAboutSection = () => {
       reset(toDefaults(user));
     }
   }, [user, isEditing, reset]);
+
+  const specializationValue = watch("specialization") ?? "";
+  const selectedSpecializations = specializationValue
+    .split(/[,/]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  const handleToggleSpecialization = (direction: string) => {
+    const lower = direction.toLowerCase();
+    const exists = selectedSpecializations.some(
+      (item) => item.toLowerCase() === lower,
+    );
+    const nextList = exists
+      ? selectedSpecializations.filter((item) => item.toLowerCase() !== lower)
+      : [...selectedSpecializations, direction];
+
+    setValue("specialization", nextList.join(" / "), {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
 
   const handleCancel = () => {
     reset(toDefaults(user));
@@ -136,12 +158,35 @@ export const AccountAboutSection = () => {
               {...register("name")}
             />
 
-            <PrimaryInput
-              label="Специализация"
-              placeholder="Frontend / Fullstack"
-              error={errors.specialization?.message}
-              {...register("specialization")}
-            />
+            <div className="space-y-2">
+              <PrimaryInput
+                label="Специализация"
+                placeholder="Frontend / Fullstack"
+                error={errors.specialization?.message}
+                {...register("specialization")}
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {SPECIALIZATION_PRESETS.map((direction) => {
+                  const isActive = selectedSpecializations.some(
+                    (item) => item.toLowerCase() === direction.toLowerCase(),
+                  );
+                  return (
+                    <button
+                      key={direction}
+                      type="button"
+                      onClick={() => handleToggleSpecialization(direction)}
+                      className={`px-2 py-0.5 text-[11px] rounded-md border transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-blue-500/20 text-blue-300 border-blue-500/40"
+                          : "bg-white/[0.03] text-gray-400 border-white/[0.08] hover:text-white hover:border-white/[0.18]"
+                      }`}
+                    >
+                      {isActive ? `✓ ${direction}` : `+ ${direction}`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <ComboBox
               label="Уровень"

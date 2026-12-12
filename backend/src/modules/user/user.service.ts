@@ -256,12 +256,108 @@ const pickPublicUserFields = (user: Record<string, any>): PublicFilteredUser => 
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
-  async getFilteredUsers(filters: UserFiltersDto): Promise<{
+  private async getCurrentUserLeaderboardRank(
+    currentUserId: string,
+    sortBy: 'rating' | 'projects' | 'experience',
+  ): Promise<{ myRank: number | null; myRating: number | null }> {
+    const me = await this.prisma.user.findFirst({
+      where: { id: currentUserId, deletedAt: null },
+      select: {
+        rating: true,
+        completedProjectsCount: true,
+        experience: true,
+        name: true,
+      },
+    });
+
+    if (!me) return { myRank: null, myRating: null };
+
+    const tieBreakerName = { name: { lt: me.name } };
+
+    let aheadWhere: Prisma.UserWhereInput;
+    if (sortBy === 'projects') {
+      aheadWhere = {
+        deletedAt: null,
+        OR: [
+          { completedProjectsCount: { gt: me.completedProjectsCount } },
+          {
+            completedProjectsCount: me.completedProjectsCount,
+            rating: { gt: me.rating },
+          },
+          {
+            completedProjectsCount: me.completedProjectsCount,
+            rating: me.rating,
+            experience: { gt: me.experience },
+          },
+          {
+            completedProjectsCount: me.completedProjectsCount,
+            rating: me.rating,
+            experience: me.experience,
+            ...tieBreakerName,
+          },
+        ],
+      };
+    } else if (sortBy === 'experience') {
+      aheadWhere = {
+        deletedAt: null,
+        OR: [
+          { experience: { gt: me.experience } },
+          { experience: me.experience, rating: { gt: me.rating } },
+          {
+            experience: me.experience,
+            rating: me.rating,
+            completedProjectsCount: { gt: me.completedProjectsCount },
+          },
+          {
+            experience: me.experience,
+            rating: me.rating,
+            completedProjectsCount: me.completedProjectsCount,
+            ...tieBreakerName,
+          },
+        ],
+      };
+    } else {
+      aheadWhere = {
+        deletedAt: null,
+        OR: [
+          { rating: { gt: me.rating } },
+          {
+            rating: me.rating,
+            completedProjectsCount: { gt: me.completedProjectsCount },
+          },
+          {
+            rating: me.rating,
+            completedProjectsCount: me.completedProjectsCount,
+            experience: { gt: me.experience },
+          },
+          {
+            rating: me.rating,
+            completedProjectsCount: me.completedProjectsCount,
+            experience: me.experience,
+            ...tieBreakerName,
+          },
+        ],
+      };
+    }
+
+    const aheadCount = await this.prisma.user.count({ where: aheadWhere });
+    return {
+      myRank: aheadCount + 1,
+      myRating: me.rating,
+    };
+  }
+
+  async getFilteredUsers(
+    filters: UserFiltersDto,
+    currentUserId?: string,
+  ): Promise<{
     users: PublicFilteredUser[];
     total: number;
     page: number;
     limit: number;
     totalPages: number;
+    myRank: number | null;
+    myRating: number | null;
   }> {
     const {
       search,
@@ -279,7 +375,9 @@ export class UsersService {
     const currentPage = Number(page) || 1;
     const currentLimit = Number(limit) || 10;
 
-    const where: any = {};
+    const where: Prisma.UserWhereInput = {
+      deletedAt: null,
+    };
 
     if (id) {
       where.id = id;
@@ -332,12 +430,19 @@ export class UsersService {
               { name: 'asc' },
             ];
 
+    const rankPromise = currentUserId
+      ? this.getCurrentUserLeaderboardRank(currentUserId, sortBy)
+      : Promise.resolve({ myRank: null, myRating: null });
+
     if (specialty && specialty !== 'ALL') {
-      const candidates = await this.prisma.user.findMany({
-        where,
-        select: USER_PUBLIC_LIST_SELECT,
-        orderBy,
-      });
+      const [candidates, rankInfo] = await Promise.all([
+        this.prisma.user.findMany({
+          where,
+          select: USER_PUBLIC_LIST_SELECT,
+          orderBy,
+        }),
+        rankPromise,
+      ]);
 
       const matched = candidates.filter((user) =>
         matchesDeveloperSpecialty(user, specialty),
@@ -354,10 +459,11 @@ export class UsersService {
         page: currentPage,
         limit: currentLimit,
         totalPages: Math.ceil(total / currentLimit),
+        ...rankInfo,
       };
     }
 
-    const [total, rawUsers] = await Promise.all([
+    const [total, rawUsers, rankInfo] = await Promise.all([
       this.prisma.user.count({ where }),
       this.prisma.user.findMany({
         where,
@@ -366,6 +472,7 @@ export class UsersService {
         skip: (currentPage - 1) * currentLimit,
         take: currentLimit,
       }),
+      rankPromise,
     ]);
 
     const users = rawUsers.map((user) => pickPublicUserFields(user));
@@ -376,6 +483,7 @@ export class UsersService {
       page: currentPage,
       limit: currentLimit,
       totalPages: Math.ceil(total / currentLimit),
+      ...rankInfo,
     };
   }
 

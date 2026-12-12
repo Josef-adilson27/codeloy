@@ -8,11 +8,10 @@ import {
   FiX,
 } from "react-icons/fi";
 import { useClickOutside } from "@/hooks/dom/useClickOutside";
+import { AreaOption } from "@/constants/types";
+import { AreaIcon } from "../ui/areas/AreaIcon";
 
-export interface AreaOption {
-  value: string;
-  label: string;
-}
+export type { AreaOption };
 
 interface AreaSelectProps {
   label?: string;
@@ -92,13 +91,25 @@ export const AreaSelect = ({
         } ${disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
       >
         <span
-          className={`text-sm truncate ${
+          className={`inline-flex items-center gap-2 text-sm truncate ${
             selectedOption ? "text-white" : "text-gray-400"
           }`}
         >
-          {selectedOption
-            ? selectedOption.label
-            : value || "Выберите область разработки"}
+          {(selectedOption || value) && (
+            <AreaIcon
+              area={
+                selectedOption?.icon
+                  ? { name: selectedOption.value, icon: selectedOption.icon }
+                  : (selectedOption?.value ?? value)
+              }
+              size={14}
+            />
+          )}
+          <span className="truncate">
+            {selectedOption
+              ? selectedOption.label
+              : value || "Выберите область разработки"}
+          </span>
         </span>
         {isOpen ? (
           <FiChevronUp className="w-4 h-4 text-gray-400 shrink-0" />
@@ -156,7 +167,17 @@ export const AreaSelect = ({
                         : "text-gray-300 hover:bg-white/[0.06] hover:text-white"
                     }`}
                   >
-                    <span className="truncate">{option.label}</span>
+                    <span className="inline-flex items-center gap-2 truncate">
+                      <AreaIcon
+                        area={
+                          option.icon
+                            ? { name: option.value, icon: option.icon }
+                            : option.value
+                        }
+                        size={14}
+                      />
+                      <span className="truncate">{option.label}</span>
+                    </span>
                     {isSelected && (
                       <FiCheck className="w-4 h-4 text-blue-400 shrink-0" />
                     )}

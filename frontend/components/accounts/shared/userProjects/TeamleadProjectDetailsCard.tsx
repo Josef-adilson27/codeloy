@@ -24,17 +24,12 @@ import {
   FiUsers,
 } from "react-icons/fi";
 
-import {
 
-  formatRuDate,
-
-  getTeamleadAverageScore,
-  safeHttpHref,
-  STATUS_META,
-} from "../../user/utils";
 
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useState } from "react";
+import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
+import { formatRuDate, getTeamleadAverageScore, safeHttpHref, STATUS_META } from "../utils";
 
 const getStatusBadge = (status?: string | null) =>
   STATUS_META[status ?? ""] ?? {
@@ -139,23 +134,12 @@ export const TeamleadProjectDetailsCard = ({
         </div>
       </div>
 
-      {techStack.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {techStack.slice(0, 6).map((tech) => (
-            <span
-              key={tech}
-              className="px-2 py-0.5 rounded bg-gray-800/70 border border-gray-700/50 text-xs text-gray-300"
-            >
-              {tech}
-            </span>
-          ))}
-          {techStack.length > 6 && (
-            <span className="px-1.5 py-0.5 text-xs text-gray-500 tabular-nums">
-              +{techStack.length - 6}
-            </span>
-          )}
-        </div>
-      )}
+      <CardTechStackList
+        techStack={techStack}
+        maxVisible={6}
+        size={18}
+        emptyText={null}
+      />
 
       {/* Метрики управления */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2.5 border-t border-gray-800/80 text-xs">

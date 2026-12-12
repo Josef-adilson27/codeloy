@@ -15,6 +15,7 @@ import {
   FiUsers,
 } from "react-icons/fi";
 import { formatRuDate, safeHttpHref, STATUS_META } from "../utils";
+import { PageTechStackList } from "@/components/ui/techStackLists/PageTechStackList";
 
 interface StatusTag {
   label: string;
@@ -144,23 +145,15 @@ export const CompletedProjectHero = ({
           )}
         </div>
 
-        {techStack.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-gray-300">
-            {techStack.slice(0, 8).map((tech) => (
-              <span
-                key={tech}
-                className="px-2.5 py-1 rounded-md bg-gray-900/70 border border-gray-800"
-              >
-                {tech}
-              </span>
-            ))}
-            {techStack.length > 8 && (
-              <span className="px-1.5 text-gray-500 tabular-nums">
-                +{techStack.length - 8}
-              </span>
-            )}
-          </div>
-        )}
+        <PageTechStackList
+          techStack={techStack}
+          title=""
+          maxVisible={8}
+          mode="both"
+          iconSize={16}
+          emptyText={null}
+          className="pt-1"
+        />
 
         {(githubHref || liveHref) && (
           <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-gray-800/80">

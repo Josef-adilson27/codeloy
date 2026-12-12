@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useUpdateProject } from "@/api/project/project.hooks";
 import { DeveloperRoleReqiuredForProject, Project } from "@/api/project/types";
-import { areaOptions } from "../project_create/constants";
+import { resolveAreaValue } from "@/constants/areas";
 import {
   ProjectFormContainer,
   ProjectFormInitialValues,
@@ -27,13 +27,6 @@ const normalizeRoles = (
   }));
 };
 
-const resolveAreaValue = (area?: string): string => {
-  if (!area) return areaOptions[0].value;
-  const matched = areaOptions.find(
-    (option) => option.value.toLowerCase() === area.trim().toLowerCase(),
-  );
-  return matched ? matched.value : area.trim();
-};
 
  
 export const EditProjectContainer = ({

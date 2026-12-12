@@ -1,5 +1,7 @@
 import { UserLevel } from "@/api/auth/types";
 import { UserPosition } from "@/api/project/types";
+import { ALL_TECHNOLOGIES } from "@/constants/technologies";
+
 
 export const LEVELS: UserLevel[] = ["JUNIOR", "MIDDLE", "SENIOR"];
 
@@ -9,13 +11,7 @@ export const LEVEL_LABELS: Record<UserLevel, string> = {
   SENIOR: "Senior",
 };
 
-export const TECH_OPTIONS: string[] = [
-  "React", "Next.js", "TypeScript", "JavaScript", "Node.js", "Python",
-  "Java", "Go", "Rust", "C#", "PHP", "Ruby", "Swift", "Kotlin",
-  "Docker", "Kubernetes", "AWS", "Azure", "GCP", "PostgreSQL",
-  "MongoDB", "Redis", "Elasticsearch", "GraphQL", "REST API", "gRPC",
-  "WebSocket", "Tailwind", "SASS", "Vue.js", "Angular", "Svelte",
-];
+export const TECH_OPTIONS: readonly string[] = ALL_TECHNOLOGIES;
 
 // Стиль бейджа уровня (в карточке созданной роли)
 export const LEVEL_BADGE_STYLES: Record<UserLevel, string> = {

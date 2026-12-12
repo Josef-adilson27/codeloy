@@ -8,6 +8,7 @@ import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { NotificationType } from "@/types/notification";
 import { toast } from "sonner";
 import { JoinRequestsSkeleton } from "@/components/skeletons/JoinRequestsSkeleton";
+import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
 
 
 export function InviteRequestsList() {
@@ -92,11 +93,15 @@ export function InviteRequestsList() {
                     </span>
                   </div>
 
-                  <p className="text-sm text-muted-foreground">
-                    {request.user.techStack?.length > 0
-                      ? request.user.techStack
-                      : "Стек не указан"}
-                  </p>
+                  <CardTechStackList
+                    techStack={request.user.techStack}
+                    maxVisible={4}
+                    size={15}
+                    showLabels
+                    singleLine={false}
+                    emptyText="Стек не указан"
+                    className="mt-1.5"
+                  />
 
                   {request.message && (
                     <p className="text-sm mt-1 text-foreground/80 italic">

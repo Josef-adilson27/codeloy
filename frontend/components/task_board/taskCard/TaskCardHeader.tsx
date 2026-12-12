@@ -2,6 +2,7 @@ import { Task, TaskStatus } from "@/api/taskboard/types";
 import { useUpdateTaskStatus } from "@/api/taskboard/taskboard.hooks";
 import { TaskStatusSelect } from "./TaskStatusSelect";
 import { TaskPriority } from "./TaskPriority";
+import { getAreaLabel } from "@/constants/areas";
 
 interface TaskCardHeaderProps {
   task: Task;
@@ -35,7 +36,7 @@ export const TaskCardHeader = ({ task }: TaskCardHeaderProps) => {
     px-2 py-1 rounded
   "
         >
-          {task.area}
+          {getAreaLabel(task.area)}
         </span>
 
         <TaskPriority task={task} />
