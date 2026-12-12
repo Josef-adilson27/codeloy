@@ -17,9 +17,6 @@ import {
 } from "./types";
 import { authKeys, ideasKeys } from "../react-query-keys";
 
-
-
-
 export const useGetIdeas = (
   params: GetIdeasParams = {},
   options?: { enabled?: boolean },
@@ -28,19 +25,55 @@ export const useGetIdeas = (
     queryKey: ideasKeys.list(params),
     queryFn: () => ideasApi.getIdeas(params),
     enabled: options?.enabled ?? true,
-    staleTime: 30_000,
     placeholderData: (prev) => prev,
+    //  Данные считаются свежими 5 минут
+    staleTime: 5 * 60 * 1000,
+
+    // Хранить в кеше 10 минут после размонтирования
+    gcTime: 10 * 60 * 1000,
+
+    // Не делать повторный запрос при фокусе окна
+    refetchOnWindowFocus: false,
+
+    //  Не делать повторный запрос при монтировании, если данные свежие
+    refetchOnMount: false,
+
+    // Повторять при ошибке 1 раз
+    retry: 1,
   });
 };
 
 export const useGetIdeaById = (
   id: string,
 ): UseQueryResult<IdeaProject, Error> => {
+  const queryClient = useQueryClient();
+
   return useQuery({
     queryKey: ideasKeys.detail(id),
     queryFn: () => ideasApi.getIdeaById(id),
     enabled: Boolean(id),
-    staleTime: 30_000,
+
+    //  Пока грузится — показать данные из списка (если есть)
+    placeholderData: () => {
+      const listData = queryClient.getQueryData<GetIdeasResponse>(
+        ideasKeys.list({}),
+      );
+      return listData?.items?.find((idea) => idea.id === id);
+    },
+    //  Данные считаются свежими 5 минут
+    staleTime: 5 * 60 * 1000,
+
+    // Хранить в кеше 10 минут после размонтирования
+    gcTime: 10 * 60 * 1000,
+
+    // Не делать повторный запрос при фокусе окна
+    refetchOnWindowFocus: false,
+
+    //  Не делать повторный запрос при монтировании, если данные свежие
+    refetchOnMount: false,
+
+    // Повторять при ошибке 1 раз
+    retry: 1,
   });
 };
 
@@ -175,12 +208,8 @@ export const useDeleteIdeaComment = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      commentId,
-    }: {
-      ideaId: string;
-      commentId: string;
-    }) => ideasApi.deleteComment(commentId),
+    mutationFn: ({ commentId }: { ideaId: string; commentId: string }) =>
+      ideasApi.deleteComment(commentId),
     onSuccess: (_res, variables) => {
       queryClient.invalidateQueries({
         queryKey: ideasKeys.comments(variables.ideaId),

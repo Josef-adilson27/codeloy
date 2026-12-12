@@ -1,12 +1,10 @@
-import React from "react";
-interface ArticleDetailPageProps {
+import { IdeaDynamicPageContainer } from "@/components/ideas/IdeaDynamicPageContainer";
+
+interface IdeaDetailPageProps {
   params: Promise<{ id: string }>;
 }
-const Page = async ({ params }: ArticleDetailPageProps) => {
-  const { id } = await params;
-  return <div>
-    
-  </div>;
-};
 
-export default Page;
+export default async function IdeaDetailPage({ params }: IdeaDetailPageProps) {
+  const { id } = await params;
+  return <IdeaDynamicPageContainer ideaId={id} />;
+}

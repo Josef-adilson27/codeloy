@@ -18,6 +18,7 @@ import { ProfileEmptyState } from "../shared/layout/ProfileEmptyState";
 import { ProfileSection } from "../shared/layout/ProfileSection";
 import { ProfileEducationView } from "../shared/sections/ProfileEducationView";
 import { hasEducationData, toEducationValues } from "../shared/utils";
+import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
 
 export const AccountEducationSection = () => {
   const { user } = useAppUserData();
@@ -185,24 +186,11 @@ export const AccountEducationSection = () => {
             </div>
 
             <div className="md:col-span-2">
-              <label
-                htmlFor="education-description"
-                className="block text-sm font-medium text-gray-300 pl-1 mb-2"
-              >
-                Описание
-              </label>
-              <textarea
-                id="education-description"
-                rows={3}
+              <PrimaryTextarea
+                label="Описание"
                 placeholder="Ключевые достижения, дипломный проект, курсы..."
                 {...register("description")}
-                className="w-full px-3 py-2.5 bg-[#1b2232] border border-gray-700 rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-y"
               />
-              {errors.description && (
-                <p className="text-red-400 text-xs mt-1">
-                  {errors.description.message}
-                </p>
-              )}
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { FaPlus, FaRegLightbulb } from "react-icons/fa6";
 import { User } from "@/api/auth/types";
 import {
@@ -8,9 +9,6 @@ import {
   useRateProjectIdea,
   useRemoveIdeaRating,
 } from "@/api/ideas/ideas.hooks";
-import type { IdeaProject } from "@/api/ideas/types";
-
-import { IdeaFormModal } from "@/components/ideas/IdeaFormModal";
 import { IdeasGridSkeleton } from "@/components/skeletons/IdeasSkeleton";
 import { Pagination } from "@/components/ui/Pagination";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
@@ -22,13 +20,10 @@ import { ProfileSection } from "../layout/ProfileSection";
 import { IdeaProjectCard } from "./IdeasCard";
 
 export const IdeasSection = ({ user }: { user?: User }) => {
+  const router = useRouter();
   const { user: currentUser } = useAppUserData();
   const targetUser = user ?? currentUser;
   const isOwn = targetUser.id === currentUser.id;
-
-  const [selectedIdea, setSelectedIdea] = useState<IdeaProject | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingIdea, setEditingIdea] = useState<IdeaProject | null>(null);
 
   const { page, limit, totalPages, setTotalItems, goToPage } = usePagination({
     initialPage: 1,
@@ -55,16 +50,15 @@ export const IdeasSection = ({ user }: { user?: User }) => {
     }
   }, [data?.total, setTotalItems]);
 
-  const openCreateModal = () => {
-    setEditingIdea(null);
-    setIsFormOpen(true);
+  const goToCreateIdea = () => {
+    router.push("/profile/ideas/create");
   };
 
   const headerAction = isOwn ? (
     <PrimaryButton
       type="button"
       variant="primary"
-      onClick={openCreateModal}
+      onClick={goToCreateIdea}
       className="!py-1.5 !px-3 text-xs sm:text-sm whitespace-nowrap"
     >
       <FaPlus className="w-3 h-3" />
@@ -105,7 +99,7 @@ export const IdeasSection = ({ user }: { user?: User }) => {
                 <PrimaryButton
                   type="button"
                   variant="primary"
-                  onClick={openCreateModal}
+                  onClick={goToCreateIdea}
                 >
                   <FaPlus className="w-3 h-3" />
                   <span>Добавить первую идею</span>
@@ -115,7 +109,7 @@ export const IdeasSection = ({ user }: { user?: User }) => {
           />
         ) : (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-1 gap-4 items-stretch">
+            <div className="grid grid-cols-1  gap-4 items-stretch">
               {ideasProjects.map((project) => (
                 <IdeaProjectCard
                   key={project.id}
@@ -143,23 +137,6 @@ export const IdeasSection = ({ user }: { user?: User }) => {
           </div>
         )}
       </ProfileSection>
-
-      {/* {selectedIdea && (
-        <IdeaDetailModal
-          idea={selectedIdea}
-          onClose={() => setSelectedIdea(null)}
-          onEdit={openEditModal}
-        />
-      )} */}
-
-      {/* <IdeaFormModal
-        isOpen={isFormOpen}
-        editingIdea={editingIdea}
-        onClose={() => {
-          setIsFormOpen(false);
-          setEditingIdea(null);
-        }}
-      /> */}
     </>
   );
 };

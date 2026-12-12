@@ -15,7 +15,7 @@ import {
   GetArticlesResponse,
   UpdateArticleDto,
 } from "./types";
-import { articlesKeys } from "../react-query-keys";
+import { articlesKeys, authKeys } from "../react-query-keys";
 
 
 export { articlesKeys };
@@ -51,6 +51,7 @@ export const useCreateArticle = () => {
     mutationFn: (data: CreateArticleDto) => articlesApi.createArticle(data),
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: articlesKeys.all() });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       toast.success(
         created.isPublished ? "Статья опубликована" : "Черновик сохранён",
       );
@@ -69,6 +70,7 @@ export const useUpdateArticle = () => {
       queryClient.invalidateQueries({
         queryKey: articlesKeys.detail(variables.id),
       });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       toast.success("Статья обновлена");
     },
   });
@@ -81,6 +83,7 @@ export const useDeleteArticle = () => {
     mutationFn: (id: string) => articlesApi.deleteArticle(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: articlesKeys.all() });
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       toast.success("Статья удалена");
     },
   });
@@ -96,6 +99,21 @@ export const useToggleArticleLike = () => {
       queryClient.invalidateQueries({
         queryKey: articlesKeys.detail(res.articleId),
       });
+    },
+  });
+};
+
+export const useRecordArticleView = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => articlesApi.recordView(id),
+    onSuccess: (res) => {
+      queryClient.setQueryData<Article | undefined>(
+        articlesKeys.detail(res.articleId),
+        (prev) => (prev ? { ...prev, viewsCount: res.viewsCount } : prev),
+      );
+      queryClient.invalidateQueries({ queryKey: articlesKeys.all() });
     },
   });
 };

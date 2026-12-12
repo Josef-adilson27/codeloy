@@ -16,6 +16,8 @@ import {
 import { ProfileSection } from "../shared/layout/ProfileSection";
 import { ProfileAboutView } from "../shared/sections/ProfileAboutView";
 import { formatListDisplay } from "../shared/utils";
+import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
+import ComboBox from "@/components/ui/inputs/ComboBox";
 
 const LEVEL_OPTIONS: { value: string; label: string }[] = [
   { value: "JUNIOR", label: "Junior" },
@@ -56,6 +58,8 @@ export const AccountAboutSection = () => {
     handleSubmit,
     formState: { errors },
     reset,
+    watch,
+    setValue,
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileUpdateSchema),
     mode: "onChange",
@@ -139,25 +143,19 @@ export const AccountAboutSection = () => {
               {...register("specialization")}
             />
 
-            <div>
-              <label
-                htmlFor="profile-level"
-                className="block text-sm font-medium text-gray-300 pl-1 mb-2"
-              >
-                Уровень
-              </label>
-              <select
-                id="profile-level"
-                {...register("level")}
-                className="w-full px-3 py-2.5 bg-[#1b2232] border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-              >
-                {LEVEL_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <ComboBox
+              label="Уровень"
+              fieldName="level"
+              value={watch()}
+              data={LEVEL_OPTIONS}
+              onChange={(partial) => {
+                setValue("level", partial.level as ProfileFormValues["level"], {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+              }}
+            />
+     
 
             <PrimaryInput
               type="number"
@@ -212,24 +210,11 @@ export const AccountAboutSection = () => {
             />
 
             <div className="md:col-span-2">
-              <label
-                htmlFor="profile-bio"
-                className="block text-sm font-medium text-gray-300 pl-1 mb-2"
-              >
-                Биография
-              </label>
-              <textarea
-                id="profile-bio"
-                rows={3}
+              <PrimaryTextarea
+                label="Биография"
                 placeholder="Расскажите о себе, своих целях и опыте..."
                 {...register("bio")}
-                className="w-full px-3 py-2.5 bg-[#1b2232] border border-gray-700 rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-y"
               />
-              {errors.bio && (
-                <p className="text-red-400 text-xs mt-1">
-                  {errors.bio.message}
-                </p>
-              )}
             </div>
           </div>
 

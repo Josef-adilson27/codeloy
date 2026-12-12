@@ -36,17 +36,24 @@ interface IdeaCommentsProps {
   ideaId: string;
   commentsCount?: number;
   defaultOpen?: boolean;
+  collapsible?: boolean;
 }
 
 export const IdeaComments = ({
   ideaId,
   commentsCount = 0,
   defaultOpen = false,
+  collapsible = true,
 }: IdeaCommentsProps) => {
   const { user } = useAppUserData();
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
-  const { data, isLoading, isError, refetch } = useIdeaComments(ideaId, isOpen);
+  const effectiveOpen = collapsible ? isOpen : true;
+
+  const { data, isLoading, isError, refetch } = useIdeaComments(
+    ideaId,
+    effectiveOpen,
+  );
   const createComment = useCreateIdeaComment();
   const updateComment = useUpdateIdeaComment();
   const deleteComment = useDeleteIdeaComment();
@@ -64,32 +71,44 @@ export const IdeaComments = ({
       aria-label="Комментарии к проекту"
       className="mt-1 border-t border-white/[0.08] pt-3"
     >
-      <button
-        type="button"
-        onClick={() => setIsOpen((v) => !v)}
-        aria-expanded={isOpen}
-        className="group flex w-full items-center justify-between py-1 cursor-pointer"
-      >
-        <span className="flex items-center gap-2 text-xs font-medium text-gray-400 transition group-hover:text-gray-200">
-          <FiMessageSquare className="h-4 w-4" />
-          <span>Комментарии</span>
+      {collapsible ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-expanded={isOpen}
+          className="group flex w-full items-center justify-between py-1 cursor-pointer"
+        >
+          <span className="flex items-center gap-2 text-xs font-medium text-gray-400 transition group-hover:text-gray-200">
+            <FiMessageSquare className="h-4 w-4" />
+            <span>Комментарии</span>
+            {total > 0 && (
+              <span className="tabular-nums text-[11px] text-gray-400">
+                · {total}
+              </span>
+            )}
+          </span>
+          {isOpen ? (
+            <FiChevronUp className="h-4 w-4 text-gray-500 group-hover:text-gray-300 transition" />
+          ) : (
+            <FiChevronDown className="h-4 w-4 text-gray-500 group-hover:text-gray-300 transition" />
+          )}
+        </button>
+      ) : (
+        <div className="flex items-center gap-2 mb-3">
+          <FiMessageSquare className="h-4 w-4 text-blue-400" />
+          <h2 className="text-base font-semibold text-white">Комментарии</h2>
           {total > 0 && (
-            <span className="tabular-nums text-[11px] text-gray-400">
+            <span className="tabular-nums text-xs text-gray-400">
               · {total}
             </span>
           )}
-        </span>
-        {isOpen ? (
-          <FiChevronUp className="h-4 w-4 text-gray-500 group-hover:text-gray-300 transition" />
-        ) : (
-          <FiChevronDown className="h-4 w-4 text-gray-500 group-hover:text-gray-300 transition" />
-        )}
-      </button>
+        </div>
+      )}
 
-      {isOpen && (
+      {effectiveOpen && (
         <CommentThread
           className="mt-3"
-          listClassName="max-h-80 pr-1"
+          listClassName={collapsible ? "max-h-80 pr-1" : "max-h-[480px] pr-1"}
           composerClassName="mt-3"
           comments={comments}
           currentUserId={user?.id ?? ""}

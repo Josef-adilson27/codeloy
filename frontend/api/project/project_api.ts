@@ -8,7 +8,6 @@ import { baseApi } from "../base_api/base_api";
 import { NotificationResponce } from "../notification/types";
 
 import {
-  CreatePersonalProject,
   UserProjectResponse,
   DeveloperRating,
   GetFilteredProjects,
@@ -18,7 +17,6 @@ import {
   ProjectCreate,
   ProjectStatusChange,
   ProjectUpdate,
-  UpdatePersonalProject,
 } from "./types";
 
 class Project_api {
@@ -66,6 +64,7 @@ class Project_api {
 
   getProjectsByFilters = async (
     filters?: GetFilteredProjects,
+    signal?: AbortSignal,
   ): Promise<{
     projects: Project[];
     users: User[];
@@ -77,6 +76,7 @@ class Project_api {
     return this.baseApi.request("/api/projects/get_projects_by_filters", {
       method: "POST",
       body: JSON.stringify(filters || {}),
+      signal,
     });
   };
 
@@ -115,7 +115,6 @@ class Project_api {
   leaveProjectAsDeveloper = async (data: {
     projectId: string;
     leaveReason: string;
-    newTeamleadId: string;
   }): Promise<{ projectId: string; leaveReason: string }> => {
     return this.baseApi.request("/api/projects/developer_leave", {
       method: "POST",
@@ -162,56 +161,7 @@ class Project_api {
       method: "DELETE",
     });
   };
-
-  getPersonalProjects = (): Promise<PersonalProjectResponse[]> => {
-    return this.baseApi.request(`/api/personal-project`, {
-      method: "GET",
-    });
-  };
-
-  getPersonalProjectsByUserId = (
-    userId: string,
-  ): Promise<PersonalProjectResponse[]> => {
-    return this.baseApi.request(`/api/personal-project/user/${userId}`, {
-      method: "GET",
-    });
-  };
-
-  getPersonalProjectById = (
-    id: string,
-  ): Promise<{ project: PersonalProjectResponse }> => {
-    return this.baseApi.request(`/api/personal-project/${id}`, {
-      method: "GET",
-    });
-  };
-
-  createPersonalProject = (
-    data: CreatePersonalProject,
-  ): Promise<{ data: PersonalProjectResponse[] }> => {
-    return this.baseApi.request(`/api/personal-project`, {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
-  };
-
-  updatePersonalProject = ({
-    id,
-    data,
-  }: {
-    id: string;
-    data: UpdatePersonalProject;
-  }): Promise<PersonalProjectResponse> => {
-    return this.baseApi.request(`/api/personal-project/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(data),
-    });
-  };
-
-  deletePersonalProject = (id: string): Promise<{ success: boolean }> => {
-    return this.baseApi.request(`/api/personal-project/${id}`, {
-      method: "DELETE",
-    });
-  };
+  
 }
 
 export const projectsApi = new Project_api();

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
-import { FaRegLightbulb } from "react-icons/fa6";
+import { useRouter } from "next/navigation";
 import {
   FiEdit2,
   FiExternalLink,
@@ -13,7 +12,7 @@ import type { IdeaProject } from "@/api/ideas/types";
 import { StarRating } from "@/components/ideas/StarRating";
 import { safeHttpHref } from "@/components/accounts/shared/utils";
 import { formatDate } from "@/helpers/helpers";
-import { useModal } from "@/contexts/ModalContext";
+import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
 
 interface IdeaProjectCardProps {
   project: IdeaProject;
@@ -30,17 +29,15 @@ export const IdeaProjectCard = ({
   onClearRating,
   isRatingPending = false,
 }: IdeaProjectCardProps) => {
-  const { openModal } = useModal();
+  const router = useRouter();
 
   const openDetails = () => {
-    openModal("ideaDetailModal", { idea: project });
+    router.push(`/profile/ideas/${project.id}`);
   };
 
-  const openEditModal = (e: React.MouseEvent) => {
+  const goToEditPage = (e: React.MouseEvent) => {
     e.stopPropagation();
-    openModal("ideaFormModal", {
-      editingIdea: project,
-    });
+    router.push(`/profile/ideas/${project.id}/edit`);
   };
 
   const githubHref = safeHttpHref(project.githubUrl);
@@ -49,7 +46,15 @@ export const IdeaProjectCard = ({
   return (
     <article
       onClick={openDetails}
-      className="group bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden hover:border-blue-500/40 hover:bg-gray-800/40 transition-colors cursor-pointer flex flex-col"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDetails();
+        }
+      }}
+      tabIndex={0}
+      role="link"
+      className="group bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden hover:border-blue-500/40 hover:bg-gray-800/40 transition-colors cursor-pointer flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
     >
       {/* Content */}
       <div className="flex-1 p-4 flex flex-col gap-3">
@@ -72,7 +77,7 @@ export const IdeaProjectCard = ({
           {canManage && (
             <button
               type="button"
-              onClick={openEditModal}
+              onClick={goToEditPage}
               aria-label="Редактировать идею"
               title="Редактировать"
               className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.06] transition shrink-0 cursor-pointer"
@@ -86,14 +91,9 @@ export const IdeaProjectCard = ({
           {project.description}
         </p>
 
-        {project.techStack.length > 0 && (
-          <p className="text-xs text-gray-400 truncate">
-            {project.techStack.slice(0, 4).join(" · ")}
-            {project.techStack.length > 4
-              ? ` · +${project.techStack.length - 4}`
-              : ""}
-          </p>
-        )}
+
+
+     <CardTechStackList techStack={project.techStack}/>
 
         {(githubHref || liveHref) && (
           <div className="flex items-center gap-2 pt-0.5">

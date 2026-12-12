@@ -67,7 +67,6 @@ const RegistrForm = () => {
         
         <PrimaryInput
           label="Повторите пароль"
-
           disabled={isSubmitting}
           placeholder="Повторите пароль"
           error={errors.confirmPassword?.message}

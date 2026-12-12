@@ -5,7 +5,21 @@ import { Toaster } from "sonner";
 
 
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.FRONTEND_URL ||
+  "http://localhost:3000";
+
+function resolveMetadataBase(rawUrl: string): URL {
+  try {
+    return new URL(rawUrl);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
 export const metadata: Metadata = {
+  metadataBase: resolveMetadataBase(siteUrl),
   title: "Codeloy — Командная разработка для джунов",
   description:
     "Платформа, где тимлиды создают учебные проекты, а разработчики получают реальный командный опыт",
@@ -14,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Codeloy",
     description: "Командная разработка для джунов",
-    url: "https://teamup.dev",
+    url: "/",
     siteName: "Codeloy",
     images: [
       {

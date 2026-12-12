@@ -1,5 +1,6 @@
 import React from "react";
-import { FiCode, FiHash } from "react-icons/fi";
+import { FiCode,} from "react-icons/fi";
+
 export const TechnologiesList = ({ techStack }: { techStack: string[] }) => {
   if (!techStack?.length) {
     return (

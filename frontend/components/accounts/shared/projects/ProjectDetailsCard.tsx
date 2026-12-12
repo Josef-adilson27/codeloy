@@ -22,6 +22,7 @@ import {
   safeHttpHref,
   STATUS_META,
 } from "../utils";
+import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
 
 export type ProjectDetailsCardProps =
   | { role: "DEVELOPER"; item: DeveloperProjectsDetails }
@@ -66,11 +67,15 @@ const normalizeProjectDetails = (
 
     return {
       title: item.developer_ProjectName || item.project?.name || "Проект",
-      description: item.developer_ProjectDescription || item.project?.description,
+      description:
+        item.developer_ProjectDescription || item.project?.description,
       status: item.developer_ProjectStatus,
-      userStatusBadge: DEVELOPER_USER_STATUS_META[item.developer_UserStatus] ?? null,
+      userStatusBadge:
+        DEVELOPER_USER_STATUS_META[item.developer_UserStatus] ?? null,
       techStack,
-      githubHref: safeHttpHref(item.developer_GithubRepo ?? item.project?.githubUrl),
+      githubHref: safeHttpHref(
+        item.developer_GithubRepo ?? item.project?.githubUrl,
+      ),
       liveHref: safeHttpHref(item.project?.liveUrl),
       projectHref: item.developer_ProjectId
         ? getCompletedProjectHref(item.developer_ProjectId, isOwn)
@@ -121,7 +126,9 @@ const normalizeProjectDetails = (
     githubHref: safeHttpHref(
       item.teamlead_ProjectGitHubUrl ?? item.project?.githubUrl,
     ),
-    liveHref: safeHttpHref(item.teamlead_ProjectLiveUrl ?? item.project?.liveUrl),
+    liveHref: safeHttpHref(
+      item.teamlead_ProjectLiveUrl ?? item.project?.liveUrl,
+    ),
     projectHref: item.teamlead_ProjectId
       ? getCompletedProjectHref(item.teamlead_ProjectId, isOwn)
       : undefined,
@@ -221,23 +228,7 @@ export const ProjectDetailsCard = (props: ProjectDetailsCardProps) => {
         </div>
       </div>
 
-      {data.techStack.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {data.techStack.slice(0, 6).map((tech) => (
-            <span
-              key={tech}
-              className="px-2 py-0.5 rounded bg-gray-800/70 border border-gray-700/50 text-xs text-gray-300"
-            >
-              {tech}
-            </span>
-          ))}
-          {data.techStack.length > 6 && (
-            <span className="px-1.5 py-0.5 text-xs text-gray-500 tabular-nums">
-              +{data.techStack.length - 6}
-            </span>
-          )}
-        </div>
-      )}
+      <CardTechStackList techStack={data.techStack} />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2.5 border-t border-gray-800/80 text-xs">
         {data.metrics.map((metric) => (

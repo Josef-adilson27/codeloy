@@ -1,100 +1,105 @@
-import { User } from "@/api/auth/types";
-import { VotingProject } from "@/api/project-votes_api/types/types";
+"use client";
+
+import type { User } from "@/api/auth/types";
+import type { VotingProject } from "@/api/project-votes_api/types";
 
 interface ActionButtonsProps {
   createProjectModal: () => void;
   votingProject: VotingProject;
   currentUser: User;
+  isPending?: boolean;
   handleGiveVote: (projectId: string) => void;
   handleRemoveVote: (projectId: string) => void;
-  handleTakeAsInitiator: (projectId: string) => void;
-  handleLeaveAsInitiator: (projectId: string) => void;
-  handleTakeAsTeamlead: (projectId: string) => void;
-  handleLeaveAsTeamlead: (projectId: string) => void;
+  handleTakeProject: (projectId: string) => void;
+  handleLeaveProject: (projectId: string) => void;
   handleRestoreFromArchive: (projectId: string) => void;
 }
 
 const btnBase =
-  "px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center gap-1.5 min-w-[120px]";
-const btnDanger = `${btnBase} bg-red-700/30 text-gray-300 border border-red-700 hover:bg-red-700/50`;
-const btnNeutral = `${btnBase} bg-gray-700/30 text-gray-300 border border-gray-700 hover:bg-gray-700/50 disabled:opacity-50 disabled:cursor-not-allowed`;
-const btnSuccess = `${btnBase} bg-emerald-700/30 text-emerald-300 border border-emerald-700 hover:bg-emerald-700/50`;
+  "min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
+const btnNeutral = `${btnBase} bg-white/[0.05] text-gray-200 border border-white/10 hover:bg-white/[0.1] hover:text-white`;
+const btnPrimary = `${btnBase} bg-blue-500/15 text-blue-300 border border-blue-500/30 hover:bg-blue-500/25`;
+const btnSuccess = `${btnBase} bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25`;
+const btnDanger = `${btnBase} bg-rose-500/10 text-rose-300 border border-rose-500/25 hover:bg-rose-500/20`;
 
 export const ActionButtons = ({
   createProjectModal,
   votingProject,
   currentUser,
+  isPending = false,
   handleGiveVote,
   handleRemoveVote,
-  handleTakeAsTeamlead,
-  handleLeaveAsTeamlead,
-  handleTakeAsInitiator,
-  handleLeaveAsInitiator,
-  handleRestoreFromArchive
+  handleTakeProject,
+  handleLeaveProject,
+  handleRestoreFromArchive,
 }: ActionButtonsProps) => {
-  const canBeTakenByTeamlead =
-    currentUser.role === "TEAMLEAD" &&
-    votingProject.status === "OPEN_FOR_TEAMLEAD";
+  const isInitiator =
+    votingProject.initiatorId === currentUser.id ||
+    votingProject.initiator?.id === currentUser.id;
 
-  const canNotBeTakenByTeamlead =
-    currentUser.role === "TEAMLEAD" &&
-    votingProject.status === "PICKED_BY_TEAMLEAD";
-
-  const isInitiator = votingProject.initiator?.id === currentUser.id;
-
-  // При создании проекта инициатор автоматически голосует за проект
-  const isVotedParticipant = votingProject.votesList?.some(
-    (vote) => vote.userId === currentUser.id,
+  const isVotedParticipant = Boolean(
+    votingProject.votesList?.some((vote) => vote.userId === currentUser.id),
   );
 
+  if (votingProject.status === "LAUNCHED") {
+    return null;
+  }
+
   if (votingProject.status === "ARCHIVED") {
-    if (!isInitiator) return null;
+    if (!isInitiator && currentUser.role !== "ADMIN") return null;
     return (
-      <button onClick={() => handleRestoreFromArchive(votingProject.id)} className={btnNeutral}>
+      <button
+        type="button"
+        disabled={isPending}
+        onClick={() => handleRestoreFromArchive(votingProject.id)}
+        className={btnPrimary}
+      >
         Вернуть из архива
       </button>
     );
   }
-  
-  if (currentUser.role === "TEAMLEAD") {
-    // Тимлид уже участвует (проголосовал — как инициатор своей заявки
-    // или как тот, кто присоединился к чужой): можно покинуть или стартовать
-    if (isVotedParticipant) {
-      const onLeave = isInitiator
-        ? handleLeaveAsInitiator
-        : handleLeaveAsTeamlead;
 
+  if (currentUser.role === "TEAMLEAD") {
+    if (isVotedParticipant) {
       return (
-        <div>
+        <div className="flex items-center gap-2 flex-wrap">
           <button
-            onClick={() => onLeave(votingProject.id)}
+            type="button"
+            disabled={isPending}
+            onClick={createProjectModal}
+            className={btnSuccess}
+          >
+            Начать проект
+          </button>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() => handleLeaveProject(votingProject.id)}
             className={btnDanger}
           >
             Покинуть
-          </button>
-          <button onClick={createProjectModal} className={btnNeutral}>
-            Начать
           </button>
         </div>
       );
     }
 
-    // Тимлид ещё не участвует — проект свободен и его можно взять
-    if (canBeTakenByTeamlead) {
-      const onTake = isInitiator ? handleTakeAsInitiator : handleTakeAsTeamlead;
-
+    if (votingProject.status === "OPEN_FOR_TEAMLEAD") {
       return (
-        <button onClick={() => onTake(votingProject.id)} className={btnDanger}>
-          Взять
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={() => handleTakeProject(votingProject.id)}
+          className={btnPrimary}
+        >
+          Взять проект
         </button>
       );
     }
 
-    // Проект уже взят другим тимлидом
-    if (canNotBeTakenByTeamlead) {
+    if (votingProject.status === "PICKED_BY_TEAMLEAD") {
       return (
-        <button disabled className={btnDanger}>
-          Взято
+        <button type="button" disabled className={btnNeutral}>
+          Взято другим тимлидом
         </button>
       );
     }
@@ -106,19 +111,24 @@ export const ActionButtons = ({
     if (isVotedParticipant) {
       return (
         <button
+          type="button"
+          disabled={isPending}
           onClick={() => handleRemoveVote(votingProject.id)}
+          aria-pressed="true"
           className={btnSuccess}
         >
-          Проголосовано
+          Вы участвуете
         </button>
       );
     }
 
     return (
       <button
+        type="button"
+        disabled={isPending}
         onClick={() => handleGiveVote(votingProject.id)}
-
-        className={btnNeutral}
+        aria-pressed="false"
+        className={btnPrimary}
       >
         Голосовать
       </button>

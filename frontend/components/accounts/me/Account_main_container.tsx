@@ -1,36 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import {
-  FiBookOpen,
-  FiBriefcase,
-  FiImage,
-  FiStar,
-  FiUser,
-} from "react-icons/fi";
+import { FaRegLightbulb } from "react-icons/fa6";
+import { FiBookOpen, FiBriefcase, FiImage, FiUser } from "react-icons/fi";
 import { LuFolderGit, LuGraduationCap } from "react-icons/lu";
-import { useGetUserPhotos } from "@/api/photos/photos.hooks";
-import { useGetPersonalProjects } from "@/api/project/project.hooks";
+import { useGetArticles } from "@/api/articles/articles.hooks";
 import { useGetIdeas } from "@/api/ideas/ideas.hooks";
+import { useGetUserPhotos } from "@/api/photos/photos.hooks";
+
 import { useGetExperience } from "@/api/user/user.hooks";
 import { useGetUserVideos } from "@/api/youTube_api/youTube.hooks";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 
+import IdeasSection from "../shared/ideas/IdeasSection";
+import { ArticlesSection } from "../shared/articles/ArticlesSection";
 import { ProfileShell } from "../shared/layout/ProfileShell";
 import { ProfileTabItem } from "../shared/layout/ProfileTabsNav";
-
-import { SubscriptionSection } from "../shared/subscription/Subscription";
-import { AccountAboutSection } from "./AccountAboutSection";
-import { AccountExperiencesSection } from "./AccountExperiencesSection";
 import { ProfileProjectsSection } from "../shared/projects/UserPersonalProjects";
-import { ArticlesSection } from "../shared/articles/ArticlesSection";
-import { AccountPhotosSection } from "./AccountPhotosSection";
-import { AccountEducationSection } from "./AccountEducationSection";
-import { AccountSidebar } from "./AccountSidebar";
 import { VideosSection_shared } from "../shared/videos/VideosSection_shared";
-import { FaRegLightbulb } from "react-icons/fa6";
-import IdeasSection from "../shared/ideas/IdeasSection";
+import { AccountAboutSection } from "./AccountAboutSection";
+import { AccountEducationSection } from "./AccountEducationSection";
+import { AccountExperiencesSection } from "./AccountExperiencesSection";
+import { AccountPhotosSection } from "./AccountPhotosSection";
+import { AccountSidebar } from "./AccountSidebar";
 
 type AccountTabId =
   | "main"
@@ -39,37 +32,34 @@ type AccountTabId =
   | "projects"
   | "photos"
   | "education"
-  | "articles"
-  | "subscription";
+  | "articles";
 
 export function AccountMainContainer() {
   const [activeTab, setActiveTab] = useState<AccountTabId>("main");
 
   const { user, projects = [], isFetched: isUserFetched } = useAppUserData();
 
-  const { data: experienceList = [], isLoading: isExperienceLoading } =
-    useGetExperience();
-  const { data: photosList = [], isLoading: isPhotosLoading } =
-    useGetUserPhotos(user.id);
-  const { data: videosList = [], isLoading: isVideosLoading } =
-    useGetUserVideos(user?.id);
-  const { data: personalProjects = [], isLoading: isProjectsLoading } =
-    useGetPersonalProjects();
+  const { data: experienceList = [] } = useGetExperience();
+  const { data: photosList = [] } = useGetUserPhotos(user.id);
+  const { data: videosList = [] } = useGetUserVideos(user?.id);
+
+  const { data: userArticlesData } = useGetArticles(
+    { authorId: user.id, limit: 1 },
+    { enabled: Boolean(user?.id) },
+  );
   const { data: userIdeasData } = useGetIdeas(
     { authorId: user.id, limit: 1 },
     { enabled: Boolean(user?.id) },
   );
 
-  const isLoading =
-    !isUserFetched ||
-    isExperienceLoading ||
-    isPhotosLoading ||
-    isVideosLoading ||
-    isProjectsLoading;
-
-  if (isLoading) {
+  if (!isUserFetched) {
     return <SkeletonFactory type="account.user" />;
   }
+
+  const totalProjectsCount = Array.isArray(projects) ? projects.length : 0;
+  const articlesCount =
+    userArticlesData?.total ?? user.articles?.length ?? user.articlesCount ?? 0;
+  const ideasCount = userIdeasData?.total ?? user.ideaProjects?.length ?? 0;
 
   const tabs: ProfileTabItem<AccountTabId>[] = [
     {
@@ -87,7 +77,7 @@ export function AccountMainContainer() {
       id: "projects",
       label: "Проекты",
       icon: <LuFolderGit className="w-4 h-4" />,
-      count: projects.length + personalProjects.length,
+      count: totalProjectsCount,
     },
     {
       id: "photos",
@@ -104,18 +94,13 @@ export function AccountMainContainer() {
       id: "articles",
       label: "Статьи",
       icon: <FiBookOpen className="w-4 h-4" />,
-      count: user.articles?.length ?? user.articlesCount ?? 0,
+      count: articlesCount,
     },
     {
       id: "ideas",
       label: "Идеи",
       icon: <FaRegLightbulb className="w-4 h-4" />,
-      count: userIdeasData?.total ?? user.ideaProjects?.length ?? 0,
-    },
-    {
-      id: "subscription",
-      label: "Подписка",
-      icon: <FiStar className="w-4 h-4" />,
+      count: ideasCount,
     },
   ];
 
@@ -140,7 +125,6 @@ export function AccountMainContainer() {
       {activeTab === "photos" && <AccountPhotosSection />}
       {activeTab === "education" && <AccountEducationSection />}
       {activeTab === "ideas" && <IdeasSection />}
-      {activeTab === "subscription" && <SubscriptionSection />}
     </>
   );
 
@@ -148,7 +132,13 @@ export function AccountMainContainer() {
     <ProfileShell
       header={header}
       videosCount={videosList.length}
-      sidebar={<AccountSidebar />}
+      sidebar={
+        <AccountSidebar
+          projectsCount={totalProjectsCount}
+          articlesCount={articlesCount}
+          onArticlesClick={() => setActiveTab("articles")}
+        />
+      }
       tabs={tabs}
       activeTab={activeTab}
       onTabChange={setActiveTab}

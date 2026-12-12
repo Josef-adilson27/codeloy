@@ -1,6 +1,6 @@
 import { baseApi } from "../base_api/base_api";
 import { buildQuery } from "../utils/buildQuery";
-import { VoteListResponseDto, VoteResponseDto } from "./types";
+import { VoteResponseDto } from "./types";
 import {
   CreateVotingProject,
   DeleteResult,
@@ -12,7 +12,7 @@ import {
   GetVotingProjectsResponse,
   GetVotingProjectsParams,
   LaunchProject,
-} from "./types/types";
+} from "./types";
 
 class ProjectVoteApi {
   private readonly baseApi: typeof baseApi;
@@ -28,12 +28,20 @@ class ProjectVoteApi {
   getAllVotingProjects = async (
     data: GetVotingProjectsParams,
   ): Promise<GetVotingProjectsResponse> => {
-    // ← объект
     const query = buildQuery(data);
-    return this.baseApi.request<GetVotingProjectsResponse>( // ← объект
+    return this.baseApi.request<GetVotingProjectsResponse>(
       `/api/votes/votes${query}`,
       { method: "GET" },
     );
+  };
+
+  // ============================================
+  // 2. ПОЛУЧИТЬ ЗАЯВКУ ПО ID
+  // ============================================
+  getVotingProjectById = async (id: string): Promise<VotingProject> => {
+    return this.baseApi.request<VotingProject>(`/api/votes/project/${id}`, {
+      method: "GET",
+    });
   };
 
   // ============================================
@@ -41,14 +49,11 @@ class ProjectVoteApi {
   // ============================================
   createVotingProject = async (
     data: CreateVotingProject,
-  ): Promise<VoteListResponseDto> => {
-    return this.baseApi.request<VoteListResponseDto>(
-      `/api/votes/create_project`,
-      {
-        method: "POST",
-        body: JSON.stringify(data),
-      },
-    );
+  ): Promise<VotingProject> => {
+    return this.baseApi.request<VotingProject>(`/api/votes/create_project`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
   };
 
   // ============================================
@@ -57,8 +62,8 @@ class ProjectVoteApi {
   updateVote = async (data: {
     id: string;
     data: UpdateProjectVouteDto;
-  }): Promise<VoteListResponseDto> => {
-    return this.baseApi.request<VoteListResponseDto>(
+  }): Promise<VotingProject> => {
+    return this.baseApi.request<VotingProject>(
       `/api/votes/update_voting_project/${data.id}`,
       {
         method: "PUT",
@@ -127,11 +132,15 @@ class ProjectVoteApi {
   // меняем статус прокта.
   // снимаем голос.
   // ============================================
-  leaveProjectByTemlead = async (data: { projectId: string }) => {
+  leaveProjectByTemlead = async (data: {
+    projectId: string;
+    reason?: string;
+  }) => {
     return this.baseApi.request(
       `/api/votes/leave_by_teamlead/${data.projectId}`,
       {
         method: "POST",
+        body: JSON.stringify({ reason: data.reason }),
       },
     );
   };
@@ -155,11 +164,15 @@ class ProjectVoteApi {
   //  ИНЦИАТОР СНИМАЕТ СВОЙ ГОЛОС С ПРОЕКТА (votes), но остается как ИНЦИАТОР проека
   // в проекте не учавствует
   // ============================================
-  leaveProjectByInitator = async (data: { projectId: string }) => {
+  leaveProjectByInitator = async (data: {
+    projectId: string;
+    reason?: string;
+  }) => {
     return this.baseApi.request(
       `/api/votes/leave_by_initiator/${data.projectId}`,
       {
         method: "POST",
+        body: JSON.stringify({ reason: data.reason }),
       },
     );
   };

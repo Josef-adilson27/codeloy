@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwtAuthGuard';
 import { type UserJwtType } from '../auth/user.types.ts/user.types';
@@ -23,7 +24,7 @@ import { IdeasService } from './ideas.service';
 import { CreateIdeaCommentDto, UpdateIdeaCommentDto } from './dto/create-idea-comment.dto';
 
 @Controller('ideas')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, ThrottlerGuard)
 export class IdeasController {
   constructor(private readonly ideasService: IdeasService) {}
 
@@ -46,6 +47,7 @@ export class IdeasController {
   }
 
   @Post()
+  @Throttle({ default: { limit: 15, ttl: 60000 } })
   @HttpCode(HttpStatus.CREATED)
   async createIdea(
     @CurrentUser() user: UserJwtType,
@@ -55,6 +57,7 @@ export class IdeasController {
   }
 
   @Patch(':id')
+  @Throttle({ default: { limit: 25, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async updateIdea(
     @Param('id') id: string,
@@ -65,6 +68,7 @@ export class IdeasController {
   }
 
   @Delete(':id')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async deleteIdea(
     @Param('id') id: string,
@@ -74,6 +78,7 @@ export class IdeasController {
   }
 
   @Post(':id/rate')
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async rateIdea(
     @Param('id') id: string,
@@ -84,6 +89,7 @@ export class IdeasController {
   }
 
   @Delete(':id/rate')
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async removeRating(
     @Param('id') id: string,
@@ -99,6 +105,7 @@ export class IdeasController {
   }
 
   @Post(':id/comments')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.CREATED)
   async createComment(
     @Param('id') id: string,
@@ -109,6 +116,7 @@ export class IdeasController {
   }
 
   @Patch('comments/:commentId')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async updateComment(
     @Param('commentId') commentId: string,
@@ -119,6 +127,7 @@ export class IdeasController {
   }
 
   @Delete('comments/:commentId')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async deleteComment(
     @Param('commentId') commentId: string,

@@ -1,23 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FiArrowLeft, FiEdit2, FiEye, FiHeart, FiTrash2 } from "react-icons/fi";
+import { FiEdit2, FiEye, FiHeart, FiTrash2 } from "react-icons/fi";
 import {
   useDeleteArticle,
   useGetArticleById,
+  useRecordArticleView,
   useToggleArticleLike,
 } from "@/api/articles/articles.hooks";
+import { safeHttpHref } from "@/components/accounts/shared/utils";
 
 import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { formatDate, getRoleText } from "@/helpers/helpers";
 import { ArticleComments } from "./ArticleComments";
-
 import { MarkdownContent } from "./MarkdownContent";
-
 import SkeletonFactory from "../skeletons/SkeletonFactory";
-import { formatDate } from "@/helpers/helpers";
 
 interface ArticleDynamicPageContainerProps {
   articleId: string;
@@ -37,10 +37,20 @@ export const ArticleDynamicPageContainer = ({
 
   const toggleLike = useToggleArticleLike();
   const deleteArticle = useDeleteArticle();
+  const recordView = useRecordArticleView();
+  const trackedViewIdRef = useRef<string | null>(null);
 
-  const [isEditOpen, setIsEditOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!article || !article.isPublished) return;
+    if (article.authorId === user?.id) return;
+    if (trackedViewIdRef.current === article.id) return;
+    trackedViewIdRef.current = article.id;
+    recordView.mutate(article.id);
+  }, [article, user?.id, recordView]);
 
   if (isLoading) {
     return <SkeletonFactory type="articles.detail" />;
@@ -67,16 +77,30 @@ export const ArticleDynamicPageContainer = ({
   }
 
   const canManage = user?.id === article.authorId || user?.role === "ADMIN";
+  const safeCoverUrl = safeHttpHref(article.coverUrl);
 
   const handleDelete = async () => {
-    await deleteArticle.mutateAsync(article.id);
-    router.push("/profile/articles");
+    setActionError(null);
+    try {
+      await deleteArticle.mutateAsync(article.id);
+      router.push("/profile/articles");
+    } catch {
+      setActionError("Не удалось удалить статью. Попробуйте ещё раз.");
+    }
   };
 
   return (
     <div className="w-full mx-auto px-3 sm:px-4 py-6 space-y-6">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        {canManage && (
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+        >
+          {actionError}
+        </div>
+      )}
+      {canManage && (
+        <div className="flex items-center justify-end gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             {confirmDelete ? (
               <div className="flex items-center gap-2 text-xs">
@@ -99,14 +123,13 @@ export const ArticleDynamicPageContainer = ({
               </div>
             ) : (
               <>
-                <button
-                  type="button"
-                  onClick={() => setIsEditOpen(true)}
+                <Link
+                  href={`/profile/articles/${article.id}/edit`}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-gray-200 transition cursor-pointer whitespace-nowrap"
                 >
                   <FiEdit2 className="w-3.5 h-3.5" />
                   <span>Редактировать</span>
-                </button>
+                </Link>
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
@@ -118,8 +141,8 @@ export const ArticleDynamicPageContainer = ({
               </>
             )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Main Article Surface */}
       <article className="rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] p-5 sm:p-8 space-y-6">
@@ -154,30 +177,64 @@ export const ArticleDynamicPageContainer = ({
 
           {/* Author Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-y border-white/[0.08]">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
-                {article.author?.avatar ? (
-                  <Image
-                    src={article.author.avatar}
-                    alt={article.author.name || "Автор"}
-                    width={40}
-                    height={40}
-                    className="w-full h-full object-cover"
-                    unoptimized
-                  />
-                ) : (
-                  <span className="text-sm font-semibold text-gray-300">
-                    {(article.author?.name?.[0] || "U").toUpperCase()}
-                  </span>
-                )}
+            {article.author?.id ? (
+              <Link
+                href={`/profile/search/user/${article.author.id}`}
+                className="flex items-center gap-3 min-w-0 group"
+              >
+                <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
+                  {article.author?.avatar ? (
+                    <Image
+                      src={article.author.avatar}
+                      alt={article.author.name || "Автор"}
+                      width={40}
+                      height={40}
+                      className="w-full h-full object-cover"
+                      unoptimized
+                    />
+                  ) : (
+                    <span className="text-sm font-semibold text-gray-300">
+                      {(article.author?.name?.[0] || "U").toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-white truncate group-hover:text-blue-400 transition-colors">
+                    {article.author?.name || "Участник"}
+                  </p>
+                  <p className="text-xs text-gray-400">
+                    {getRoleText(article.author?.role)}
+                  </p>
+                </div>
+              </Link>
+            ) : (
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
+                  {article.author?.avatar ? (
+                    <Image
+                      src={article.author.avatar}
+                      alt={article.author.name || "Автор"}
+                      width={40}
+                      height={40}
+                      className="w-full h-full object-cover"
+                      unoptimized
+                    />
+                  ) : (
+                    <span className="text-sm font-semibold text-gray-300">
+                      {(article.author?.name?.[0] || "U").toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-white truncate">
+                    {article.author?.name || "Участник"}
+                  </p>
+                  <p className="text-xs text-gray-400">
+                    {getRoleText(article.author?.role)}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-white truncate">
-                  {article.author?.name || "Участник"}
-                </p>
-                <p className="text-xs text-gray-400">{article.author?.role}</p>
-              </div>
-            </div>
+            )}
 
             <div className="flex items-center gap-3 text-xs tabular-nums">
               <span className="inline-flex items-center gap-1.5 text-gray-400">
@@ -204,10 +261,10 @@ export const ArticleDynamicPageContainer = ({
           </div>
         </header>
 
-        {article.coverUrl && !imageError && (
+        {safeCoverUrl && !imageError && (
           <div className="rounded-xl overflow-hidden border border-white/[0.08] bg-black/30">
             <img
-              src={article.coverUrl}
+              src={safeCoverUrl}
               alt={article.title}
               referrerPolicy="no-referrer"
               onError={() => setImageError(true)}
@@ -231,12 +288,14 @@ export const ArticleDynamicPageContainer = ({
         )}
 
         {/* Comments Section (always expanded on detail page) */}
-        <ArticleComments
-          articleId={article.id}
-          commentsCount={article.commentsCount}
-          defaultOpen={true}
-          collapsible={false}
-        />
+        <div id="comments" className="scroll-mt-6">
+          <ArticleComments
+            articleId={article.id}
+            commentsCount={article.commentsCount}
+            defaultOpen={true}
+            collapsible={false}
+          />
+        </div>
       </article>
 
     </div>

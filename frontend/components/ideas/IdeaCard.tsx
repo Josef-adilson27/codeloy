@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FaRegLightbulb } from "react-icons/fa6";
 import {
   FiArrowRight,
   FiEdit2,
@@ -22,11 +21,11 @@ import { safeHttpHref } from "@/components/accounts/shared/utils";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { formatDate } from "@/helpers/helpers";
 import { StarRating } from "./StarRating";
+import CardTechStackList from "../ui/techStackLists/CardTechStackList";
 
 interface IdeaCardProps {
   idea: IdeaProject;
   onEdit: (idea: IdeaProject) => void;
-  onOpen?: (idea: IdeaProject) => void;
   onTechClick?: (tech: string) => void;
   selectedTechStack?: string[];
 }
@@ -34,11 +33,9 @@ interface IdeaCardProps {
 export const IdeaCard = ({
   idea,
   onEdit,
-  onOpen,
   onTechClick,
   selectedTechStack = [],
 }: IdeaCardProps) => {
-  
   const { user } = useAppUserData();
   const rateIdea = useRateProjectIdea();
   const removeRating = useRemoveIdeaRating();
@@ -92,9 +89,7 @@ export const IdeaCard = ({
 
   return (
     <article className="h-full rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] hover:border-white/15 transition-colors overflow-hidden flex flex-col">
-      {/* Card Body */}
       <div className="flex-1 p-5 flex flex-col gap-3.5 min-h-0">
-        {/* Author & Owner Controls (Fixed height row) */}
         <div className="flex items-center justify-between gap-3 h-10 shrink-0">
           {idea.author?.id ? (
             <Link
@@ -154,72 +149,19 @@ export const IdeaCard = ({
           )}
         </div>
 
-        {/* Fixed 2-line Title + 3-line Description */}
         <div className="space-y-2 shrink-0">
-          {onOpen ? (
-            <button
-              type="button"
-              onClick={() => onOpen(idea)}
-              className="w-full text-left text-[17px] font-semibold text-white hover:text-blue-400 leading-6 line-clamp-2 h-12 transition-colors cursor-pointer"
-            >
-              {idea.title}
-            </button>
-          ) : (
-            <h3 className="text-[17px] font-semibold text-white leading-6 line-clamp-2 h-12">
+          <Link href={`/profile/ideas/${idea.id}`} className="block group">
+            <h3 className="text-[17px] font-semibold text-white group-hover:text-blue-400 leading-6 line-clamp-2 h-12 transition-colors">
               {idea.title}
             </h3>
-          )}
+          </Link>
           <p className="text-sm text-gray-300 leading-[1.375rem] line-clamp-3 h-[4.125rem] break-words">
             {idea.description}
           </p>
         </div>
 
-        {/* Fixed Single-Line Tech Stack Strip */}
-        <div className="flex items-center gap-1.5 h-7 overflow-hidden shrink-0">
-          {visibleTech.length > 0 ? (
-            <>
-              {visibleTech.map((tech) => {
-                const isSelected = selectedTechStack.includes(tech);
-                return onTechClick ? (
-                  <button
-                    key={tech}
-                    type="button"
-                    onClick={() => onTechClick(tech)}
-                    aria-pressed={isSelected}
-                    title={
-                      isSelected
-                        ? `Убрать фильтр «${tech}»`
-                        : `Фильтровать по «${tech}»`
-                    }
-                    className={`h-6 px-2 rounded-md text-xs border transition whitespace-nowrap shrink-0 cursor-pointer ${
-                      isSelected
-                        ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
-                        : "bg-white/[0.04] border-white/[0.08] text-gray-300 hover:border-white/20 hover:text-white"
-                    }`}
-                  >
-                    {tech}
-                  </button>
-                ) : (
-                  <span
-                    key={tech}
-                    className="h-6 px-2 inline-flex items-center rounded-md text-xs bg-white/[0.04] border border-white/[0.08] text-gray-300 whitespace-nowrap shrink-0"
-                  >
-                    {tech}
-                  </span>
-                );
-              })}
-              {extraTechCount > 0 && (
-                <span className="text-xs text-gray-500 tabular-nums whitespace-nowrap shrink-0 pl-0.5">
-                  +{extraTechCount}
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="text-xs text-gray-500">Стек не указан</span>
-          )}
-        </div>
+        <CardTechStackList techStack={idea.techStack} />
 
-        {/* Fixed Links + Details Row */}
         <div className="flex items-center justify-between gap-2 h-8 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             {githubHref && (
@@ -251,22 +193,15 @@ export const IdeaCard = ({
             )}
           </div>
 
-          {onOpen && (
-            <Link href={`/profile/ideas/${idea.id}`}>
-            
-            <button
-              type="button"
-             
-              className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-medium text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 transition whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span>Подробнее</span>
-              <FiArrowRight className="w-3.5 h-3.5" />
-            </button>
-            </Link>
-          )}
+          <Link
+            href={`/profile/ideas/${idea.id}`}
+            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-medium text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 transition whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>Подробнее</span>
+            <FiArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
-        {/* Fixed-Height Star Rating Row */}
         <div className="border-t border-white/[0.08] pt-3 shrink-0">
           <StarRating
             averageRating={idea.averageRating}
@@ -278,15 +213,10 @@ export const IdeaCard = ({
           />
         </div>
 
-        {/* Fixed-Height Comments Trigger Footer (pinned to bottom) */}
         <div className="mt-auto border-t border-white/[0.08] pt-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => onOpen?.(idea)}
-            disabled={!onOpen}
-            className={`group/comments flex w-full items-center justify-between h-6 text-xs text-gray-400 transition ${
-              onOpen ? "hover:text-gray-200 cursor-pointer" : "cursor-default"
-            }`}
+          <Link
+            href={`/profile/ideas/${idea.id}#comments`}
+            className="group/comments flex w-full items-center justify-between h-6 text-xs text-gray-400 hover:text-gray-200 transition"
           >
             <span className="inline-flex items-center gap-2 font-medium">
               <FiMessageSquare className="w-4 h-4 text-gray-500 group-hover/comments:text-blue-400 transition-colors" />
@@ -295,12 +225,10 @@ export const IdeaCard = ({
                 · {idea.commentsCount}
               </span>
             </span>
-            {onOpen && (
-              <span className="text-gray-500 group-hover/comments:text-blue-300 transition-colors">
-                Обсудить
-              </span>
-            )}
-          </button>
+            <span className="text-gray-500 group-hover/comments:text-blue-300 transition-colors">
+              Обсудить
+            </span>
+          </Link>
         </div>
       </div>
     </article>

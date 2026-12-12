@@ -3,7 +3,8 @@ import {
   Education,
   TeamleadProjectsDetails,
 } from "@/api/auth/types";
-import { parseHttpUrl } from "@/schemas/personal-project.schema";
+import { parseHttpUrl } from "@/helpers/helpers";
+
 import { EducationFormValues } from "@/schemas/education.schema";
 
 export const safeHttpHref = (url?: string | null): string | undefined => {

@@ -5,17 +5,15 @@ import { User } from "@/api/auth/types";
 import { formatListDisplay, safeHttpHref } from "../utils";
 
 export const ProfileAboutView = ({ user }: { user: User }) => {
+
+  const fieldNotDefined  =  "Не указано"
+
   const languagesDisplay = formatListDisplay(user.languages);
   const techStackDisplay = formatListDisplay(user.techStack);
   const githubHref = safeHttpHref(user.github);
   const websiteHref = safeHttpHref(user.myWebSite);
 
-  const experienceDisplay =
-    user.experience !== undefined &&
-    user.experience !== null &&
-    user.experience !== ""
-      ? `${user.experience} лет`
-      : "—";
+
 
   return (
     <div className="space-y-5">
@@ -32,42 +30,42 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
         <div>
           <dt className="text-xs text-gray-500">Имя и фамилия</dt>
           <dd className="text-sm text-white font-medium mt-0.5 break-words">
-            {user.name || "—"}
+            {user.name || fieldNotDefined}
           </dd>
         </div>
 
         <div>
           <dt className="text-xs text-gray-500">Специализация</dt>
           <dd className="text-sm text-white font-medium mt-0.5 break-words">
-            {user.specialization || "—"}
+            {user.specialization || fieldNotDefined}
           </dd>
         </div>
 
         <div>
           <dt className="text-xs text-gray-500">Уровень</dt>
           <dd className="text-sm text-white font-medium mt-0.5">
-            {user.level || "—"}
+            {user.level || fieldNotDefined}
           </dd>
         </div>
 
         <div>
           <dt className="text-xs text-gray-500">Опыт работы</dt>
           <dd className="text-sm text-white font-medium mt-0.5 tabular-nums">
-            {experienceDisplay}
+            {user.experience|| fieldNotDefined}
           </dd>
         </div>
 
         <div>
           <dt className="text-xs text-gray-500">Местоположение</dt>
           <dd className="text-sm text-white font-medium mt-0.5 break-words">
-            {user.location || "—"}
+            {user.location || fieldNotDefined}
           </dd>
         </div>
 
         <div>
           <dt className="text-xs text-gray-500">Возраст</dt>
           <dd className="text-sm text-white font-medium mt-0.5 tabular-nums">
-            {user.age || "—"}
+            {user.age || fieldNotDefined}
           </dd>
         </div>
 
@@ -85,7 +83,7 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
                 <span className="truncate max-w-[240px]">{user.github}</span>
               </a>
             ) : (
-              <span className="text-gray-500">—</span>
+              <span className="">{fieldNotDefined}</span>
             )}
           </dd>
         </div>
@@ -104,7 +102,7 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
                 <span className="truncate max-w-[240px]">{user.myWebSite}</span>
               </a>
             ) : (
-              <span className="text-gray-500">—</span>
+              <span className="">{fieldNotDefined}</span>
             )}
           </dd>
         </div>
@@ -112,14 +110,14 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
         <div>
           <dt className="text-xs text-gray-500">Языки</dt>
           <dd className="text-sm text-white font-medium mt-0.5">
-            {languagesDisplay || "—"}
+            {languagesDisplay || fieldNotDefined}
           </dd>
         </div>
 
         <div>
           <dt className="text-xs text-gray-500">Стек</dt>
           <dd className="text-sm text-white font-medium mt-0.5">
-            {techStackDisplay || "—"}
+            {techStackDisplay || fieldNotDefined}
           </dd>
         </div>
       </dl>

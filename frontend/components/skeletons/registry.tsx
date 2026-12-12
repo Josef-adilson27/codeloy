@@ -9,6 +9,7 @@ import AdminDashboardSkeleton from "./AdminDashboardSkeleton";
 import { AdminUsersSkeleton } from "./AdminUsersSkeleton";
 import ArticlesPageSkeleton, {
   ArticleDetailSkeleton,
+  ArticleEditorSkeleton,
   ArticlesSkeleton,
 } from "./ArticlesSkeleton";
 import ChatPageSkeleton, {
@@ -17,7 +18,11 @@ import ChatPageSkeleton, {
 } from "./ChatPageSkeleton";
 import CommentThreadSkeleton from "./CommentThreadSkeleton";
 import DashboardSkeleton from "./DashboardSkeletons";
-import IdeasPageSkeleton, { IdeasGridSkeleton } from "./IdeasSkeleton";
+import { IdeaDetailSkeleton, IdeaEditorSkeleton } from "./IdeasGridSkeleton";
+import IdeasPageSkeleton, {
+
+  IdeasGridSkeleton,
+} from "./IdeasSkeleton";
 import JoinRequestsSkeleton from "./JoinRequestsSkeleton";
 import PolygonPagesSkeleton from "./PolygonPagesSkeleton";
 import { ProjectDetailSkeleton } from "./ProjectDetailSkeleton";
@@ -36,7 +41,11 @@ import UsersRatingPageGrid, {
   RatingsFiltersSkeleton,
   RatingsPageSkeleton,
 } from "./UsersRatingPageSkeleton";
-import VotesPagesSkeleton from "./VotesPagesSkeleton";
+import VotesPagesSkeleton, {
+  VoteDetailSkeleton,
+  VoteEditorSkeleton,
+  VotesGridSkeleton,
+} from "./VotesPagesSkeleton";
 
 // Центральный реестр скелетонов: чтобы добавить новый, достаточно дописать одну строку сюда
 export const SKELETON_REGISTRY = {
@@ -55,6 +64,7 @@ export const SKELETON_REGISTRY = {
   "articles.page": ArticlesPageSkeleton,//
   "articles.grid": ArticlesSkeleton,//
   "articles.detail": ArticleDetailSkeleton,//
+  "articles.editor": ArticleEditorSkeleton,
 
   "chat.page": ChatPageSkeleton,
   "chat.sidebar": ChatSidebarSkeleton,
@@ -64,6 +74,8 @@ export const SKELETON_REGISTRY = {
 
   "ideas.page": IdeasPageSkeleton,
   "ideas.grid": IdeasGridSkeleton,
+  "ideas.detail": IdeaDetailSkeleton,
+  "ideas.editor": IdeaEditorSkeleton,
 
   joinRequests: JoinRequestsSkeleton,
 
@@ -85,6 +97,9 @@ export const SKELETON_REGISTRY = {
   "taskBoard.editModal": EditTaskModalSkeleton,
 
   "votes.page": VotesPagesSkeleton,
+  "votes.grid": VotesGridSkeleton,
+  "votes.detail": VoteDetailSkeleton,
+  "votes.editor": VoteEditorSkeleton,
 } as const;
 
 export type SkeletonKey = keyof typeof SKELETON_REGISTRY;

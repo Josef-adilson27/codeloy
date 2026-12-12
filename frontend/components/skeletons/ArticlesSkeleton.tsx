@@ -7,39 +7,51 @@ import {
 export const ArticlesSkeleton = ({ count = 4 }: { count?: number }) => (
   <div
     aria-hidden="true"
-    className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start"
+    className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch"
   >
     {Array.from({ length: count }).map((_, idx) => (
-      <SkeletonSurface key={idx} className="p-5 flex flex-col gap-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <SkeletonCircle className="w-9 h-9" />
-            <div className="space-y-1.5">
-              <SkeletonBlock className="h-3.5 w-28" />
-              <SkeletonBlock className="h-3 w-44 opacity-65" />
+      <SkeletonSurface key={idx} className="overflow-hidden flex flex-col">
+        {/* 16:9 Cover skeleton */}
+        <SkeletonBlock className="w-full aspect-[16/9] rounded-none opacity-60" />
+
+        <div className="p-5 flex flex-col gap-3.5">
+          {/* Author row */}
+          <div className="flex items-center justify-between gap-3 h-10">
+            <div className="flex items-center gap-3 min-w-0">
+              <SkeletonCircle className="w-9 h-9" />
+              <div className="space-y-1.5">
+                <SkeletonBlock className="h-3.5 w-28" />
+                <SkeletonBlock className="h-3 w-44 opacity-65" />
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="space-y-2.5">
-          <SkeletonBlock className="h-6 w-3/4 rounded-lg" />
-          <SkeletonBlock className="h-3.5 w-full opacity-75" />
-          <SkeletonBlock className="h-3.5 w-11/12 opacity-65" />
-          <SkeletonBlock className="h-3.5 w-2/3 opacity-55" />
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <SkeletonBlock className="h-3.5 w-14 opacity-65" />
-          <SkeletonBlock className="h-3.5 w-16 opacity-65" />
-          <SkeletonBlock className="h-3.5 w-12 opacity-65" />
-        </div>
-
-        <div className="border-t border-white/[0.08] pt-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <SkeletonBlock className="h-8 w-20 rounded-lg" />
-            <SkeletonBlock className="h-8 w-24 rounded-lg opacity-75" />
+          {/* 2-line Title & 3-line Summary */}
+          <div className="space-y-2">
+            <SkeletonBlock className="h-12 w-3/4 rounded-lg" />
+            <div className="space-y-1.5 h-[4.125rem]">
+              <SkeletonBlock className="h-3.5 w-full opacity-75" />
+              <SkeletonBlock className="h-3.5 w-11/12 opacity-65" />
+              <SkeletonBlock className="h-3.5 w-2/3 opacity-55" />
+            </div>
           </div>
-          <SkeletonBlock className="h-8 w-24 rounded-lg" />
+
+          {/* Tags row */}
+          <div className="flex items-center gap-1.5 h-7">
+            <SkeletonBlock className="h-6 w-16 rounded-md" />
+            <SkeletonBlock className="h-6 w-20 rounded-md opacity-75" />
+            <SkeletonBlock className="h-6 w-14 rounded-md opacity-60" />
+          </div>
+
+          {/* Engagement + Read footer */}
+          <div className="border-t border-white/[0.08] pt-3 flex items-center justify-between gap-3 h-11">
+            <div className="flex items-center gap-3">
+              <SkeletonBlock className="h-8 w-16 rounded-lg" />
+              <SkeletonBlock className="h-4 w-12 opacity-75" />
+              <SkeletonBlock className="h-4 w-12 opacity-65" />
+            </div>
+            <SkeletonBlock className="h-8 w-20 rounded-lg" />
+          </div>
         </div>
       </SkeletonSurface>
     ))}
@@ -49,7 +61,7 @@ export const ArticlesSkeleton = ({ count = 4 }: { count?: number }) => (
 export const ArticlesPageSkeleton = () => (
   <div
     aria-hidden="true"
-    className="max-w-7xl mx-auto px-3 sm:px-4 py-6 space-y-6"
+    className="w-full mx-auto px-3 sm:px-4 py-6 space-y-6"
   >
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="space-y-2 flex-1">
@@ -116,6 +128,60 @@ export const ArticleDetailSkeleton = () => (
         <SkeletonBlock className="h-4 w-4/5" />
       </div>
     </SkeletonSurface>
+  </div>
+);
+
+export const ArticleEditorSkeleton = () => (
+  <div
+    aria-hidden="true"
+    className="w-full mx-auto px-3 sm:px-4 py-6 space-y-6"
+  >
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="space-y-2">
+        <SkeletonBlock className="h-4 w-28 opacity-65" />
+        <SkeletonBlock className="h-9 w-64 rounded-lg" />
+      </div>
+      <div className="flex items-center gap-3">
+        <SkeletonBlock className="h-10 w-24 rounded-xl" />
+        <SkeletonBlock className="h-10 w-44 rounded-xl" />
+      </div>
+    </div>
+
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="xl:col-span-8 space-y-5">
+        <SkeletonSurface className="p-5 sm:p-6 space-y-4">
+          <div className="space-y-2">
+            <SkeletonBlock className="h-3.5 w-32 opacity-70" />
+            <SkeletonBlock className="h-12 w-full rounded-xl" />
+          </div>
+          <div className="space-y-2">
+            <SkeletonBlock className="h-3.5 w-36 opacity-70" />
+            <SkeletonBlock className="h-[68px] w-full rounded-xl" />
+          </div>
+        </SkeletonSurface>
+
+        <SkeletonSurface className="p-5 sm:p-6 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <SkeletonBlock className="h-5 w-44" />
+            <SkeletonBlock className="h-9 w-56 rounded-xl" />
+          </div>
+          <SkeletonBlock className="h-[520px] w-full rounded-xl" />
+        </SkeletonSurface>
+      </div>
+
+      <div className="xl:col-span-4">
+        <SkeletonSurface className="p-5 space-y-5">
+          <SkeletonBlock className="h-11 w-full rounded-xl" />
+          <SkeletonBlock className="h-11 w-full rounded-xl" />
+          <SkeletonBlock className="h-11 w-full rounded-xl" />
+          <div className="flex flex-wrap gap-1.5">
+            <SkeletonBlock className="h-8 w-20 rounded-lg" />
+            <SkeletonBlock className="h-8 w-16 rounded-lg" />
+            <SkeletonBlock className="h-8 w-24 rounded-lg" />
+          </div>
+        </SkeletonSurface>
+      </div>
+    </div>
   </div>
 );
 

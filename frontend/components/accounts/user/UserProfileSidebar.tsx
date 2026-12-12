@@ -9,12 +9,14 @@ import { InviteUserButton } from "./InviteUserButton";
 
 interface UserProfileSidebarProps {
   user: User;
+  projectsCount?: number;
   articlesCount?: number;
   onArticlesClick?: () => void;
 }
 
 export const UserProfileSidebar = ({
   user,
+  projectsCount: projectsCountProp,
   articlesCount,
   onArticlesClick,
 }: UserProfileSidebarProps) => {
@@ -22,10 +24,11 @@ export const UserProfileSidebar = ({
   const { user: currentUser } = useAppUserData();
 
   const projectsCount =
-    user.completedProjectsCount ||
-    detailedProjects.length ||
-    user.projects?.length ||
-    0;
+    projectsCountProp ??
+    (user.completedProjectsCount ||
+      detailedProjects.length ||
+      user.projects?.length ||
+      0);
   const resolvedArticlesCount = articlesCount ?? user.articlesCount ?? 0;
 
   const canInvite =

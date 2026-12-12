@@ -46,8 +46,8 @@ export const educationSchema = z
       .max(500, "Описание не должно превышать 500 символов"),
 
 
-    graduated: z.boolean().default(false).or(z.literal(false)),
-    isCurrent: z.boolean().default(false).or(z.literal(false)),
+    graduated: z.boolean(),
+    isCurrent: z.boolean(),
   })
   .refine(
     (data) => {

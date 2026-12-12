@@ -21,6 +21,17 @@ export const VIDEO_TYPE_LABELS: Record<VideoType, string> = {
   OTHER: "Другое",
 };
 
+
+export const VIDEO_TYPE_OPTIONS: {
+  value: string;
+  label: string;
+}[] = Object.entries(VIDEO_TYPE_LABELS).map(
+  ([value, label]) => ({
+    value,
+    label,
+  }),
+);
+
 export const VIDEO_TYPE_COLORS: Record<VideoType, string> = {
   MOCK_INTERVIEW: "bg-purple-500/20 text-purple-300 border-purple-500/30",
   TASK_SOLVING: "bg-blue-500/20 text-blue-300 border-blue-500/30",

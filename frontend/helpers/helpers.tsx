@@ -293,3 +293,23 @@ export const getDetailedProject = (
 
   return project;
 };
+
+
+const HAS_SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
+
+// "my-project.com" -> "https://my-project.com"
+export const normalizeUrl = (value: string): string => {
+  const v = value.trim();
+  return !v || HAS_SCHEME.test(v) ? v : `https://${v}`;
+};
+
+
+export const parseHttpUrl = (value: string): URL | null => {
+  try {
+    const url = new URL(value);
+    const isHttp = url.protocol === "http:" || url.protocol === "https:";
+    return isHttp && url.hostname.includes(".") ? url : null;
+  } catch {
+    return null;
+  }
+};

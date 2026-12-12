@@ -14,12 +14,242 @@ import {
   UserExperience,
   UserRole,
 } from '@prisma/client';
-import { UserFiltersDto } from './dto/user-filters.dto';
+import {
+  UserFiltersDto,
+  type UserSpecialtyFilter,
+} from './dto/user-filters.dto';
 
 import { CreateRatingDto } from './dto/developer-rating-dto';
 import { UserUpdateDto } from './dto/update-profile.dto';
 import { UpdateExperienceDto } from './dto/update-experience.dto';
 import { CreateExperienceDto } from './dto/create-experience.dto';
+
+const FRONTEND_KEYWORDS = [
+  'frontend',
+  'front-end',
+  'фронтенд',
+  'верстальщик',
+  'react',
+  'next.js',
+  'nextjs',
+  'vue',
+  'nuxt',
+  'angular',
+  'svelte',
+  'tailwind',
+  'sass',
+  'scss',
+  'html',
+  'css',
+  'redux',
+  'zustand',
+];
+
+const BACKEND_KEYWORDS = [
+  'backend',
+  'back-end',
+  'бэкенд',
+  'бэкэнд',
+  'node.js',
+  'nodejs',
+  'nestjs',
+  'express',
+  'django',
+  'fastapi',
+  'flask',
+  'spring',
+  'java',
+  'golang',
+  'go',
+  'rust',
+  'c#',
+  '.net',
+  'asp.net',
+  'php',
+  'laravel',
+  'symfony',
+  'ruby',
+  'rails',
+  'postgresql',
+  'postgres',
+  'mysql',
+  'mongodb',
+  'redis',
+  'graphql',
+  'grpc',
+  'prisma',
+];
+
+const SPECIALTY_KEYWORDS: Record<
+  Exclude<UserSpecialtyFilter, 'ALL' | 'FULLSTACK'>,
+  string[]
+> = {
+  FRONTEND: FRONTEND_KEYWORDS,
+  BACKEND: BACKEND_KEYWORDS,
+  MOBILE: [
+    'mobile',
+    'мобильн',
+    'ios',
+    'android',
+    'react native',
+    'flutter',
+    'dart',
+    'swift',
+    'kotlin',
+    'swiftui',
+  ],
+  DEVOPS: [
+    'devops',
+    'sre',
+    'cloud',
+    'инфраструктур',
+    'docker',
+    'kubernetes',
+    'k8s',
+    'terraform',
+    'ansible',
+    'ci/cd',
+    'aws',
+    'gcp',
+    'azure',
+    'linux',
+    'nginx',
+  ],
+  QA: [
+    'qa',
+    'тестиров',
+    'quality assurance',
+    'test',
+    'playwright',
+    'cypress',
+    'selenium',
+    'jest',
+    'vitest',
+    'автотест',
+  ],
+  DESIGN: [
+    'design',
+    'дизайн',
+    'ui/ux',
+    'ux/ui',
+    'product designer',
+    'ui designer',
+    'ux designer',
+    'figma',
+    'sketch',
+    'framer',
+  ],
+  DATA: [
+    'data',
+    'ml',
+    'ai',
+    'machine learning',
+    'deep learning',
+    'analytics',
+    'аналитик',
+    'data scientist',
+    'data engineer',
+    'python',
+    'pytorch',
+    'tensorflow',
+    'pandas',
+    'numpy',
+    'spark',
+    'etl',
+  ],
+};
+
+type KeywordMatcher = (text: string) => boolean;
+
+const compileKeywordMatcher = (keywords: string[]): KeywordMatcher => {
+  const plain: string[] = [];
+  const boundaries: RegExp[] = [];
+  for (const kw of keywords) {
+    if (kw.length <= 2) {
+      const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      boundaries.push(
+        new RegExp(`(^|[^a-zа-яё0-9])${escaped}([^a-zа-яё0-9]|$)`, 'i'),
+      );
+    } else {
+      plain.push(kw);
+    }
+  }
+  return (text: string) =>
+    plain.some((kw) => text.includes(kw)) ||
+    boundaries.some((re) => re.test(text));
+};
+
+const MATCHERS = {
+  FRONTEND: compileKeywordMatcher(SPECIALTY_KEYWORDS.FRONTEND),
+  BACKEND: compileKeywordMatcher(SPECIALTY_KEYWORDS.BACKEND),
+  MOBILE: compileKeywordMatcher(SPECIALTY_KEYWORDS.MOBILE),
+  DEVOPS: compileKeywordMatcher(SPECIALTY_KEYWORDS.DEVOPS),
+  QA: compileKeywordMatcher(SPECIALTY_KEYWORDS.QA),
+  DESIGN: compileKeywordMatcher(SPECIALTY_KEYWORDS.DESIGN),
+  DATA: compileKeywordMatcher(SPECIALTY_KEYWORDS.DATA),
+};
+
+const FULLSTACK_EXPLICIT = [
+  'fullstack',
+  'full-stack',
+  'full stack',
+  'фуллстек',
+  'фулстек',
+];
+
+const matchesDeveloperSpecialty = (
+  user: { specialization?: string | null; bio?: string | null; techStack?: string[] },
+  specialty: UserSpecialtyFilter,
+): boolean => {
+  if (specialty === 'ALL') return true;
+  const stack = Array.isArray(user.techStack) ? user.techStack.join(' ') : '';
+  const text = `${user.specialization ?? ''} ${user.bio ?? ''} ${stack}`.toLowerCase();
+  if (!text.trim()) return false;
+
+  if (specialty === 'FULLSTACK') {
+    if (FULLSTACK_EXPLICIT.some((kw) => text.includes(kw))) return true;
+    return MATCHERS.FRONTEND(text) && MATCHERS.BACKEND(text);
+  }
+
+  return MATCHERS[specialty](text);
+};
+
+const USER_PUBLIC_LIST_SELECT = {
+  id: true,
+  name: true,
+  avatar: true,
+  role: true,
+  level: true,
+  rating: true,
+  techStack: true,
+  location: true,
+  experience: true,
+  completedProjectsCount: true,
+  specialization: true,
+  bio: true,
+  reviewsCount: true,
+  status: true,
+  isBusy: true,
+  joinedAt: true,
+} satisfies Prisma.UserSelect;
+
+export type PublicFilteredUser = Prisma.UserGetPayload<{
+  select: typeof USER_PUBLIC_LIST_SELECT;
+}>;
+
+const PUBLIC_USER_KEYS = Object.keys(
+  USER_PUBLIC_LIST_SELECT,
+) as Array<keyof PublicFilteredUser>;
+
+const pickPublicUserFields = (user: Record<string, any>): PublicFilteredUser => {
+  const projected: Record<string, any> = {};
+  for (const key of PUBLIC_USER_KEYS) {
+    if (key in user) {
+      projected[key] = user[key];
+    }
+  }
+  return projected as PublicFilteredUser;
+};
 
 // user/user.service.ts
 @Injectable()
@@ -27,7 +257,7 @@ export class UsersService {
   constructor(private prisma: PrismaService) {}
 
   async getFilteredUsers(filters: UserFiltersDto): Promise<{
-    users: User[];
+    users: PublicFilteredUser[];
     total: number;
     page: number;
     limit: number;
@@ -37,56 +267,115 @@ export class UsersService {
       search,
       rating,
       role,
+      level,
+      sortBy = 'rating',
+      specialty = 'ALL',
       tech,
       id,
-      page = 1, //  с дефолтом 1
-      limit = 10, //  limit с дефолтом 10
+      page = 1,
+      limit = 10,
     } = filters;
+
+    const currentPage = Number(page) || 1;
+    const currentLimit = Number(limit) || 10;
 
     const where: any = {};
 
-    // Фильтр по ID (если указан, возвращаем только одного пользователя)
     if (id) {
       where.id = id;
     }
 
-    // Поиск по имени
-    if (search) {
-      where.name = { contains: search, mode: 'insensitive' };
+    const normalizedSearch = typeof search === 'string' ? search.trim() : '';
+    if (normalizedSearch) {
+      where.OR = [
+        { name: { contains: normalizedSearch, mode: 'insensitive' } },
+        { specialization: { contains: normalizedSearch, mode: 'insensitive' } },
+        { location: { contains: normalizedSearch, mode: 'insensitive' } },
+      ];
     }
 
-    // Фильтр по рейтингу
     if (rating && rating > 0) {
       where.rating = { gte: rating };
     }
 
-    // Фильтр по роли
     if (role) {
       where.role = role;
     }
 
-    // Фильтр по технологиям
+    if (level) {
+      where.level = level === 'LEAD' ? { in: ['LEAD', 'ARCHTECT'] } : level;
+    }
+
     if (tech && tech.length > 0) {
       where.techStack = { hasSome: tech };
     }
 
-    // ✅ Считаем общее количество (для пагинации)
-    const total = await this.prisma.user.count({ where });
+    const orderBy: Prisma.UserOrderByWithRelationInput[] =
+      sortBy === 'projects'
+        ? [
+            { completedProjectsCount: 'desc' },
+            { rating: 'desc' },
+            { experience: 'desc' },
+            { name: 'asc' },
+          ]
+        : sortBy === 'experience'
+          ? [
+              { experience: 'desc' },
+              { rating: 'desc' },
+              { completedProjectsCount: 'desc' },
+              { name: 'asc' },
+            ]
+          : [
+              { rating: 'desc' },
+              { completedProjectsCount: 'desc' },
+              { experience: 'desc' },
+              { name: 'asc' },
+            ];
 
-    // ✅ Получаем пользователей с пагинацией
-    const users = await this.prisma.user.findMany({
-      where,
-      orderBy: { rating: 'desc' },
-      skip: (page - 1) * limit, // 👈 Пропускаем записи
-      take: limit, // 👈 Берем только limit записей
-    });
+    if (specialty && specialty !== 'ALL') {
+      const candidates = await this.prisma.user.findMany({
+        where,
+        select: USER_PUBLIC_LIST_SELECT,
+        orderBy,
+      });
+
+      const matched = candidates.filter((user) =>
+        matchesDeveloperSpecialty(user, specialty),
+      );
+      const total = matched.length;
+      const start = (currentPage - 1) * currentLimit;
+      const users = matched
+        .slice(start, start + currentLimit)
+        .map((user) => pickPublicUserFields(user));
+
+      return {
+        users,
+        total,
+        page: currentPage,
+        limit: currentLimit,
+        totalPages: Math.ceil(total / currentLimit),
+      };
+    }
+
+    const [total, rawUsers] = await Promise.all([
+      this.prisma.user.count({ where }),
+      this.prisma.user.findMany({
+        where,
+        select: USER_PUBLIC_LIST_SELECT,
+        orderBy,
+        skip: (currentPage - 1) * currentLimit,
+        take: currentLimit,
+      }),
+    ]);
+
+    const users = rawUsers.map((user) => pickPublicUserFields(user));
 
     return {
       users,
       total,
-      page: Number(page),
-      limit: Number(limit),
-      totalPages: Math.ceil(total / limit),
+      page: currentPage,
+      limit: currentLimit,
+      totalPages: Math.ceil(total / currentLimit),
     };
   }
 
@@ -134,7 +423,7 @@ export class UsersService {
         userYoutubeVideo: {
           orderBy: { createdAt: 'desc' },
         },
-        ideaProjects:{
+        ideaProjects: {
           orderBy: { createdAt: 'desc' },
         },
       },
@@ -156,6 +445,7 @@ export class UsersService {
       photos,
       participants,
       articlesCount,
+      ideaProjects,
     ] = await Promise.all([
       Array.isArray(userAny.teamleadProjectsDetails) &&
       userAny.teamleadProjectsDetails.length > 0
@@ -212,6 +502,12 @@ export class UsersService {
           ? { authorId: id }
           : { authorId: id, isPublished: true },
       }),
+      Array.isArray(userAny.ideaProjects) && userAny.ideaProjects.length > 0
+        ? Promise.resolve(userAny.ideaProjects)
+        : this.prisma.ideaProject.findMany({
+            where: { authorId: id },
+            orderBy: { createdAt: 'desc' },
+          }),
     ]);
 
     const projectsMap = new Map<string, any>();
@@ -234,6 +530,7 @@ export class UsersService {
       photos: photos ?? [],
       projects: Array.from(projectsMap.values()),
       articlesCount: articlesCount ?? 0,
+      ideaProjects: ideaProjects ?? [],
     } as Omit<User, 'passwordHash'> & {
       teamleadProjectsDetails: any[];
       developerProjectsDetails: any[];
@@ -243,6 +540,7 @@ export class UsersService {
       photos: any[];
       projects: any[];
       articlesCount: number;
+      ideaProjects: any[];
     };
   }
 

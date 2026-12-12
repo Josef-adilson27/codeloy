@@ -1,8 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMutation, useQuery, useQueryClient, UseQueryResult } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  UseQueryResult,
+} from "@tanstack/react-query";
 
 import { toast } from "sonner";
-import { GetFilteredProjects, Project, ProjectUpdate, UserProjectResponse } from "./types";
+import {
+  GetFilteredProjects,
+  Project,
+  ProjectUpdate,
+  UserProjectResponse,
+} from "./types";
 import { projectsApi } from "./project_api";
 import { authKeys, projectKeys } from "../react-query-keys";
 
@@ -86,66 +96,6 @@ export function useGetCurrentUserProjects() {
   });
 }
 
-//////////
-export function useCreatePersonalProject() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: projectsApi.createPersonalProject,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: projectKeys.personalAll() });
-      toast.success("Проект добавлен");
-    },
-    onError: (error: any) =>
-      toast.error(error?.message || "Не удалось добавить проект"),
-  });
-}
-
-export function useGetPersonalProjects() {
-  return useQuery({
-    queryKey: projectKeys.personalAll(),
-    queryFn: () => projectsApi.getPersonalProjects(),
-    staleTime: 5 * 60_000,
-  });
-}
-
-export function useGetPersonalProjectsByUserId(userId: string) {
-  return useQuery({
-    queryKey: projectKeys.personalByUser(userId),
-    queryFn: () => projectsApi.getPersonalProjectsByUserId(userId),
-    enabled: Boolean(userId),
-    staleTime: 5 * 60_000,
-  });
-}
-
-export function useUpdatePersonalProject() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: projectsApi.updatePersonalProject,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: projectKeys.personalAll() });
-      toast.success("Проект обновлён");
-    },
-    onError: (error: any) =>
-      toast.error(error?.message || "Не удалось обновить проект"),
-  });
-}
-
-export function useDeletePersonalProject() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: projectsApi.deletePersonalProject,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: projectKeys.personalAll() });
-      toast.success("Проект удалён");
-    },
-    onError: (error: any) =>
-      toast.error(error?.message || "Не удалось удалить проект"),
-  });
-}
-//////////////
 export function useChangeProjectsStatus() {
   const queryClient = useQueryClient();
 
@@ -169,7 +119,10 @@ export function useGetProjectsByFilters(
   filters?: GetFilteredProjects,
   page: number = 1,
   limit: number = 10,
+  options?: { enabled?: boolean },
 ) {
+  const enabled = options?.enabled ?? activeTab === "projects";
+
   return useQuery<{
     projects: Project[];
     total: number;
@@ -177,18 +130,22 @@ export function useGetProjectsByFilters(
     limit: number;
     totalPages: number;
   }>({
-    queryKey: projectKeys.filtered(activeTab, filters, page, limit),
-    queryFn: () =>
-      projectsApi.getProjectsByFilters({
-        ...filters,
-        page,
-        limit,
-      }),
+    queryKey: projectKeys.filtered(filters, page, limit),
+    queryFn: ({ signal }) =>
+      projectsApi.getProjectsByFilters(
+        {
+          ...filters,
+          page,
+          limit,
+        },
+        signal,
+      ),
+    enabled,
     placeholderData: (previousData) => previousData,
     staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
 }
-
 
 export function useKickOutUser() {
   const queryClient = useQueryClient();
@@ -279,15 +236,13 @@ export const UseDeleteProjectLink = () => {
   });
 };
 
-export function useGetProjectById(
-  id: string,
-): UseQueryResult<Project, Error> {
+export function useGetProjectById(id: string): UseQueryResult<Project, Error> {
   return useQuery<Project, Error>({
     queryKey: projectKeys.all(),
     queryFn: () => projectsApi.getProjectById(id),
     staleTime: 0,
     gcTime: 60 * 1000,
-    refetchOnMount: 'always',
+    refetchOnMount: "always",
     enabled: !!id,
   });
 }
@@ -300,7 +255,7 @@ export function useGetDetailedProjectById(
     queryFn: () => projectsApi.getDetailedProjectById(id),
     staleTime: 0,
     gcTime: 60 * 1000,
-    refetchOnMount: 'always',
+    refetchOnMount: "always",
     enabled: !!id,
   });
 }

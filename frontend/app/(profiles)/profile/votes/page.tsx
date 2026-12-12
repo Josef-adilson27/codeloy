@@ -1,18 +1,7 @@
-import VotesPagesSkeleton from "@/components/skeletons/VotesPagesSkeleton";
-import VotingMainContainer from "@/components/votes/Votes_main_container.";
-import React from "react";
+import VotesMainContainer from "@/components/votes/Votes_main_container.";
 
 const Page = () => {
-  const isLoading = false;
-
-  if (isLoading) {
-    return <VotesPagesSkeleton />;
-  }
-  return (
-    <div>
-      <VotingMainContainer />
-    </div>
-  );
+  return <VotesMainContainer />;
 };
 
 export default Page;

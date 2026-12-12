@@ -26,23 +26,27 @@ export const PrimaryInput = forwardRef<HTMLInputElement, InputProps>(
       <div
         className={`flex flex-col w-full gap-2 justify-between ${fullWidth ? "w-full" : ""}`}
       >
+        <div className="flex justify-between">
+
         {label && (
           <label className="block text-sm font-medium text-gray-300 pl-1">
             {label}
           </label>
         )}
+              {showErrorText && error && (
+          <p className="text-red-400 text-xs mt-1">{error}</p>
+        )}
+        </div>
         <div className="relative">
           <input
             ref={ref}
             disabled={edit}
-            className=''
+            className={className}
             {...props}
           />
         </div>
 
-        {showErrorText && error && (
-          <p className="text-red-400 text-xs mt-1">{error}</p>
-        )}
+  
       </div>
     );
   },

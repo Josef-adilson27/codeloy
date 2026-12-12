@@ -1,4 +1,5 @@
-import { UserExperienceType } from "@/components/accounts/me/experience/types";
+
+import { UserExperienceType } from "@/components/accounts/shared/experince/types";
 import { User, UserRole } from "../auth/types";
 import { baseApi } from "../base_api/base_api";
 import { NotificationResponce } from "../notification/types";
@@ -7,7 +8,7 @@ import {
   GetFilteredUsers,
 
 } from "./types";
-import { CreateUserVideo, UpdateUserVideo, YouTubeVideoResponse } from "../youTube_api/types";
+
 
 class UsersApi {
   private readonly baseApi: typeof baseApi;
@@ -18,6 +19,7 @@ class UsersApi {
 
   getUsersByFilters = async (
     filters?: GetFilteredUsers,
+    signal?: AbortSignal,
   ): Promise<{
     users: User[];
     total: number;
@@ -28,6 +30,7 @@ class UsersApi {
     return this.baseApi.request("/api/users/get_users_by_filters", {
       method: "POST",
       body: JSON.stringify(filters || {}),
+      signal,
     });
   };
 

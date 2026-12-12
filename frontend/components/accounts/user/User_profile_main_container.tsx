@@ -1,12 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  FiBookOpen,
-  FiBriefcase,
-  FiImage,
-  FiUser,
-} from "react-icons/fi";
+import { FiBookOpen, FiBriefcase, FiImage, FiUser } from "react-icons/fi";
 import { LuFolderGit, LuGraduationCap } from "react-icons/lu";
 import { FaRegLightbulb } from "react-icons/fa6";
 import { useGetArticles } from "@/api/articles/articles.hooks";
@@ -28,7 +23,6 @@ import { ProfileProjectsSection } from "../shared/projects/UserPersonalProjects"
 import { VideosSection_shared } from "../shared/videos/VideosSection_shared";
 import { UserProfileSidebar } from "./UserProfileSidebar";
 
-
 type PublicProfileTabId =
   | "main"
   | "projects"
@@ -39,6 +33,7 @@ type PublicProfileTabId =
   | "education";
 
 export function UserProfileMainContainer({ user }: { user: User }) {
+  
   const [activeTab, setActiveTab] = useState<PublicProfileTabId>("main");
   const { detailedProjects } = useRoleProjects(user);
 
@@ -51,6 +46,7 @@ export function UserProfileMainContainer({ user }: { user: User }) {
     { authorId: user.id, limit: 1 },
     { enabled: Boolean(user?.id) },
   );
+
   const { data: ideasData } = useGetIdeas(
     { authorId: user.id, limit: 1 },
     { enabled: Boolean(user?.id) },
@@ -102,7 +98,6 @@ export function UserProfileMainContainer({ user }: { user: User }) {
       icon: <FaRegLightbulb className="w-4 h-4" />,
       count: ideasCount,
     },
-
   ];
 
   const header = (
@@ -116,7 +111,7 @@ export function UserProfileMainContainer({ user }: { user: User }) {
       </p>
     </div>
   );
-
+ 
   const tabContent = (
     <>
       {activeTab === "main" && <UserAboutSection user={user} />}
@@ -136,6 +131,7 @@ export function UserProfileMainContainer({ user }: { user: User }) {
       sidebar={
         <UserProfileSidebar
           user={user}
+          projectsCount={totalProjectsCount}
           articlesCount={articlesCount}
           onArticlesClick={() => setActiveTab("articles")}
         />

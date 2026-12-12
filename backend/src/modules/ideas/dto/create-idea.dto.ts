@@ -31,7 +31,7 @@ export class CreateIdeaDto {
   @Transform(emptyStringToUndefined)
   @IsOptional()
   @IsUrl(
-    { require_protocol: true },
+    { protocols: ['http', 'https'], require_protocol: true, require_tld: false },
     { message: 'Введите корректный GitHub URL (начинается с http:// или https://)' },
   )
   @MaxLength(500)
@@ -40,20 +40,11 @@ export class CreateIdeaDto {
   @Transform(emptyStringToUndefined)
   @IsOptional()
   @IsUrl(
-    { require_protocol: true },
+    { protocols: ['http', 'https'], require_protocol: true, require_tld: false },
     { message: 'Введите корректный Live URL (начинается с http:// или https://)' },
   )
   @MaxLength(500)
   liveUrl?: string;
-
-  @Transform(emptyStringToUndefined)
-  @IsOptional()
-  @IsUrl(
-    { require_protocol: true },
-    { message: 'Введите корректный URL изображения (начинается с http:// или https://)' },
-  )
-  @MaxLength(500)
-  imageUrl?: string;
 
   @Transform(emptyStringToUndefined)
   @IsOptional()

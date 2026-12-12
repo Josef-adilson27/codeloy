@@ -71,7 +71,7 @@ export class UpdateArticleDto {
   @IsOptional()
   @ValidateIf((_obj, value) => value !== null && value !== undefined)
   @IsUrl(
-    { require_protocol: true },
+    { protocols: ['http', 'https'], require_protocol: true, require_tld: false },
     {
       message:
         'Введите корректный URL обложки (начинается с http:// или https://)',

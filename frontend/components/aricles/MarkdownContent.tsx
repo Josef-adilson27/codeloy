@@ -60,6 +60,36 @@ const CodeBlock = ({ children, language }: CodeBlockProps) => {
   );
 };
 
+const safeMarkdownUrl = (
+  rawUrl: string | undefined,
+  options: { allowMailto?: boolean; allowHash?: boolean } = {},
+): string | undefined => {
+  if (!rawUrl || typeof rawUrl !== "string") return undefined;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return undefined;
+
+  if (options.allowHash && trimmed.startsWith("#")) {
+    return trimmed;
+  }
+
+  if (/^\/(?!\/)/.test(trimmed)) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.href;
+    }
+    if (options.allowMailto && parsed.protocol === "mailto:") {
+      return parsed.href;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 interface MarkdownContentProps {
   content: string;
   className?: string;
@@ -72,6 +102,9 @@ export const MarkdownContent = ({
   return (
     <div className={`text-sm sm:text-[15px] text-gray-200 leading-relaxed space-y-4 ${className}`}>
       <ReactMarkdown
+        urlTransform={(url) =>
+          safeMarkdownUrl(url, { allowMailto: true, allowHash: true }) ?? ""
+        }
         components={{
           h1: ({ children }) => (
             <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-6 mb-3 first:mt-0">
@@ -113,30 +146,47 @@ export const MarkdownContent = ({
             </blockquote>
           ),
           hr: () => <hr className="my-6 border-white/[0.08]" />,
-          a: ({ href, children }) => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-400 hover:text-blue-300 underline underline-offset-2 transition"
-            >
-              {children}
-            </a>
-          ),
+          a: ({ href, children }) => {
+            const safeHref = safeMarkdownUrl(href, {
+              allowMailto: true,
+              allowHash: true,
+            });
+            if (!safeHref) {
+              return <span className="text-gray-300">{children}</span>;
+            }
+            const isExternal =
+              safeHref.startsWith("http://") || safeHref.startsWith("https://");
+            return (
+              <a
+                href={safeHref}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+                className="text-blue-400 hover:text-blue-300 underline underline-offset-2 transition"
+              >
+                {children}
+              </a>
+            );
+          },
           strong: ({ children }) => (
             <strong className="font-semibold text-white">{children}</strong>
           ),
           em: ({ children }) => (
             <em className="italic text-gray-200">{children}</em>
           ),
-          img: ({ src, alt }) => (
-            <img
-              src={src}
-              alt={alt || "Иллюстрация к статье"}
-              referrerPolicy="no-referrer"
-              className="my-4 max-w-full rounded-xl border border-white/[0.08] object-contain"
-            />
-          ),
+          img: ({ src, alt }) => {
+            const safeSrc = safeMarkdownUrl(
+              typeof src === "string" ? src : undefined,
+            );
+            if (!safeSrc) return null;
+            return (
+              <img
+                src={safeSrc}
+                alt={alt || "Иллюстрация к статье"}
+                referrerPolicy="no-referrer"
+                className="my-4 max-w-full rounded-xl border border-white/[0.08] object-contain"
+              />
+            );
+          },
           pre: ({ children }) => <>{children}</>,
           code: ({ className: codeClassName, children }) => {
             const match = /language-(\w+)/.exec(codeClassName || "");

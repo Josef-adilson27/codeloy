@@ -307,28 +307,14 @@ export interface DeveloperRating {
 export interface PersonalProjectResponse {
   id: string;
   name: string;
-  url: string;
-  githubUrl: string;
+  liveLink?: string;
+  githubLink?: string;
   description: string | null;
   createdAt: string;
   updatedAt?: string;
 }
 
-// Тело запроса на создание
-export interface CreatePersonalProject {
-  name: string;
-  url: string;
-  githubUrl: string;
-  description?: string;
-}
 
-// Тело запроса на изменение: id теперь не здесь, а в UpdatePersonalProjectVars
-export type UpdatePersonalProject = Partial<CreatePersonalProject>;
-
-export interface UpdatePersonalProjectVars {
-  id: string;
-  data: UpdatePersonalProject;
-}
 
 export interface UserProjectResponse {
       type: 'DEVELOPER' | 'MENTOR' | 'TEAMLEAD';

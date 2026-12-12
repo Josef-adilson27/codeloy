@@ -9,6 +9,7 @@ import {
 } from "react-icons/fi";
 import { UserExperienceType } from "./types";
 import { calculateDuration, formatPeriod } from "./utils";
+import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
 
 interface ExperienceCardProps {
   experience: UserExperienceType;
@@ -114,18 +115,7 @@ export const ExperienceCard = ({
           </p>
         )}
 
-        {experience.techStack.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-1">
-            {experience.techStack.map((tech) => (
-              <span
-                key={tech}
-                className="px-2 py-0.5 bg-blue-500/10 border border-blue-500/20 rounded text-xs text-blue-400"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        )}
+      <CardTechStackList techStack={experience.techStack}/>
       </div>
     </div>
   );

@@ -13,7 +13,28 @@ import {
   FiX,
 } from "react-icons/fi";
 import type { IdeaSortField, IdeaSortOrder } from "@/api/ideas/types";
+import ComboBox from "@/components/ui/inputs/ComboBox";
+import { PrimaryInput } from "@/components/ui/PrimaryInput";
 import { IDEA_CATEGORIES, IDEA_TECH_PRESETS } from "./constants";
+
+const IDEA_CATEGORY_OPTIONS = [
+  { value: "", label: "Все категории" },
+  ...IDEA_CATEGORIES.map((cat) => ({ value: cat, label: cat })),
+];
+
+const IDEA_RATING_OPTIONS = [
+  { value: "0", label: "Любой рейтинг" },
+  { value: "4", label: "От 4 ★ и выше" },
+  { value: "3", label: "От 3 ★ и выше" },
+  { value: "2", label: "От 2 ★ и выше" },
+];
+
+const IDEA_SORT_OPTIONS: { value: IdeaSortField; label: string }[] = [
+  { value: "createdAt", label: "По дате" },
+  { value: "averageRating", label: "По рейтингу" },
+  { value: "ratingsCount", label: "По оценкам" },
+  { value: "title", label: "По названию" },
+];
 
 interface IdeasFiltersProps {
   searchInput: string;
@@ -100,8 +121,8 @@ export const IdeasFilters = ({
       {/* Row 1: Search, Category, Min Rating, Sort */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
         <div className="relative lg:col-span-5">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-          <input
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none z-10" />
+          <PrimaryInput
             type="text"
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
@@ -109,7 +130,7 @@ export const IdeasFilters = ({
             aria-label="Поиск по идеям"
             className="w-full bg-black/30 border border-white/10 rounded-xl pl-9 pr-14 py-2 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500/60 transition"
           />
-          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 z-10">
             {searchInput !== debouncedSearch && (
               <FiLoader className="w-4 h-4 text-gray-500 animate-spin" />
             )}
@@ -126,44 +147,35 @@ export const IdeasFilters = ({
           </div>
         </div>
 
-        <select
-          value={category}
-          onChange={(e) => onCategoryChange(e.target.value)}
-          aria-label="Фильтр по категории"
-          className="select-input-primary lg:col-span-2 rounded-xl px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-blue-500/60 transition"
-        >
-          <option value="">Все категории</option>
-          {IDEA_CATEGORIES.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
-          ))}
-        </select>
+        <ComboBox
+          data={IDEA_CATEGORY_OPTIONS}
+          value={{ category }}
+          onChange={(patch) => onCategoryChange(patch.category ?? "")}
+          fieldName="category"
+          placeholder="Все категории"
+          className="lg:col-span-2"
+        />
 
-        <select
-          value={minRating}
-          onChange={(e) => onMinRatingChange(Number(e.target.value))}
-          aria-label="Минимальный рейтинг"
-          className="select-input-primary lg:col-span-2 rounded-xl px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-blue-500/60 transition"
-        >
-          <option value={0}>Любой рейтинг</option>
-          <option value={4}>От 4 ★ и выше</option>
-          <option value={3}>От 3 ★ и выше</option>
-          <option value={2}>От 2 ★ и выше</option>
-        </select>
+        <ComboBox
+          data={IDEA_RATING_OPTIONS}
+          value={{ minRating: String(minRating) }}
+          onChange={(patch) => onMinRatingChange(Number(patch.minRating ?? 0))}
+          fieldName="minRating"
+          placeholder="Любой рейтинг"
+          className="lg:col-span-2"
+        />
 
-        <div className="flex gap-2 lg:col-span-3">
-          <select
-            value={sortBy}
-            onChange={(e) => onSortByChange(e.target.value as IdeaSortField)}
-            aria-label="Сортировка"
-            className="select-input-primary flex-1 min-w-0 rounded-xl px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-blue-500/60 transition"
-          >
-            <option value="createdAt">По дате</option>
-            <option value="averageRating">По рейтингу</option>
-            <option value="ratingsCount">По оценкам</option>
-            <option value="title">По названию</option>
-          </select>
+        <div className="flex items-center gap-2 lg:col-span-3">
+          <ComboBox
+            data={IDEA_SORT_OPTIONS}
+            value={{ sortBy }}
+            onChange={(patch) => {
+              if (patch.sortBy) onSortByChange(patch.sortBy);
+            }}
+            fieldName="sortBy"
+            placeholder="Сортировка"
+            className="flex-1 min-w-0"
+          />
 
           <button
             type="button"
@@ -264,7 +276,7 @@ export const IdeasFilters = ({
         </div>
 
         <div className="relative w-full sm:w-56 shrink-0">
-          <input
+          <PrimaryInput
             type="text"
             value={techInput}
             onChange={(e) => setTechInput(e.target.value)}
@@ -277,7 +289,7 @@ export const IdeasFilters = ({
             onClick={handleAddTech}
             disabled={!techInput.trim()}
             aria-label="Добавить фильтр по технологии"
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-400 disabled:opacity-30 cursor-pointer"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 text-gray-500 hover:text-blue-400 disabled:opacity-30 cursor-pointer"
           >
             <FiPlus className="w-3.5 h-3.5" />
           </button>

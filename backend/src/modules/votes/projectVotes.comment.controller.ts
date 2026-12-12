@@ -10,23 +10,27 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { type UserJwtType } from '../auth/user.types.ts/user.types';
 import { ProjectVotesCommentService } from './ProjectVotesCommentService';
 import { JwtAuthGuard } from '../auth/guards/jwtAuthGuard';
+import { CreateVoteCommentDto, UpdateVoteCommentDto } from './dto/vote-actions.dto';
+
 
 @Controller('votes_comments')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, ThrottlerGuard)
 export class ProjectVotesCommentController {
   constructor(
     private readonly projectVotesCommentService: ProjectVotesCommentService,
   ) {}
 
   @Post(':projectId')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.CREATED)
   async createComment(
     @Param('projectId') projectId: string,
-    @Body() dto: { text: string; parentId?: string },
+    @Body() dto: CreateVoteCommentDto,
     @CurrentUser() user: UserJwtType,
   ) {
     return this.projectVotesCommentService.createComment(
@@ -44,9 +48,10 @@ export class ProjectVotesCommentController {
   }
 
   @Patch(':commentId')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   async update(
     @Param('commentId') commentId: string,
-    @Body() dto: { text: string },
+    @Body() dto: UpdateVoteCommentDto,
     @CurrentUser() user: UserJwtType,
   ) {
     return await this.projectVotesCommentService.update(
@@ -58,6 +63,7 @@ export class ProjectVotesCommentController {
   }
 
   @Delete(':commentId')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async remove(
     @Param('commentId') commentId: string,

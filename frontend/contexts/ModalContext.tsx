@@ -1,16 +1,7 @@
 "use client";
 import { TeamleadProjectsDetails } from "@/api/auth/types";
-import {
-  CreatePersonalProject,
-  PersonalProjectResponse,
-  UpdatePersonalProject,
-} from "@/api/project/types";
-import { VotingProject } from "@/api/project-votes_api/types/types";
-
 import { YouTubeVideoResponse } from "@/api/youTube_api/types";
-
 import { ExperienceFormValues } from "@/schemas/experience.schema";
-// modals/ModalContext.tsx
 
 import {
   createContext,
@@ -19,14 +10,15 @@ import {
   ReactNode,
   useCallback,
 } from "react";
-import { Article } from "@/api/articles/types";
+
+
 import { UserExperienceType } from "@/components/accounts/shared/experince/types";
-import { IdeaProject } from "@/api/ideas/types";
+import { VotingProject } from "@/api/project-votes_api/types";
+
 
 export type ModalPropsMap = {
   invite: { userId: string; teamleadProjects: TeamleadProjectsDetails[] };
   complete: object;
-  voting: object;
   createProjectOnVote: { votingProject: VotingProject };
   leaveVotingProject: { projectId: string };
   pauseProject: object;
@@ -52,18 +44,9 @@ export type ModalPropsMap = {
   youTubeVideoAddModal: {
     editingVideo: YouTubeVideoResponse | null;
   };
-  personalProjectModal: {
-    project?: PersonalProjectResponse | null;
-  };
-  articleFormModal: {
-    editingArticle: Article | null;
-  };
-  ideaFormModal: {
-    editingIdea: IdeaProject | null;
-  };
-  ideaDetailModal: {
-      idea: IdeaProject;
-  };
+youTubeVideoDeleteModal:{
+  videoId:string
+}
 };
 
 export type ModalKey = keyof ModalPropsMap;

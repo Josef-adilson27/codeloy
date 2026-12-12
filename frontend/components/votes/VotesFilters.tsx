@@ -1,18 +1,37 @@
-// VotingFilters.tsx
-import {
-  FiSearch,
-  FiLoader,
-  FiArrowUp,
-  FiArrowDown,
-  FiX,
-  FiPlus,
-  FiUser,
-} from "react-icons/fi";
-import { useState, KeyboardEvent } from "react";
-import { VotingProjectStatus } from "@/api/project-votes_api/types/types";
+"use client";
 
-type SortField = "votes" | "createdAt" | "updatedAt" | "name";
-type SortOrder = "asc" | "desc";
+import { useState, type KeyboardEvent } from "react";
+import {
+  FiArrowDown,
+  FiArrowUp,
+  FiLoader,
+  FiPlus,
+  FiSearch,
+  FiUser,
+  FiX,
+} from "react-icons/fi";
+import type { VotingProjectStatus } from "@/api/project-votes_api/types";
+import ComboBox from "@/components/ui/inputs/ComboBox";
+import { PrimaryInput } from "@/components/ui/PrimaryInput";
+import { VOTE_TECH_PRESETS } from "./constants";
+
+export type VoteSortField = "votes" | "createdAt" | "updatedAt" | "name";
+export type VoteSortOrder = "asc" | "desc";
+
+const VOTE_STATUS_OPTIONS: { value: string; label: string }[] = [
+  { value: "", label: "Все статусы" },
+  { value: "OPEN_FOR_TEAMLEAD", label: "Ищет тимлида" },
+  { value: "PICKED_BY_TEAMLEAD", label: "Есть тимлид" },
+  { value: "LAUNCHED", label: "Запущен" },
+  { value: "ARCHIVED", label: "Архив" },
+];
+
+const VOTE_SORT_OPTIONS: { value: VoteSortField; label: string }[] = [
+  { value: "votes", label: "По голосам" },
+  { value: "createdAt", label: "По дате создания" },
+  { value: "updatedAt", label: "По обновлению" },
+  { value: "name", label: "По названию" },
+];
 
 interface VotingFiltersProps {
   searchInput: string;
@@ -22,21 +41,21 @@ interface VotingFiltersProps {
   status: VotingProjectStatus | undefined;
   onStatusChange: (status: VotingProjectStatus | undefined) => void;
 
-  sortBy: SortField;
-  onSortByChange: (sortBy: SortField) => void;
+  sortBy: VoteSortField;
+  onSortByChange: (sortBy: VoteSortField) => void;
 
-  sortOrder: SortOrder;
+  sortOrder: VoteSortOrder;
   onSortOrderToggle: () => void;
 
   techStack: string[];
-  availableTechStack: string[];
+  availableTechStack?: readonly string[];
   onToggleTechStack: (tech: string) => void;
   onAddCustomTech: (tech: string) => void;
 
   onlyMine: boolean;
   onToggleOnlyMine: () => void;
 
-  hasActiveFilters: string | boolean;
+  hasActiveFilters: boolean;
   totalItems: number;
   onClearFilters: () => void;
 }
@@ -52,7 +71,7 @@ export const VotingFilters = ({
   sortOrder,
   onSortOrderToggle,
   techStack,
-  availableTechStack,
+  availableTechStack = VOTE_TECH_PRESETS,
   onToggleTechStack,
   onAddCustomTech,
   onlyMine,
@@ -66,10 +85,6 @@ export const VotingFilters = ({
   const handleAddTech = () => {
     const trimmed = techInput.trim();
     if (!trimmed) return;
-    if (techStack.includes(trimmed)) {
-      setTechInput("");
-      return;
-    }
     onAddCustomTech(trimmed);
     setTechInput("");
   };
@@ -81,178 +96,169 @@ export const VotingFilters = ({
     }
   };
 
-  // Технологии, добавленные вручную и отсутствующие в стандартном списке —
-  // тоже нужно показать как чипы, иначе выбранный фильтр будет "невидимым"
   const customSelectedTech = techStack.filter(
-    (t) => !availableTechStack.includes(t),
+    (tech) => !availableTechStack.includes(tech),
   );
 
   return (
-    <div className="bg-gray-800/30 border border-gray-700/30 rounded-xl p-4 space-y-3">
-      <div className="flex flex-col md:flex-row gap-3">
-        {/* Поиск с debounce */}
-        <div className="relative flex-1">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-          <input
+    <div className="bg-[var(--card-primary)] border border-[var(--border-card)] rounded-2xl p-4 space-y-3">
+      {/* Row 1: Search, Status, Sort */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+        <div className="relative lg:col-span-5">
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none z-10" />
+          <PrimaryInput
             type="text"
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Поиск по названию проекта..."
-            className="
-              w-full bg-gray-900/60 border border-gray-700/40 rounded-lg
-              pl-9 pr-3 py-2 text-sm text-gray-200 placeholder-gray-500
-              focus:outline-none focus:border-blue-500/50 transition
-            "
+            placeholder="Поиск по названию или описанию..."
+            aria-label="Поиск по заявкам"
+            className="w-full bg-black/30 border border-white/10 rounded-xl pl-9 pr-14 py-2 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500/60 transition"
           />
-          {searchInput !== debouncedSearch && (
-            <FiLoader className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 animate-spin" />
-          )}
+          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 z-10">
+            {searchInput !== debouncedSearch && (
+              <FiLoader className="w-4 h-4 text-gray-500 animate-spin" />
+            )}
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => onSearchChange("")}
+                aria-label="Очистить поиск"
+                className="w-6 h-6 flex items-center justify-center rounded-md text-gray-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
+              >
+                <FiX className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Статус */}
-        <select
-          value={status ?? ""}
-          onChange={(e) =>
-            onStatusChange((e.target.value as VotingProjectStatus) || undefined)
+        <ComboBox
+          data={VOTE_STATUS_OPTIONS}
+          value={{ status: status ?? "" }}
+          onChange={(patch) =>
+            onStatusChange((patch.status as VotingProjectStatus) || undefined)
           }
-          className="
-            bg-gray-900/60 border border-gray-700/40 rounded-lg
-            px-3 py-2 text-sm text-gray-200
-            focus:outline-none focus:border-blue-500/50 transition
-          "
-        >
-          <option value="">Все статусы</option>
-          <option value="OPEN_FOR_TEAMLEAD">Есть тимлид</option>
-          <option value="PICKED_BY_TEAMLEAD">Нет тимлида</option>
-          <option value="ARCHIVED">Архив</option>
-        </select>
+          fieldName="status"
+          placeholder="Все статусы"
+          className="lg:col-span-3"
+        />
 
-        {/* Сортировка */}
-        <select
-          value={sortBy}
-          onChange={(e) => onSortByChange(e.target.value as SortField)}
-          className="
-            bg-gray-900/60 border border-gray-700/40 rounded-lg
-            px-3 py-2 text-sm text-gray-200
-            focus:outline-none focus:border-blue-500/50 transition
-          "
-        >
-          <option value="votes">По голосам</option>
-          <option value="createdAt">По дате создания</option>
-          <option value="updatedAt">По обновлению</option>
-          <option value="name">По названию</option>
-        </select>
+        <div className="flex items-center gap-2 lg:col-span-4">
+          <ComboBox
+            data={VOTE_SORT_OPTIONS}
+            value={{ sortBy }}
+            onChange={(patch) => {
+              if (patch.sortBy) onSortByChange(patch.sortBy);
+            }}
+            fieldName="sortBy"
+            placeholder="Сортировка"
+            className="flex-1 min-w-0"
+          />
 
+          <button
+            type="button"
+            onClick={onSortOrderToggle}
+            title={sortOrder === "asc" ? "По возрастанию" : "По убыванию"}
+            aria-label="Переключить направление сортировки"
+            className="px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-gray-300 hover:text-white hover:bg-white/[0.06] transition cursor-pointer shrink-0"
+          >
+            {sortOrder === "asc" ? (
+              <FiArrowUp className="w-4 h-4" />
+            ) : (
+              <FiArrowDown className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Row 2: Quick Toggle Filter */}
+      <div className="flex flex-wrap items-center gap-2">
         <button
-          onClick={onSortOrderToggle}
-          title={sortOrder === "asc" ? "По возрастанию" : "По убыванию"}
-          className="
-            px-3 py-2 rounded-lg bg-gray-900/60 border border-gray-700/40
-            text-gray-300 hover:bg-gray-700/40 transition
-          "
-        >
-          {sortOrder === "asc" ? (
-            <FiArrowUp className="w-4 h-4" />
-          ) : (
-            <FiArrowDown className="w-4 h-4" />
-          )}
-        </button>
-
-        {/* Только мои проекты (по initiatorId) */}
-        <button
+          type="button"
           onClick={onToggleOnlyMine}
-          className={`
-            px-3 py-2 rounded-lg text-sm border transition flex items-center gap-1.5 whitespace-nowrap
-            ${
-              onlyMine
-                ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
-                : "bg-gray-900/60 border-gray-700/40 text-gray-300 hover:bg-gray-700/40"
-            }
-          `}
+          aria-pressed={onlyMine}
+          className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium border transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
+            onlyMine
+              ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
+              : "bg-black/25 border-white/10 text-gray-300 hover:bg-white/[0.05]"
+          }`}
         >
-          <FiUser className="w-4 h-4" />
-          Мои проекты
+          <FiUser className="w-3.5 h-3.5" />
+          <span>Мои заявки</span>
         </button>
       </div>
 
-      {/* Фильтр по стеку — теги-переключатели + свободный ввод */}
-      <div className="space-y-2">
-        <div className="flex flex-wrap gap-1.5 items-center">
+      {/* Row 3: Tech Stack Chips & Custom Input */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-gray-500 mr-1">Стек:</span>
           {availableTechStack.map((tech) => {
             const isActive = techStack.includes(tech);
             return (
               <button
                 key={tech}
+                type="button"
                 onClick={() => onToggleTechStack(tech)}
-                className={`
-                  px-2.5 py-1 rounded-md text-xs border transition
-                  ${
-                    isActive
-                      ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
-                      : "bg-gray-900/40 border-gray-700/30 text-gray-400 hover:border-gray-600/50"
-                  }
-                `}
+                aria-pressed={isActive}
+                className={`min-h-[30px] px-2.5 py-1 rounded-md text-xs border transition whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
+                    : "bg-black/25 border-white/10 text-gray-400 hover:text-white"
+                }`}
               >
                 {tech}
               </button>
             );
           })}
 
-          {/* Технологии, добавленные вручную и не входящие в стандартный список */}
           {customSelectedTech.map((tech) => (
             <button
               key={tech}
+              type="button"
               onClick={() => onToggleTechStack(tech)}
-              className="
-                px-2.5 py-1 rounded-md text-xs border transition
-                bg-blue-500/20 border-blue-500/40 text-blue-300
-                flex items-center gap-1
-              "
+              aria-pressed="true"
+              className="min-h-[30px] px-2.5 py-1 rounded-md text-xs border bg-blue-500/20 border-blue-500/40 text-blue-300 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
             >
-              {tech}
+              <span>{tech}</span>
               <FiX className="w-3 h-3" />
             </button>
           ))}
         </div>
 
-        {/* Свободный ввод произвольной технологии */}
-        <div className="relative max-w-xs">
-          <input
+        <div className="relative w-full sm:w-56 shrink-0">
+          <PrimaryInput
             type="text"
             value={techInput}
             onChange={(e) => setTechInput(e.target.value)}
             onKeyDown={handleTechKeyDown}
-            placeholder="Добавить технологию (Enter)..."
-            className="
-              w-full bg-gray-900/40 border border-gray-700/30 rounded-md
-              pl-2.5 pr-8 py-1.5 text-xs text-gray-300 placeholder-gray-500
-              focus:outline-none focus:border-blue-500/50 transition
-            "
+            placeholder="Фильтр по технологии..."
+            aria-label="Добавить технологию в фильтр"
+            className="w-full bg-black/25 border border-white/10 rounded-lg pl-2.5 pr-8 py-1.5 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-blue-500/60 transition"
           />
           <button
+            type="button"
             onClick={handleAddTech}
             disabled={!techInput.trim()}
-            className="
-              absolute right-1.5 top-1/2 -translate-y-1/2
-              text-gray-500 hover:text-blue-400 transition
-              disabled:opacity-30 disabled:cursor-not-allowed
-            "
+            aria-label="Добавить фильтр по технологии"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 text-gray-500 hover:text-blue-400 disabled:opacity-30 cursor-pointer"
           >
             <FiPlus className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
+      {/* Active Filter Status */}
       {hasActiveFilters && (
-        <div className="flex items-center justify-between pt-1 border-t border-gray-700/20">
-          <span className="text-xs text-gray-500">Найдено: {totalItems}</span>
+        <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-xs">
+          <span className="text-gray-400 tabular-nums">
+            Найдено: {totalItems}
+          </span>
           <button
+            type="button"
             onClick={onClearFilters}
-            className="text-xs text-gray-500 hover:text-gray-300 transition flex items-center gap-1"
+            className="inline-flex items-center gap-1 text-gray-400 hover:text-white transition cursor-pointer"
           >
-            <FiX className="w-3 h-3" />
-            Сбросить фильтры
+            <FiX className="w-3.5 h-3.5" />
+            <span>Сбросить фильтры</span>
           </button>
         </div>
       )}

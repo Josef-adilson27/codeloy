@@ -38,7 +38,7 @@ const Header = ({ children }: HeaderProps) => {
         <Notifications />
 
         <div className="flex gap-3 items-center">
-          <p className="max-sm:hidden ">{user.name}</p>
+
 
           <Link href="/profile/account">
             <div className="relative w-14 h-14 max-sm:w-12  max-sm:h-12 rounded-full    hover:scale-105 transition-all cursor-pointer overflow-hidden bg-gray-800">

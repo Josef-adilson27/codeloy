@@ -5,9 +5,8 @@ import UsersSearchingList from "./lists/UsersSerchingList";
 import ProjectsSearchingList from "./lists/ProjectsSerchingList";
 
 import { useGetUsersByFilters } from "@/api/user/user.hooks";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useGetProjectsByFilters } from "@/api/project/project.hooks";
-// import { Loader } from "../common/Loader";
 import { FiUsers } from "react-icons/fi";
 import { LuFolderGit } from "react-icons/lu";
 import { BackButton } from "../ui/BackButton";
@@ -17,43 +16,59 @@ import { GetFilteredProjects } from "@/api/project/types";
 import { usePagination } from "../../hooks/usePagination";
 
 import { ErrorDisplay } from "../common/ErrorDisplay";
-import SearchSkeleton from "../skeletons/SearchSkeleton";
 import SkeletonFactory from "../skeletons/SkeletonFactory";
+
+const EMPTY_USERS_FILTERS: GetFilteredUsers = {
+  search: undefined,
+  rating: undefined,
+  tech: undefined,
+  role: undefined,
+};
+
+const EMPTY_PROJECTS_FILTERS: GetFilteredProjects = {
+  search: undefined,
+  rating: undefined,
+  tech: undefined,
+  projectStatus: undefined,
+};
 
 export const SearchMainContainer = () => {
   const [activeTab, setActiveTab] = useState<"users" | "projects">("users");
 
   // Фильтры для пользователей
-  const [usersFilters, setUsersFilters] = useState<GetFilteredUsers>({
-    search: undefined,
-    rating: undefined,
-    tech: undefined,
-    role: undefined,
-  });
-  
+  const [usersFilters, setUsersFilters] =
+    useState<GetFilteredUsers>(EMPTY_USERS_FILTERS);
+
   // Фильтры для проектов
-  const [projectsFilters, setProjectsFilters] = useState<GetFilteredProjects>({
-    search: undefined,
-    rating: undefined,
-    tech: undefined,
-    projectStatus: undefined,
-  });
-  
-  const usersPagination = usePagination({ initialLimit: 10 });
-  const projectsPagination = usePagination({ initialLimit: 5 });
-  
+  const [projectsFilters, setProjectsFilters] = useState<GetFilteredProjects>(
+    EMPTY_PROJECTS_FILTERS,
+  );
+
+  const {
+    page: usersPage,
+    limit: usersLimit,
+    totalPages: usersTotalPages,
+    setTotalItems: setUsersTotalItems,
+    goToPage: goToUsersPage,
+    resetPage: resetUsersPage,
+  } = usePagination({ initialLimit: 10 });
+
+  const {
+    page: projectsPage,
+    limit: projectsLimit,
+    totalPages: projectsTotalPages,
+    setTotalItems: setProjectsTotalItems,
+    goToPage: goToProjectsPage,
+    resetPage: resetProjectsPage,
+  } = usePagination({ initialLimit: 5 });
+
   const {
     data: usersData,
     isLoading: isUsersLoading,
     isFetching: isUsersFetching,
     error: usersError,
-  } = useGetUsersByFilters(
-    activeTab,
-    usersFilters,
-    usersPagination.page,
-    usersPagination.limit,
-  );
- 
+  } = useGetUsersByFilters(activeTab, usersFilters, usersPage, usersLimit);
+
   const {
     data: projectsData,
     isLoading: isProjectsLoading,
@@ -62,46 +77,36 @@ export const SearchMainContainer = () => {
   } = useGetProjectsByFilters(
     activeTab,
     projectsFilters,
-    projectsPagination.page,
-    projectsPagination.limit,
+    projectsPage,
+    projectsLimit,
   );
 
-  // Как только запрос вернул общее число элементов — обновляем totalItems.
-  // Подставь реальное поле из ответа своего API вместо usersData?.total.
   useEffect(() => {
     if (usersData?.total !== undefined) {
-      usersPagination.setTotalItems(usersData.total);
+      setUsersTotalItems(usersData.total);
     }
-  }, [usersData?.total, usersPagination]);
+  }, [usersData?.total, setUsersTotalItems]);
 
   useEffect(() => {
     if (projectsData?.total !== undefined) {
-      projectsPagination.setTotalItems(projectsData.total);
+      setProjectsTotalItems(projectsData.total);
     }
-  }, [projectsData?.total, projectsPagination]);
+  }, [projectsData?.total, setProjectsTotalItems]);
 
-  // Сброс всех фильтров
-  const clearAllFilters = () => {
-    setUsersFilters({
-      search: undefined,
-      rating: undefined,
-      tech: undefined,
-      role: undefined,
-    });
+  const clearUsersFilters = useCallback(() => {
+    setUsersFilters(EMPTY_USERS_FILTERS);
+    resetUsersPage();
+  }, [resetUsersPage]);
 
-    setProjectsFilters({
-      search: undefined,
-      rating: undefined,
-      tech: undefined,
-      projectStatus: undefined,
-    });
-  };
+  const clearProjectsFilters = useCallback(() => {
+    setProjectsFilters(EMPTY_PROJECTS_FILTERS);
+    resetProjectsPage();
+  }, [resetProjectsPage]);
 
   const isUsersActive = activeTab === "users";
   const isProjectsActive = activeTab === "projects";
 
   const [isExpanded, setIsExpanded] = useState(false);
-  
 
   const isLoading = isUsersActive ? isUsersLoading : isProjectsLoading;
   const isFetching = isUsersActive ? isUsersFetching : isProjectsFetching;
@@ -110,29 +115,30 @@ export const SearchMainContainer = () => {
   const users = usersData?.users || [];
   const projects = projectsData?.projects || [];
 
-  // Обработчик смены таба
-  const handleTabChange = (tab: "users" | "projects") => {
+  const handleTabChange = useCallback((tab: "users" | "projects") => {
     setActiveTab(tab);
-  };
+  }, []);
 
   const handleUsersFiltersChange = useCallback(
     (newFilters: GetFilteredUsers) => {
       setUsersFilters(newFilters);
+      resetUsersPage();
     },
-    [],
+    [resetUsersPage],
   );
 
   const handleProjectsFiltersChange = useCallback(
     (newFilters: GetFilteredProjects) => {
       setProjectsFilters(newFilters);
+      resetProjectsPage();
     },
-    [],
+    [resetProjectsPage],
   );
 
   if (isLoading) {
-    return  <SkeletonFactory type="search.page"/>
+    return <SkeletonFactory type="search.page" />;
   }
-  
+
   // Состояние ошибки
   if (error) {
     return <ErrorDisplay message={error.message} />;
@@ -163,9 +169,11 @@ export const SearchMainContainer = () => {
             >
               <FiUsers className="w-4 h-4" />
               Пользователи
-              <span className="ml-1 px-1.5 py-0.5 text-xs bg-white/20 rounded-full">
-                {usersData?.total || 0}
-              </span>
+              {usersData?.total !== undefined && (
+                <span className="ml-1 px-1.5 py-0.5 text-xs bg-white/20 rounded-full tabular-nums">
+                  {usersData.total}
+                </span>
+              )}
             </PrimaryButton>
 
             <PrimaryButton
@@ -175,9 +183,11 @@ export const SearchMainContainer = () => {
             >
               <LuFolderGit className="w-4 h-4" />
               Проекты
-              <span className="ml-1 px-1.5 py-0.5 text-xs bg-white/20 rounded-full">
-                {projectsData?.total || 0}
-              </span>
+              {projectsData?.total !== undefined && (
+                <span className="ml-1 px-1.5 py-0.5 text-xs bg-white/20 rounded-full tabular-nums">
+                  {projectsData.total}
+                </span>
+              )}
             </PrimaryButton>
           </div>
 
@@ -188,7 +198,7 @@ export const SearchMainContainer = () => {
                 userFilters={usersFilters}
                 onFiltersChange={handleUsersFiltersChange}
                 isUsersLoading={isUsersLoading}
-                onClear={clearAllFilters}
+                onClear={clearUsersFilters}
                 isExpanded={isExpanded}
                 setIsExpanded={setIsExpanded}
               />
@@ -196,7 +206,7 @@ export const SearchMainContainer = () => {
               <ProjectSearchFilters
                 projectsFilters={projectsFilters}
                 onFiltersChange={handleProjectsFiltersChange}
-                onClear={clearAllFilters}
+                onClear={clearProjectsFilters}
                 isProjectsLoading={isProjectsLoading}
                 isExpanded={isExpanded}
                 setIsExpanded={setIsExpanded}
@@ -208,21 +218,23 @@ export const SearchMainContainer = () => {
           {isUsersActive ? (
             <UsersSearchingList
               users={users}
+              total={usersData?.total}
               isFetching={isFetching}
-              clearAllFilters={clearAllFilters}
-              page={usersPagination.page}
-              totalPages={usersPagination.totalPages}
-              onPageChange={usersPagination.goToPage}
+              clearAllFilters={clearUsersFilters}
+              page={usersPage}
+              totalPages={usersTotalPages}
+              onPageChange={goToUsersPage}
               disabled={isUsersFetching}
             />
           ) : (
             <ProjectsSearchingList
               projects={projects}
+              total={projectsData?.total}
               isFetching={isFetching}
-              clearAllFilters={clearAllFilters}
-              page={projectsPagination.page}
-              totalPages={projectsPagination.totalPages}
-              onPageChange={projectsPagination.goToPage}
+              clearAllFilters={clearProjectsFilters}
+              page={projectsPage}
+              totalPages={projectsTotalPages}
+              onPageChange={goToProjectsPage}
               disabled={isProjectsFetching}
             />
           )}

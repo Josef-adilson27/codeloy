@@ -5,6 +5,7 @@ import { FiAlertTriangle, FiTrash2, FiUser, FiX } from "react-icons/fi";
 import { PrimaryButton } from "../ui/PrimaryButton";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import ModalWrapper from "./ModalWrapper";
+import { PrimaryInput } from "../ui/PrimaryInput";
 
 type Props = ModalPropsMap["confirmAccountDeleting"] & { onClose: () => void };
 
@@ -26,10 +27,8 @@ export const ConfirmAccountDeletingModal = ({ onClose }: Props) => {
   };
 
   return (
-    <ModalWrapper title="Удаление аккаунта" desc="" onClose={onClose}>
-      <div className="w-full mx-auto">
-        <div className="my-4 p-4 flex flex-col items-center  bg-red-500/10 border border-red-500/20 rounded-xl">
-          <FiAlertTriangle className="w-6 h-6 text-red-400" />
+    <ModalWrapper title="Удаление аккаунта" desc={
+      <>
           <p className="text-red-400 text-sm font-medium">
             Это действие необратимо!
           </p>
@@ -37,7 +36,10 @@ export const ConfirmAccountDeletingModal = ({ onClose }: Props) => {
             Все ваши данные, проекты и настройки будут удалены без возможности
             восстановления.
           </p>
-        </div>
+      </>
+    } onClose={onClose} >
+      <div className="w-full mx-auto ">
+
 
         {/* Информация о пользователе */}
         <div className="mb-4 p-3 bg-gray-800/30 rounded-lg border border-gray-700/30">
@@ -49,18 +51,19 @@ export const ConfirmAccountDeletingModal = ({ onClose }: Props) => {
         </div>
 
         {/* Поле ввода */}
-        <div className="mb-6">
-          <label className="block text-sm font-medium text-gray-300 mb-1.5">
-            Введите ваше имя для подтверждения
-          </label>
-          <input
-            type="text"
-            value={inputName}
-            onChange={(e) => setInputName(e.target.value)}
-            placeholder={`Введите "${userName}"`}
-            className="w-full px-4 py-2.5 bg-gray-800/50 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500/50 transition"
-            autoFocus
+        <div className="mb-6 ">
+
+          <PrimaryInput
+          label="Введите ваше имя для подтверждения"
+          type="text"
+          value={inputName}
+          onChange={(e) => setInputName(e.target.value)}
+          placeholder={`Введите "${userName}"`}
+          className="w-full px-4 py-2.5 bg-gray-800/50 border border-gray-700 rounded-xl text-white placeholder-gray-500  focus:border-2 focus:border-red-500/50 transition"
+  
           />
+    
+      
           {inputName && !isNameMatch && (
             <p className="text-red-400 text-xs mt-1.5 flex items-center gap-1">
               <FiAlertTriangle className="w-3 h-3" />

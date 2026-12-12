@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateIdeaDto } from './dto/create-idea.dto';
 import { UpdateIdeaDto } from './dto/update-idea.dto';
@@ -74,7 +75,6 @@ export class IdeasService {
       liveUrl: idea.liveUrl ?? null,
       category: idea.category ?? null,
       techStack: Array.isArray(idea.techStack) ? idea.techStack : [],
-      imageUrl: idea.imageUrl ?? null,
       averageRating: Number(idea.averageRating ?? 0),
       ratingsCount: Number(idea.ratingsCount ?? 0),
       myRating: myRatingByIdea.get(idea.id) ?? null,
@@ -146,43 +146,70 @@ export class IdeasService {
     ] as const;
     const safeSortBy = allowedSort.includes(sortBy) ? sortBy : 'createdAt';
     const safeSortOrder = sortOrder === 'asc' ? 'asc' : 'desc';
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(50, Math.max(1, Number(limit) || 12));
+    const offset = (safePage - 1) * safeLimit;
 
-    // Если фильтруем по techStack с учётом регистра, применяем фильтрацию аккуратно
-    // чтобы работало одинаково и в Postgres, и в in-memory режиме
-    const rawIdeas = await this.prisma.ideaProject.findMany({
-      where,
-      include: {
-        author: {
-          select: { id: true, name: true, avatar: true, role: true },
-        },
+    const authorInclude = {
+      author: {
+        select: { id: true, name: true, avatar: true, role: true },
       },
-      orderBy: { [safeSortBy]: safeSortOrder },
-    });
+    } as const;
 
-    const filteredIdeas =
-      techStack && techStack.length > 0
-        ? rawIdeas.filter((idea: any) => {
-            const stack = Array.isArray(idea.techStack)
-              ? idea.techStack.map((t: string) => t.toLowerCase())
-              : [];
-            return techStack.some((wanted) =>
-              stack.includes(wanted.toLowerCase()),
-            );
-          })
-        : rawIdeas;
+    let total = 0;
+    let paginated: any[] = [];
 
-    const total = filteredIdeas.length;
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const offset = (page - 1) * limit;
-    const paginated = filteredIdeas.slice(offset, offset + limit);
+    if (techStack && techStack.length > 0) {
+      const normalizedWanted = techStack.map((t) => t.toLowerCase());
+      const candidates = await this.prisma.ideaProject.findMany({
+        where,
+        select: { id: true, techStack: true },
+        orderBy: { [safeSortBy]: safeSortOrder },
+      });
 
+      const matchingIds = candidates
+        .filter((idea: { id: string; techStack: string[] }) => {
+          const stack = Array.isArray(idea.techStack)
+            ? idea.techStack.map((t) => t.toLowerCase())
+            : [];
+          return normalizedWanted.some((wanted) => stack.includes(wanted));
+        })
+        .map((idea) => idea.id);
+
+      total = matchingIds.length;
+      const pageIds = matchingIds.slice(offset, offset + safeLimit);
+
+      if (pageIds.length > 0) {
+        const fetched = await this.prisma.ideaProject.findMany({
+          where: { id: { in: pageIds } },
+          include: authorInclude,
+        });
+        const byId = new Map(fetched.map((item) => [item.id, item]));
+        paginated = pageIds.map((id) => byId.get(id)).filter(Boolean);
+      }
+    } else {
+      const [count, rows] = await this.prisma.$transaction([
+        this.prisma.ideaProject.count({ where }),
+        this.prisma.ideaProject.findMany({
+          where,
+          include: authorInclude,
+          orderBy: { [safeSortBy]: safeSortOrder },
+          skip: offset,
+          take: safeLimit,
+        }),
+      ]);
+      total = count;
+      paginated = rows;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(total / safeLimit));
     const items = await this.enrichIdeas(paginated, currentUserId);
 
     return {
       items,
       total,
-      page: Number(page),
-      limit: Number(limit),
+      page: safePage,
+      limit: safeLimit,
       totalPages,
     };
   }
@@ -295,9 +322,11 @@ export class IdeasService {
       throw new ForbiddenException('Вы можете удалять только свои проекты');
     }
 
-    await this.prisma.ideaProjectRating.deleteMany({ where: { ideaId: id } });
-    await this.prisma.ideaProjectComment.deleteMany({ where: { ideaId: id } });
-    await this.prisma.ideaProject.delete({ where: { id } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.ideaProjectRating.deleteMany({ where: { ideaId: id } });
+      await tx.ideaProjectComment.deleteMany({ where: { ideaId: id } });
+      await tx.ideaProject.delete({ where: { id } });
+    });
 
     return { success: true, id };
   }
@@ -306,55 +335,62 @@ export class IdeasService {
   // 6. ОЦЕНИТЬ ПРОЕКТ ЗВЁЗДОЧКАМИ (1-5)
   // ============================================
   async rateIdea(ideaId: string, userId: string, value: number) {
-    const existing = await this.prisma.ideaProject.findUnique({
-      where: { id: ideaId },
-      select: { id: true },
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.ideaProject.findUnique({
+        where: { id: ideaId },
+        select: { id: true },
+      });
+
+      if (!existing) {
+        throw new NotFoundException('Проект не найден');
+      }
+
+      await tx.ideaProjectRating.upsert({
+        where: {
+          ideaId_userId: { ideaId, userId },
+        },
+        update: { value },
+        create: { ideaId, userId, value },
+      });
+
+      const summary = await this.recalculateRating(tx, ideaId);
+      return {
+        ideaId,
+        myRating: value,
+        ...summary,
+      };
     });
-
-    if (!existing) {
-      throw new NotFoundException('Проект не найден');
-    }
-
-    await this.prisma.ideaProjectRating.upsert({
-      where: {
-        ideaId_userId: { ideaId, userId },
-      },
-      update: { value },
-      create: { ideaId, userId, value },
-    });
-
-    const summary = await this.recalculateRating(ideaId);
-    return {
-      ideaId,
-      myRating: value,
-      ...summary,
-    };
   }
 
   async removeRating(ideaId: string, userId: string) {
-    const existing = await this.prisma.ideaProject.findUnique({
-      where: { id: ideaId },
-      select: { id: true },
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.ideaProject.findUnique({
+        where: { id: ideaId },
+        select: { id: true },
+      });
+
+      if (!existing) {
+        throw new NotFoundException('Проект не найден');
+      }
+
+      await tx.ideaProjectRating.deleteMany({
+        where: { ideaId, userId },
+      });
+
+      const summary = await this.recalculateRating(tx, ideaId);
+      return {
+        ideaId,
+        myRating: null,
+        ...summary,
+      };
     });
-
-    if (!existing) {
-      throw new NotFoundException('Проект не найден');
-    }
-
-    await this.prisma.ideaProjectRating.deleteMany({
-      where: { ideaId, userId },
-    });
-
-    const summary = await this.recalculateRating(ideaId);
-    return {
-      ideaId,
-      myRating: null,
-      ...summary,
-    };
   }
 
-  private async recalculateRating(ideaId: string) {
-    const allRatings = await this.prisma.ideaProjectRating.findMany({
+  private async recalculateRating(
+    tx: Prisma.TransactionClient,
+    ideaId: string,
+  ) {
+    const allRatings = await tx.ideaProjectRating.findMany({
       where: { ideaId },
       select: { value: true },
     });
@@ -364,7 +400,7 @@ export class IdeasService {
     const averageRating =
       ratingsCount > 0 ? Math.round((sum / ratingsCount) * 10) / 10 : 0;
 
-    await this.prisma.ideaProject.update({
+    await tx.ideaProject.update({
       where: { id: ideaId },
       data: { averageRating, ratingsCount },
     });
@@ -403,6 +439,11 @@ export class IdeasService {
     userId: string,
     dto: CreateIdeaCommentDto,
   ) {
+    const cleanText = typeof dto.text === 'string' ? dto.text.trim() : '';
+    if (!cleanText) {
+      throw new BadRequestException('Комментарий не может быть пустым');
+    }
+
     const idea = await this.prisma.ideaProject.findUnique({
       where: { id: ideaId },
       select: { id: true },
@@ -431,7 +472,7 @@ export class IdeasService {
 
     const created = await this.prisma.ideaProjectComment.create({
       data: {
-        text: dto.text.trim(),
+        text: cleanText,
         userId,
         ideaId,
         parentId: dto.parentId ?? null,
@@ -456,6 +497,11 @@ export class IdeasService {
     userRole: string,
     dto: UpdateIdeaCommentDto,
   ) {
+    const cleanText = typeof dto.text === 'string' ? dto.text.trim() : '';
+    if (!cleanText) {
+      throw new BadRequestException('Комментарий не может быть пустым');
+    }
+
     const comment = await this.prisma.ideaProjectComment.findUnique({
       where: { id: commentId },
       select: { id: true, userId: true },
@@ -473,7 +519,7 @@ export class IdeasService {
 
     const updated = await this.prisma.ideaProjectComment.update({
       where: { id: commentId },
-      data: { text: dto.text.trim() },
+      data: { text: cleanText },
       include: {
         user: {
           select: { id: true, name: true, avatar: true, role: true },

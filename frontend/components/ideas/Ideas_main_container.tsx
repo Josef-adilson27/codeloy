@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FiLayers, FiPlus } from "react-icons/fi";
 import { useGetIdeas } from "@/api/ideas/ideas.hooks";
@@ -18,12 +19,9 @@ import { pluralizeRu } from "./constants";
 import { IdeaCard } from "./IdeaCard";
 import { IdeasFilters } from "./IdeasFilters";
 
-import { useModal } from "@/contexts/ModalContext";
-
 export const IdeasMainContainer = () => {
+  const router = useRouter();
   const { user } = useAppUserData();
-
-  const { openModal } = useModal();
 
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebounce(searchInput, 450);
@@ -36,17 +34,6 @@ export const IdeasMainContainer = () => {
   const [onlyMine, setOnlyMine] = useState(false);
   const [hasGithub, setHasGithub] = useState(false);
   const [hasLiveUrl, setHasLiveUrl] = useState(false);
-
-  const [selectedIdea, setSelectedIdea] = useState<IdeaProject | null>(null);
-
-  useEffect(() => {
-    if (selectedIdea) {
-      openModal("ideaDetailModal", {
-        idea: selectedIdea,
-      });
-    }
-    setSelectedIdea(null);
-  }, [selectedIdea, openModal]);
 
   const { page, limit, totalPages, setTotalItems, goToPage, resetPage } =
     usePagination({ initialPage: 1, initialLimit: 8 });
@@ -121,16 +108,12 @@ export const IdeasMainContainer = () => {
     setTechStack((prev) => (prev.includes(tech) ? prev : [...prev, tech]));
   };
 
-  const openCreateModal = () => {
-    openModal("ideaFormModal", {
-      editingIdea: null,
-    });
+  const goToCreateIdea = () => {
+    router.push("/profile/ideas/create");
   };
 
-  const openEditModal = (idea: IdeaProject) => {
-    openModal("ideaFormModal", {
-      editingIdea: idea,
-    });
+  const goToEditIdea = (idea: IdeaProject) => {
+    router.push(`/profile/ideas/${idea.id}/edit`);
   };
 
   return (
@@ -156,7 +139,7 @@ export const IdeasMainContainer = () => {
         </div>
 
         <PrimaryButton
-          onClick={openCreateModal}
+          onClick={goToCreateIdea}
           className="whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           <FiPlus className="w-4 h-4" />
@@ -235,7 +218,7 @@ export const IdeasMainContainer = () => {
               Сбросить фильтры
             </button>
           ) : (
-            <PrimaryButton onClick={openCreateModal} className="mx-auto">
+            <PrimaryButton onClick={goToCreateIdea} className="mx-auto">
               <FiPlus className="w-4 h-4" />
               <span>Добавить первую идею</span>
             </PrimaryButton>
@@ -247,8 +230,7 @@ export const IdeasMainContainer = () => {
             <IdeaCard
               key={idea.id}
               idea={idea}
-              onEdit={openEditModal}
-              onOpen={setSelectedIdea}
+              onEdit={goToEditIdea}
               selectedTechStack={techStack}
               onTechClick={toggleTech}
             />

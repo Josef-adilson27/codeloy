@@ -1,4 +1,4 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 
 interface TechStackSelectorProps {
   techs: string[];
@@ -6,13 +6,13 @@ interface TechStackSelectorProps {
   onChange: (tech: string[] | undefined) => void;
 }
 
-const TechButton = memo(({ 
-  tech, 
-  selected, 
-  onToggle 
-}: { 
-  tech: string; 
-  selected: boolean; 
+const TechButton = memo(({
+  tech,
+  selected,
+  onToggle,
+}: {
+  tech: string;
+  selected: boolean;
   onToggle: (tech: string) => void;
 }) => {
   return (
@@ -32,21 +32,32 @@ const TechButton = memo(({
 
 TechButton.displayName = 'TechButton';
 
-export const TechStackSelector = memo(({ 
-  techs, 
-  selectedTech, 
-  onChange 
+export const TechStackSelector = memo(({
+  techs,
+  selectedTech,
+  onChange,
 }: TechStackSelectorProps) => {
-  
+  const selectedRef = useRef(selectedTech);
+
+  useEffect(() => {
+    selectedRef.current = selectedTech;
+  }, [selectedTech]);
+
+  const selectedSet = useMemo(
+    () => new Set(selectedTech),
+    [selectedTech],
+  );
+
   const handleToggle = useCallback((tech: string) => {
-    const selected = selectedTech?.includes(tech) ?? false;
-    
-    const newTech = selected
-      ? (selectedTech ?? []).filter((t) => t !== tech)
-      : [...(selectedTech ?? []), tech];
-    
+    const current = selectedRef.current ?? [];
+    const exists = current.includes(tech);
+
+    const newTech = exists
+      ? current.filter((t) => t !== tech)
+      : [...current, tech];
+
     onChange(newTech.length > 0 ? newTech : undefined);
-  }, [selectedTech, onChange]);
+  }, [onChange]);
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -54,7 +65,7 @@ export const TechStackSelector = memo(({
         <TechButton
           key={tech}
           tech={tech}
-          selected={selectedTech?.includes(tech) ?? false}
+          selected={selectedSet.has(tech)}
           onToggle={handleToggle}
         />
       ))}

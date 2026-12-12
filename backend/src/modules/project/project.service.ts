@@ -348,16 +348,15 @@ export class ProjectService {
       where.status = projectStatus;
     }
 
-    //  Считаем общее количество проектов (для пагинации)
-    const total = await this.prisma.project.count({ where });
-
-    //  Получаем проекты с пагинацией
-    const projects = await this.prisma.project.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      skip: (page - 1) * limit,
-      take: limit,
-    });
+    const [total, projects] = await Promise.all([
+      this.prisma.project.count({ where }),
+      this.prisma.project.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
 
     return {
       projects,

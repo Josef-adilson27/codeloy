@@ -22,6 +22,7 @@ import {
   stripMarkdownPreview,
 } from "../../../aricles/constants";
 import { formatDate } from "@/helpers/helpers";
+import { CardTagsList } from "@/components/ui/TagsLists";
 
 interface ArticleCardProps {
   article: Article;
@@ -36,7 +37,7 @@ export const ArticleCard = ({ article, onEdit }: ArticleCardProps) => {
   const [imageError, setImageError] = useState(false);
 
   const previewText =
-    article.summary?.trim() || stripMarkdownPreview(article.content, 220);
+    article.description?.trim() || stripMarkdownPreview(article.content, 220);
 
   return (
     <article className="rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] hover:border-white/15 transition-colors p-5 flex flex-col gap-4">
@@ -160,16 +161,7 @@ export const ArticleCard = ({ article, onEdit }: ArticleCardProps) => {
         )}
       </div>
 
-      {/* Clickable Tags (unboxed editorial text) */}
-      {article.tags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {article.tags.map((tag) => (
-            <span key={tag} className="text-xs text-gray-400">
-              #{tag}
-            </span>
-          ))}
-        </div>
-      )}
+ <CardTagsList tags={article.tags} />
 
       {/* Engagement & Read More Row */}
       <div className="border-t border-white/[0.08] pt-3 flex items-center justify-between gap-3">

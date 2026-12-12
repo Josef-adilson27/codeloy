@@ -108,4 +108,3 @@ export class GetIdeasDto {
   @IsIn(['asc', 'desc'])
   sortOrder?: 'asc' | 'desc' = 'desc';
 }
-

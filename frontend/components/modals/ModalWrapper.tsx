@@ -8,8 +8,9 @@ interface ModalWrapperProps {
   children: ReactNode;
   onClose: () => void;
   title: string;
-  desc?: string;
+   desc?: ReactNode;
   icon?: IconType;
+  className?:string
 }
 const ModalWrapper = ({
   children,
@@ -17,9 +18,10 @@ const ModalWrapper = ({
   title,
   desc,
   icon: Icon,
+  className
 }: ModalWrapperProps) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed max-h-full  inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
@@ -27,7 +29,7 @@ const ModalWrapper = ({
       />
 
       {/* Modal */}
-      <div className="card-modal relative animate-fade-zoom w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div className={`card-modal  relative animate-fade-zoom  flex flex-col overflow-hidden ${className}`}>
         {/* Header */}
         <div className="flex gap-3 items-start justify-between pb-4 mb-3 border-b border-gray-800 flex-shrink-0">
           <div className="flex items-start gap-3 flex-1 min-w-0">
@@ -42,9 +44,9 @@ const ModalWrapper = ({
                 {title}
               </h2>
               {desc && (
-                <p className="text-sm whitespace-pre-line text-gray-400 mt-0.5 break-words line-clamp-3">
+                <div className="text-sm whitespace-pre-line text-gray-400 mt-0.5 break-words line-clamp-3">
                   {desc}
-                </p>
+                </div>
               )}
             </div>
           </div>

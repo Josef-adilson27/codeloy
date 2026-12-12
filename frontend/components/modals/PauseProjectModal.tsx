@@ -2,9 +2,11 @@
 import { useState } from "react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { useChangeProjectsStatus } from "@/api/project/project.hooks";
-import { ModalPropsMap, useModal } from "@/contexts/ModalContext";
+import { ModalPropsMap } from "@/contexts/ModalContext";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import ModalWrapper from "./ModalWrapper";
+import { PrimaryInput } from "../ui/PrimaryInput";
+import { PrimaryTextarea } from "../ui/PrimaryTextarea";
 
 type Props = ModalPropsMap["pauseProject"] & { onClose: () => void };
 
@@ -41,25 +43,24 @@ export const PauseProjectModal = ({ onClose }: Props) => {
   };
 
   return (
-    <ModalWrapper title="" onClose={onClose}>
-      <div className="max-w-md w-full  flex flex-col gap-5 ">
-        <h3 className="text-lg font-semibold text-white">Подтверждение</h3>
-
+    <ModalWrapper
+      title="Подтверждение"
+      desc=" Прежде чем поставить проект на паузу, объясните разработчикам
+        причину остановки и укажите примерную дату следующего начала."
+      onClose={onClose}
+      className="w-xl"
+    >
+      <div className=" flex flex-col gap-5 ">
         {activeProject?.status == "ACTIVE" ? (
-          <>
-            <p className="text-md text-gray-300">
-              Прежде чем поставить проект на паузу, объясните разработчикам
-              причину остановки и укажите примерную дату следующего начала.
-            </p>
-            <textarea
+
+            <PrimaryTextarea
               title="причина остановки"
               placeholder="Укажите причину приостановки проекта..."
               value={pauseReason}
               onChange={(e) => setPauseReason(e.target.value)}
-              className="bg-gray-800/50 rounded-lg p-3 w-full text-white placeholder:text-gray-500 border border-gray-700 focus:outline-none focus:border-blue-500 resize-none"
-              rows={4}
             />
-          </>
+     
+
         ) : (
           <>
             <p>

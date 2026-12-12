@@ -37,7 +37,7 @@ export class UpdateIdeaDto {
   @IsOptional()
   @ValidateIf((_obj, value) => value !== null && value !== undefined)
   @IsUrl(
-    { require_protocol: true },
+    { protocols: ['http', 'https'], require_protocol: true, require_tld: false },
     { message: 'Введите корректный GitHub URL (начинается с http:// или https://)' },
   )
   @MaxLength(500)
@@ -47,21 +47,11 @@ export class UpdateIdeaDto {
   @IsOptional()
   @ValidateIf((_obj, value) => value !== null && value !== undefined)
   @IsUrl(
-    { require_protocol: true },
+    { protocols: ['http', 'https'], require_protocol: true, require_tld: false },
     { message: 'Введите корректный Live URL (начинается с http:// или https://)' },
   )
   @MaxLength(500)
   liveUrl?: string | null;
-
-  @Transform(emptyStringToNull)
-  @IsOptional()
-  @ValidateIf((_obj, value) => value !== null && value !== undefined)
-  @IsUrl(
-    { require_protocol: true },
-    { message: 'Введите корректный URL изображения (начинается с http:// или https://)' },
-  )
-  @MaxLength(500)
-  imageUrl?: string | null;
 
   @Transform(emptyStringToNull)
   @IsOptional()

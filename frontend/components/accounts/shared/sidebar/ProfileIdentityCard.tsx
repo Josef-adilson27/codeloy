@@ -58,11 +58,11 @@ export const ProfileIdentityCard = ({
 
       <div className="flex flex-row lg:flex-col items-center gap-4 lg:gap-3 text-left lg:text-center">
         <div className="relative shrink-0">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-gradient-to-br from-blue-600/80 to-indigo-700/80 border border-gray-700/70 flex items-center justify-center overflow-hidden">
+          <div className="w-30 h-30 sm:w-34 sm:h-34 lg:w-38 lg:h-38 rounded-full bg-gradient-to-br from-blue-600/80 to-indigo-700/80 border border-gray-700/70 flex items-center justify-center overflow-hidden">
             {hasValidAvatar ? (
               <Image
-                width={112}
-                height={112}
+                width={150}
+                height={150}
                 src={resolvedAvatar!}
                 alt={user.name || "Аватар"}
                 className="w-full h-full object-cover"
@@ -79,7 +79,7 @@ export const ProfileIdentityCard = ({
         </div>
 
         <div className="min-w-0 flex-1 lg:w-full">
-          <h2 className="text-lg sm:text-xl font-bold text-white truncate">
+          <h2 className="text-lg sm:text-2xl font-bold text-white truncate">
             {user.name || "Без имени"}
           </h2>
 

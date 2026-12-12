@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+
 import { FaCheck } from "react-icons/fa6";
 import ModalWrapper from "@/components/modals/ModalWrapper";
 import { PrimaryInput } from "@/components/ui/PrimaryInput";
@@ -11,41 +11,19 @@ import {
   getThumbnailUrl,
   parseTags,
 } from "../accounts/shared/videos/utils";
-import {
-  VIDEO_TYPE_LABELS,
-  VIDEO_TYPES,
-} from "../accounts/shared/videos/constants";
+import { VIDEO_TYPE_OPTIONS } from "../accounts/shared/videos/constants";
 import Image from "next/image";
 import {
   useAddUserVideo,
-  useDeleteUserVideo,
   useUpdateUserVideo,
 } from "@/api/youTube_api/youTube.hooks";
 import { ModalPropsMap, useModal } from "@/contexts/ModalContext";
-
-const videoFormSchema = z.object({
-  url: z
-    .string()
-    .min(1, "Вставьте ссылку на видео")
-    .refine(
-      (v) => !!extractYoutubeId(v),
-      "Не удалось распознать ссылку YouTube",
-    ),
-  title: z
-    .string()
-    .min(1, "Название обязательно")
-    .max(120, "Не более 120 символов"),
-  description: z
-    .string()
-    .max(500, "Не более 500 символов")
-    .optional()
-    .or(z.literal("")),
-  videoType: z.enum(VIDEO_TYPES),
-  tags: z.string().optional().or(z.literal("")),
-  isVisible: z.boolean(),
-});
-
-export type VideoFormValues = z.infer<typeof videoFormSchema>;
+import {
+  videoFormSchema,
+  VideoFormValues,
+} from "@/schemas/youTubevideoFormSchema";
+import ComboBox from "../ui/inputs/ComboBox";
+import { PrimaryTextarea } from "../ui/PrimaryTextarea";
 
 const toDefaultValues = (
   video?: YouTubeVideoResponse | null,
@@ -84,6 +62,7 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
     handleSubmit,
     watch,
     reset,
+    setValue,
     formState: { errors, isDirty },
   } = useForm<VideoFormValues>({
     resolver: zodResolver(videoFormSchema),
@@ -126,6 +105,7 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
           ? "Измените описание, тип или видимость"
           : "Вставьте ссылку на видео с YouTube"
       }
+      className="w-2xl"
       onClose={isSaving ? () => {} : onClose}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -181,45 +161,33 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
         />
 
         <div>
-          <label
-            htmlFor="video-type"
-            className="block text-sm font-medium text-gray-300 mb-1.5"
-          >
-            Тип видео
-          </label>
-          <select
-            id="video-type"
-            {...register("videoType")}
-            className="w-full px-4 py-2.5 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-          >
-            {VIDEO_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {VIDEO_TYPE_LABELS[type]}
-              </option>
-            ))}
-          </select>
+          <ComboBox
+            label="Тип видео"
+            data={VIDEO_TYPE_OPTIONS}
+            value={watch()}
+            onChange={(partial) => {
+              setValue(
+                "videoType",
+                partial.videoType as VideoFormValues["videoType"],
+                {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                },
+              );
+            }}
+            fieldName="videoType"
+            placeholder="Все статусы"
+            className="lg:col-span-3"
+          />
         </div>
 
-        <div>
-          <label
-            htmlFor="video-description"
-            className="block text-sm font-medium text-gray-300 mb-1.5"
-          >
-            Описание
-          </label>
-          <textarea
-            id="video-description"
-            rows={3}
-            placeholder="О чём это видео"
-            {...register("description")}
-            className="w-full px-4 py-2.5 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
-          />
-          {errors.description && (
-            <p className="mt-1 text-xs text-red-400">
-              {errors.description.message}
-            </p>
-          )}
-        </div>
+        <PrimaryTextarea
+          label="Описание"
+          rows={3}
+          error={errors.description?.message}
+          placeholder="О чём это видео"
+          {...register("description")}
+        />
 
         <div>
           <PrimaryInput

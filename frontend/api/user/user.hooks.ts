@@ -21,7 +21,7 @@ export function useGetUsersByFilters(
     limit: number;
     totalPages: number;
   }>({
-    queryKey: userKeys.filtered(activeTab, filters, page, limit),
+    queryKey: userKeys.filtered(filters, page, limit),
     queryFn: () =>
       usersApi.getUsersByFilters({
         ...filters,

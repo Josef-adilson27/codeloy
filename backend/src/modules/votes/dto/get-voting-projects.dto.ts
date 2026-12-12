@@ -14,7 +14,6 @@ import { StringToArrayWithCapitalize } from '../../utils/dto.utils';
 export enum VotingProjectStatusEnum {
   OPEN_FOR_TEAMLEAD = 'OPEN_FOR_TEAMLEAD',
   PICKED_BY_TEAMLEAD = 'PICKED_BY_TEAMLEAD',
-  TEAMLEAD_LEFT = 'TEAMLEAD_LEFT',
   LAUNCHED = 'LAUNCHED',
   ARCHIVED = 'ARCHIVED',
 }
@@ -41,13 +40,19 @@ export class GetVotingProjectsDto {
   @IsArray({ message: 'Технологии должны быть массивом' })
   @IsString({ each: true, message: 'Каждая технология должна быть строкой' })
   @IsOptional()
-  techStack: string[];
+  techStack?: string[];
 
   @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' && value.trim() ? value.trim() : undefined,
+  )
   @IsString()
   search?: string;
 
   @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' && value.trim() ? value.trim() : undefined,
+  )
   @IsString()
   initiatorId?: string;
 
@@ -59,4 +64,3 @@ export class GetVotingProjectsDto {
   @IsIn(['asc', 'desc'])
   sortOrder?: 'asc' | 'desc' = 'desc';
 }
-

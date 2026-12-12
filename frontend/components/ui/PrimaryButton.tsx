@@ -61,6 +61,7 @@ export const PrimaryButton = ({
       onClick={onClick}
       disabled={disabled || loading}
       className={`
+         ${className}
         flex items-center justify-center gap-2 rounded-lg font-medium
         transition-all duration-200
         ${variants[variant]}
@@ -68,7 +69,7 @@ export const PrimaryButton = ({
         ${fullWidth ? "w-full" : "w-max"}
         disabled:opacity-50 disabled:cursor-not-allowed
         cursor-pointer
-        ${className}
+       
       `}
        {...props}
     >

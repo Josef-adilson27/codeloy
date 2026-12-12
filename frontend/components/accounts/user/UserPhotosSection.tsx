@@ -1,5 +1,4 @@
 "use client";
-
 import { User } from "@/api/auth/types";
 import { useGetUserPhotos } from "@/api/photos/photos.hooks";
 import { PhotoGallerySection } from "../shared/photos/PhotoGallerySection";

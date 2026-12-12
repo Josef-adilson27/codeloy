@@ -1,9 +1,10 @@
 "use client";
+
 import { useState } from "react";
-import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { useChangeProjectsStatus } from "@/api/project/project.hooks";
-import { ModalPropsMap } from "@/contexts/ModalContext";
 import { useLeaveProjectByTemlead } from "@/api/project-votes_api/project_votes.hooks";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
+import type { ModalPropsMap } from "@/contexts/ModalContext";
 import ModalWrapper from "../ModalWrapper";
 
 type Props = ModalPropsMap["leaveVotingProject"] & { onClose: () => void };
@@ -12,63 +13,68 @@ export const LeaveVotingProjectAsTeamleadModal = ({
   projectId,
   onClose,
 }: Props) => {
-  const reasignVotingProject = useLeaveProjectByTemlead();
-  const [deleteReason, setDeleteReason] = useState<string>("");
+  const leaveVotingProject = useLeaveProjectByTemlead();
+  const [reason, setReason] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleLeaveVotingProjectAsTeamlead = () => {
-    reasignVotingProject.mutateAsync({
-      projectId: projectId,
-      // reason: deleteReason,
-    });
-  };
-
-  const changeProjectStatus = useChangeProjectsStatus();
-  const isSubmitting = changeProjectStatus.isPending;
+  const isSubmitting = leaveVotingProject.isPending;
 
   const handleLeaveSubmit = async () => {
-    handleLeaveVotingProjectAsTeamlead();
-    setDeleteReason("");
-    onClose();
+    if (isSubmitting) return;
+    setErrorMessage(null);
+    try {
+      await leaveVotingProject.mutateAsync({
+        projectId,
+        reason: reason.trim() || undefined,
+      });
+      setReason("");
+      onClose();
+    } catch {
+      setErrorMessage("Не удалось покинуть заявку. Попробуйте ещё раз.");
+    }
   };
 
   const handleCancel = () => {
-    setDeleteReason("");
+    setReason("");
+    setErrorMessage(null);
     onClose();
   };
 
   return (
-    <ModalWrapper onClose={onClose}>
-      <div className=" flex flex-col gap-5 rounded-2xl p-6 max-w-md w-full mx-4 ">
-        <h3 className="text-lg font-semibold  text-center text-white">
-          Покидание голосуемого проекта!
-        </h3>
-        <>
-          <p className="text-md text-gray-300">
-            Прежде чем покинуть проект, объясните причину. Это позволит
-            голосававшим за проект (если есть) лучше понять что им делать. Им
-            будет отправлено уведмление. Например: &quot;Нет времени&quot;
+    <ModalWrapper
+      title="Покинуть заявку на проект"
+      desc="Другой тимлид сможет забрать этот проект и запустить команду."
+      onClose={onClose}
+    >
+      <div className="flex flex-col gap-4 pt-1">
+        <p className="text-sm text-gray-300 leading-relaxed">
+          Укажите причину выхода (по желанию) — участники голосования получат
+          уведомление.
+        </p>
+
+        <PrimaryTextarea
+          label="Причина"
+          required={false}
+          rows={4}
+          disabled={isSubmitting}
+          placeholder="Например: изменилась загрузка по основным проектам..."
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          className="w-full rounded-xl bg-black/30 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/60 disabled:opacity-60 transition resize-none"
+        />
+
+        {errorMessage && (
+          <p role="alert" className="text-xs text-rose-400">
+            {errorMessage}
           </p>
+        )}
 
-          <p>
-            {" "}
-            Другой тимлид может взять ваш проект и ввести его, и вы не может
-            взять его обратно у другого тимлида.
-          </p>
-
-          <textarea
-            title="причина остановки"
-            placeholder="Укажите причину приостановки проекта..."
-            value={deleteReason}
-            onChange={(e) => setDeleteReason(e.target.value)}
-            className="bg-gray-800/50 rounded-lg p-3 text-white placeholder:text-gray-500 border border-gray-700 focus:outline-none focus:border-blue-500 resize-none"
-            rows={4}
-          />
-        </>
-
-        <div className="flex gap-3 mt-2">
+        <div className="flex gap-3 pt-2">
           <PrimaryButton
+            type="button"
             variant="gray_800"
             className="flex-1"
+            disabled={isSubmitting}
             onClick={handleCancel}
           >
             Отмена
@@ -76,7 +82,7 @@ export const LeaveVotingProjectAsTeamleadModal = ({
 
           <PrimaryButton
             variant="danger"
-            className="flex items-center gap-2 flex-1"
+            className="flex items-center justify-center gap-2 flex-1"
             type="button"
             onClick={handleLeaveSubmit}
             disabled={isSubmitting}

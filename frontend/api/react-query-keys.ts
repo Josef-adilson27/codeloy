@@ -5,7 +5,7 @@ import type {
 } from "./admin/types";
 import type { GetArticlesParams } from "./articles/types";
 import type { GetIdeasParams } from "./ideas/types";
-import { GetVotingProjectsParams } from "./project-votes_api/types/types";
+import { GetVotingProjectsParams } from "./project-votes_api/types";
 import type { GetFilteredProjects } from "./project/types";
 
 import type { GetFilteredUsers } from "./user/types";
@@ -20,18 +20,10 @@ export const authKeys = {
 export const userKeys = {
   all: () => ["users"] as const,
   filtered: (
-    activeTab: string,
     filters?: GetFilteredUsers,
     page: number = 1,
     limit: number = 10,
-  ) =>
-    [
-      ...userKeys.all(),
-      filters,
-      page,
-      limit,
-      { enabled: activeTab === "users" },
-    ] as const,
+  ) => [...userKeys.all(), "filtered", filters ?? {}, page, limit] as const,
   byId: (id: string) => ["find_user_by_id", id] as const,
   byName: (username: string) => ["find_user_by_name", username] as const,
   dmPeer: (userId: string | null | undefined) =>
@@ -45,18 +37,10 @@ export const userKeys = {
 export const projectKeys = {
   all: () => ["projects"] as const,
   filtered: (
-    activeTab: string,
     filters?: GetFilteredProjects,
     page: number = 1,
     limit: number = 10,
-  ) =>
-    [
-      ...projectKeys.all(),
-      filters,
-      page,
-      limit,
-      { enabled: activeTab === "projects" },
-    ] as const,
+  ) => [...projectKeys.all(), "filtered", filters ?? {}, page, limit] as const,
   currentUserProjects: () => ["get_user_projects"] as const,
   detailRoot: () => ["project"] as const,
   detail: (id: string) => [...projectKeys.detailRoot(), id] as const,
@@ -183,7 +167,7 @@ export const ideasKeys = {
   detail: (id: string) => [...ideasKeys.all(), "detail", id] as const,
   comments: (ideaId: string) =>
     [...ideasKeys.all(), "comments", ideaId] as const,
-    userIdeas: (userId?: string) =>
+  userIdeas: (userId?: string) =>
     [...ideasKeys.all(), "userIdeas", userId] as const,
 };
 
@@ -210,7 +194,8 @@ export const adminKeys = {
 export const projectVoteKeys = {
   all: () => ["votes"] as const,
   list: (params: GetVotingProjectsParams) =>
-    [...projectVoteKeys.all(), params] as const,
+    [...projectVoteKeys.all(), "list", params] as const,
+  detail: (id: string) => [...projectVoteKeys.all(), "detail", id] as const,
   projects: () => ["voting__projects"] as const,
   stats: () => [...projectVoteKeys.projects(), "stats"] as const,
   legacyStats: () => ["stats"] as const,

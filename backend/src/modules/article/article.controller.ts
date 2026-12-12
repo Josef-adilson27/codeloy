@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwtAuthGuard';
 import { type UserJwtType } from '../auth/user.types.ts/user.types';
@@ -25,7 +26,7 @@ import { UpdateArticleDto } from './dto/update-article.dto';
 import { ArticlesService } from './article.service';
 
 @Controller('articles')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, ThrottlerGuard)
 export class ArticlesController {
   constructor(private readonly articlesService: ArticlesService) {}
 
@@ -47,7 +48,18 @@ export class ArticlesController {
     return this.articlesService.getArticleById(id, user.id, user.role);
   }
 
+  @Post(':id/view')
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  async recordView(
+    @Param('id') id: string,
+    @CurrentUser() user: UserJwtType,
+  ) {
+    return this.articlesService.recordView(id, user.id, user.role);
+  }
+
   @Post()
+  @Throttle({ default: { limit: 15, ttl: 60000 } })
   @HttpCode(HttpStatus.CREATED)
   async createArticle(
     @CurrentUser() user: UserJwtType,
@@ -57,6 +69,7 @@ export class ArticlesController {
   }
 
   @Patch(':id')
+  @Throttle({ default: { limit: 25, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async updateArticle(
     @Param('id') id: string,
@@ -67,6 +80,7 @@ export class ArticlesController {
   }
 
   @Delete(':id')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async deleteArticle(
     @Param('id') id: string,
@@ -76,6 +90,7 @@ export class ArticlesController {
   }
 
   @Post(':id/like')
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async toggleLike(
     @Param('id') id: string,
@@ -91,6 +106,7 @@ export class ArticlesController {
   }
 
   @Post(':id/comments')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.CREATED)
   async createComment(
     @Param('id') id: string,
@@ -101,6 +117,7 @@ export class ArticlesController {
   }
 
   @Patch('comments/:commentId')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async updateComment(
     @Param('commentId') commentId: string,
@@ -116,6 +133,7 @@ export class ArticlesController {
   }
 
   @Delete('comments/:commentId')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async deleteComment(
     @Param('commentId') commentId: string,

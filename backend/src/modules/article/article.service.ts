@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   CreateArticleCommentDto,
@@ -12,7 +13,6 @@ import {
 import { CreateArticleDto } from './dto/create-article.dto';
 import { GetArticlesDto } from './dto/get-articles.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
-import { Article } from '@prisma/client';
 
 @Injectable()
 export class ArticlesService {
@@ -121,23 +121,39 @@ export class ArticlesService {
       sortOrder = 'desc',
     } = dto;
 
-    const where: any = {};
+    const conditions: Prisma.ArticleWhereInput[] = [];
 
     if (onlyDrafts) {
-      where.authorId = currentUserId;
-      where.isPublished = false;
+      conditions.push({ authorId: currentUserId, isPublished: false });
     } else if (authorId) {
-      where.authorId = authorId;
       if (authorId !== currentUserId) {
-        where.isPublished = true;
+        conditions.push({ authorId, isPublished: true });
+      } else {
+        conditions.push({ authorId });
       }
     } else {
-      where.OR = [{ isPublished: true }, { authorId: currentUserId }];
+      conditions.push({
+        OR: [{ isPublished: true }, { authorId: currentUserId }],
+      });
     }
 
     if (category) {
-      where.category = category;
+      conditions.push({ category });
     }
+
+    if (search && search.trim()) {
+      const needle = search.trim();
+      conditions.push({
+        OR: [
+          { title: { contains: needle, mode: 'insensitive' } },
+          { description: { contains: needle, mode: 'insensitive' } },
+          { content: { contains: needle, mode: 'insensitive' } },
+        ],
+      });
+    }
+
+    const where: Prisma.ArticleWhereInput =
+      conditions.length === 1 ? conditions[0] : { AND: conditions };
 
     const allowedSort = [
       'createdAt',
@@ -147,65 +163,78 @@ export class ArticlesService {
     ] as const;
     const safeSortBy = allowedSort.includes(sortBy) ? sortBy : 'createdAt';
     const safeSortOrder = sortOrder === 'asc' ? 'asc' : 'desc';
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(50, Math.max(1, Number(limit) || 12));
+    const offset = (safePage - 1) * safeLimit;
 
-    const rawArticles = await this.prisma.article.findMany({
-      where,
-      include: {
-        author: {
-          select: { id: true, name: true, avatar: true, role: true },
-        },
+    const authorInclude = {
+      author: {
+        select: { id: true, name: true, avatar: true, role: true },
       },
-      orderBy: { [safeSortBy]: safeSortOrder },
-    });
+    } as const;
 
-    const filteredArticles = rawArticles.filter((article: Article) => {
-      if (search) {
-        const needle = search.toLowerCase();
-        const inTitle = String(article.title || '')
-          .toLowerCase()
-          .includes(needle);
-        const inSummary = String(article.description || '')
-          .toLowerCase()
-          .includes(needle);
-        const inContent = String(article.content || '')
-          .toLowerCase()
-          .includes(needle);
-        if (!inTitle && !inSummary && !inContent) {
-          return false;
-        }
+    let total = 0;
+    let paginated: any[] = [];
+
+    if (tags && tags.length > 0) {
+      const normalizedWanted = tags.map((t) => t.toLowerCase());
+      const candidates = await this.prisma.article.findMany({
+        where,
+        select: { id: true, tags: true },
+        orderBy: { [safeSortBy]: safeSortOrder },
+      });
+
+      const matchingIds = candidates
+        .filter((article: { id: string; tags: string[] }) => {
+          const articleTags = Array.isArray(article.tags)
+            ? article.tags.map((t) => t.toLowerCase())
+            : [];
+          return normalizedWanted.some((wanted) =>
+            articleTags.includes(wanted),
+          );
+        })
+        .map((a) => a.id);
+
+      total = matchingIds.length;
+      const pageIds = matchingIds.slice(offset, offset + safeLimit);
+
+      if (pageIds.length > 0) {
+        const fetched = await this.prisma.article.findMany({
+          where: { id: { in: pageIds } },
+          include: authorInclude,
+        });
+        const byId = new Map(fetched.map((item) => [item.id, item]));
+        paginated = pageIds.map((id) => byId.get(id)).filter(Boolean);
       }
+    } else {
+      const [count, rows] = await this.prisma.$transaction([
+        this.prisma.article.count({ where }),
+        this.prisma.article.findMany({
+          where,
+          include: authorInclude,
+          orderBy: { [safeSortBy]: safeSortOrder },
+          skip: offset,
+          take: safeLimit,
+        }),
+      ]);
+      total = count;
+      paginated = rows;
+    }
 
-      if (tags && tags.length > 0) {
-        const articleTags = Array.isArray(article.tags)
-          ? article.tags.map((t: string) => t.toLowerCase())
-          : [];
-        const hasWantedTag = tags.some((wanted) =>
-          articleTags.includes(wanted.toLowerCase()),
-        );
-        if (!hasWantedTag) return false;
-      }
-
-      return true;
-    });
-
-    const total = filteredArticles.length;
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const offset = (page - 1) * limit;
-    const paginated = filteredArticles.slice(offset, offset + limit);
-
+    const totalPages = Math.max(1, Math.ceil(total / safeLimit));
     const items = await this.enrichArticles(paginated, currentUserId);
 
     return {
       items,
       total,
-      page: Number(page),
-      limit: Number(limit),
+      page: safePage,
+      limit: safeLimit,
       totalPages,
     };
   }
 
   // ============================================
-  // 2. ПОЛУЧИТЬ ОДНУ СТАТЬЮ ПО ID
+  // 2. ПОЛУЧИТЬ ОДНУ СТАТЬЮ ПО ID (чистое чтение без накрутки просмотров)
   // ============================================
   async getArticleById(id: string, currentUserId: string, userRole?: string) {
     const article = await this.prisma.article.findUnique({
@@ -229,18 +258,45 @@ export class ArticlesService {
       throw new ForbiddenException('Эта статья находится в черновиках автора');
     }
 
+    const [enriched] = await this.enrichArticles([article], currentUserId);
+    return enriched;
+  }
+
+  async recordView(id: string, currentUserId: string, userRole?: string) {
+    const article = await this.prisma.article.findUnique({
+      where: { id },
+      select: { id: true, isPublished: true, authorId: true, viewsCount: true },
+    });
+
+    if (!article) {
+      throw new NotFoundException('Статья не найдена');
+    }
+
+    if (
+      article.isPublished === false &&
+      article.authorId !== currentUserId &&
+      userRole !== 'ADMIN'
+    ) {
+      throw new ForbiddenException('Эта статья находится в черновиках автора');
+    }
+
+    if (article.isPublished === false || article.authorId === currentUserId) {
+      return {
+        articleId: id,
+        viewsCount: Number(article.viewsCount ?? 0),
+      };
+    }
+
     const updated = await this.prisma.article.update({
       where: { id },
       data: { viewsCount: { increment: 1 } },
-      include: {
-        author: {
-          select: { id: true, name: true, avatar: true, role: true },
-        },
-      },
+      select: { id: true, viewsCount: true },
     });
 
-    const [enriched] = await this.enrichArticles([updated], currentUserId);
-    return enriched;
+    return {
+      articleId: updated.id,
+      viewsCount: Number(updated.viewsCount ?? 0),
+    };
   }
 
   // ============================================
@@ -339,9 +395,11 @@ export class ArticlesService {
       throw new ForbiddenException('Вы можете удалять только свои статьи');
     }
 
-    await this.prisma.articleLike.deleteMany({ where: { articleId: id } });
-    await this.prisma.articleComment.deleteMany({ where: { articleId: id } });
-    await this.prisma.article.delete({ where: { id } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.articleLike.deleteMany({ where: { articleId: id } });
+      await tx.articleComment.deleteMany({ where: { articleId: id } });
+      await tx.article.delete({ where: { id } });
+    });
 
     return { success: true, id };
   }
@@ -350,53 +408,55 @@ export class ArticlesService {
   // 6. ЛАЙК / ОТМЕНА ЛАЙКА СТАТЬИ
   // ============================================
   async toggleLike(articleId: string, userId: string) {
-    const existingArticle = await this.prisma.article.findUnique({
-      where: { id: articleId },
-      select: { id: true, isPublished: true, authorId: true },
-    });
-
-    if (!existingArticle) {
-      throw new NotFoundException('Статья не найдена');
-    }
-
-    if (
-      existingArticle.isPublished === false &&
-      existingArticle.authorId !== userId
-    ) {
-      throw new ForbiddenException('Нельзя оценить неопубликованный черновик');
-    }
-
-    const existingLike = await this.prisma.articleLike.findUnique({
-      where: { articleId_userId: { articleId, userId } },
-    });
-
-    let isLiked = false;
-    if (existingLike) {
-      await this.prisma.articleLike.deleteMany({
-        where: { articleId, userId },
+    return this.prisma.$transaction(async (tx) => {
+      const existingArticle = await tx.article.findUnique({
+        where: { id: articleId },
+        select: { id: true, isPublished: true, authorId: true },
       });
-      isLiked = false;
-    } else {
-      await this.prisma.articleLike.create({
-        data: { articleId, userId },
+
+      if (!existingArticle) {
+        throw new NotFoundException('Статья не найдена');
+      }
+
+      if (
+        existingArticle.isPublished === false &&
+        existingArticle.authorId !== userId
+      ) {
+        throw new ForbiddenException('Нельзя оценить неопубликованный черновик');
+      }
+
+      const existingLike = await tx.articleLike.findUnique({
+        where: { articleId_userId: { articleId, userId } },
       });
-      isLiked = true;
-    }
 
-    const likesCount = await this.prisma.articleLike.count({
-      where: { articleId },
+      let isLiked = false;
+      if (existingLike) {
+        await tx.articleLike.deleteMany({
+          where: { articleId, userId },
+        });
+        isLiked = false;
+      } else {
+        await tx.articleLike.create({
+          data: { articleId, userId },
+        });
+        isLiked = true;
+      }
+
+      const likesCount = await tx.articleLike.count({
+        where: { articleId },
+      });
+
+      await tx.article.update({
+        where: { id: articleId },
+        data: { likesCount },
+      });
+
+      return {
+        articleId,
+        isLiked,
+        likesCount,
+      };
     });
-
-    await this.prisma.article.update({
-      where: { id: articleId },
-      data: { likesCount },
-    });
-
-    return {
-      articleId,
-      isLiked,
-      likesCount,
-    };
   }
 
   // ============================================
@@ -430,6 +490,11 @@ export class ArticlesService {
     userId: string,
     dto: CreateArticleCommentDto,
   ) {
+    const cleanText = typeof dto.text === 'string' ? dto.text.trim() : '';
+    if (!cleanText) {
+      throw new BadRequestException('Комментарий не может быть пустым');
+    }
+
     const article = await this.prisma.article.findUnique({
       where: { id: articleId },
       select: { id: true },
@@ -458,7 +523,7 @@ export class ArticlesService {
 
     const created = await this.prisma.articleComment.create({
       data: {
-        text: dto.text.trim(),
+        text: cleanText,
         userId,
         articleId,
         parentId: dto.parentId ?? null,
@@ -483,6 +548,11 @@ export class ArticlesService {
     userRole: string,
     dto: UpdateArticleCommentDto,
   ) {
+    const cleanText = typeof dto.text === 'string' ? dto.text.trim() : '';
+    if (!cleanText) {
+      throw new BadRequestException('Комментарий не может быть пустым');
+    }
+
     const comment = await this.prisma.articleComment.findUnique({
       where: { id: commentId },
       select: { id: true, userId: true },
@@ -500,7 +570,7 @@ export class ArticlesService {
 
     const updated = await this.prisma.articleComment.update({
       where: { id: commentId },
-      data: { text: dto.text.trim() },
+      data: { text: cleanText },
       include: {
         user: {
           select: { id: true, name: true, avatar: true, role: true },

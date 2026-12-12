@@ -15,7 +15,7 @@ import {
 import ModalWrapper from "@/components/modals/ModalWrapper";
 import { ModalPropsMap } from "@/contexts/ModalContext";
 import { UserExperienceType } from "../accounts/shared/experince/types";
-
+import { PrimaryTextarea } from "../ui/PrimaryTextarea";
 
 const EMPTY_VALUES: ExperienceFormValues = {
   companyName: "",
@@ -172,8 +172,6 @@ export const ExperienceFormModal = ({
               label="Дата начала *"
               type="date"
               error={errors.startDate?.message}
-              // deps: при смене даты начала заново проверяем дату окончания,
-              // иначе ошибка "раньше даты начала" не появится/не исчезнет
               {...register("startDate", { deps: ["endDate"] })}
             />
             <PrimaryInput
@@ -187,42 +185,12 @@ export const ExperienceFormModal = ({
             />
           </div>
 
-          {/* Описание */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label
-                htmlFor="experience-description"
-                className="block text-sm font-medium text-gray-300"
-              >
-                Описание
-              </label>
-              <span
-                className={`text-xs tabular-nums ${
-                  descriptionLength > DESCRIPTION_MAX
-                    ? "text-red-400"
-                    : "text-gray-500"
-                }`}
-              >
-                {descriptionLength}/{DESCRIPTION_MAX}
-              </span>
-            </div>
-            <textarea
-              id="experience-description"
-              {...register("description")}
-              rows={3}
-              placeholder="Что делали, какие задачи решали..."
-              className={`w-full px-4 py-2.5 bg-gray-800/50 border rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 resize-none ${
-                errors.description
-                  ? "border-red-500/60 focus:ring-red-500/40"
-                  : "border-gray-700 focus:ring-blue-500/50"
-              }`}
-            />
-            {errors.description && (
-              <p className="mt-1 text-xs text-red-400">
-                {errors.description.message}
-              </p>
-            )}
-          </div>
+          <PrimaryTextarea
+            label="Описание"
+            {...register("description")}
+            placeholder="Что делали, какие задачи решали..."
+            error={errors.description?.message}
+          />
 
           {/* Стек */}
           <div>

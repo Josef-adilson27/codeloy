@@ -10,11 +10,21 @@ import { ProfileIdentityCard } from "../shared/sidebar/ProfileIdentityCard";
 import { ProfileTechStackCard } from "../shared/sidebar/ProfileTechStackCard";
 import { AccountActionsButtons } from "./AccountActionsButtons";
 
-export const AccountSidebar = () => {
+interface AccountSidebarProps {
+  projectsCount?: number;
+  articlesCount?: number;
+  onArticlesClick?: () => void;
+}
+
+export const AccountSidebar = ({
+  projectsCount,
+  articlesCount,
+  onArticlesClick,
+}: AccountSidebarProps) => {
   const { user, projects } = useAppUserData();
   const { data: userArticlesData } = useGetArticles(
     { authorId: user.id, limit: 1 },
-    { enabled: Boolean(user?.id) },
+    { enabled: Boolean(user?.id) && articlesCount === undefined },
   );
 
   const uploadAvatar = useUploadUserAvatar();
@@ -50,10 +60,12 @@ export const AccountSidebar = () => {
     }
   };
 
-  const projectsCount =
+  const resolvedProjectsCount =
+    projectsCount ??
     user.completedProjectsCount ??
     (Array.isArray(projects) ? projects.length : 0);
-  const articlesCount = userArticlesData?.total ?? user.articlesCount ?? 0;
+  const resolvedArticlesCount =
+    articlesCount ?? userArticlesData?.total ?? user.articlesCount ?? 0;
 
   const avatarUploadSlot = (
     <>
@@ -83,12 +95,14 @@ export const AccountSidebar = () => {
     <div className="space-y-4">
       <ProfileIdentityCard
         user={user}
-        projectsCount={projectsCount}
-        articlesCount={articlesCount}
+        projectsCount={resolvedProjectsCount}
+        articlesCount={resolvedArticlesCount}
         topRightAction={<AccountActionsButtons />}
         avatarBadgeSlot={avatarUploadSlot}
         avatarPreviewUrl={previewAvatar}
-        articlesHref="/profile/articles"
+        onArticlesClick={onArticlesClick}
+        articlesHref={onArticlesClick ? undefined : "/profile/articles"}
+        showContactLinks
       />
       <ProfileTechStackCard user={user} showCompleteness />
     </div>

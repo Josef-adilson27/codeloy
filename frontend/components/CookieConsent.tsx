@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { FiX, FiCheck, FiSettings, FiShield } from "react-icons/fi";
+import { FiCheck, } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 

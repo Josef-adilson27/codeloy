@@ -19,7 +19,10 @@ export const IDEA_TECH_PRESETS = [
   "Python",
   "Docker",
 ] as const;
-
+export const IDEA_CATEGORY_OPTIONS = IDEA_CATEGORIES.map((category) => ({
+  value: category,
+  label: category,
+}));
 export const pluralizeRu = (
   count: number,
   forms: [string, string, string],

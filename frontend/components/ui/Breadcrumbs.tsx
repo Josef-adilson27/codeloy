@@ -21,6 +21,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   employer_vacancies: "Вакансии",
   vacancies_list: "Список вакансий",
   create: "Создать",
+  edit: "Редактировать",
   articles: "Статьи",
   chat: "Чат",
   ideas: "Идеи",
@@ -220,13 +221,24 @@ export const Breadcrumbs = ({
         continue;
       }
 
-      if (prevSegment === "articles" && isLast) {
+      if (
+        (prevSegment === "articles" ||
+          prevSegment === "ideas" ||
+          prevSegment === "votes") &&
+        !isKnownStaticSegment(segment)
+      ) {
+        const defaultLabel =
+          prevSegment === "articles"
+            ? "Статья"
+            : prevSegment === "ideas"
+              ? "Идея"
+              : "Заявка";
         breadcrumbs.push({
           path: segmentPath,
-          label: labels[segmentPath] || "Статья",
+          label: labels[segmentPath] || defaultLabel,
           href: segmentPath,
-          isLast: true,
-          isLink: false,
+          isLast,
+          isLink: !isLast,
         });
         continue;
       }

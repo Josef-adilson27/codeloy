@@ -1,10 +1,8 @@
 import Github from "../../../public/header_svg/github..svg";
 import Home from "../../../public/header_svg/home.svg";
 import Message from "../../../public/header_svg/message.svg";
-import Polygon from "../../../public/header_svg/polygon.svg";
 import Rating from "../../../public/header_svg/rating.svg";
 import Search from "../../../public/header_svg/search.svg";
-import Vacancy from "../../../public/header_svg/vacancy.svg";
 import Voting from "../../../public/header_svg/voting.svg";
 import Ideas from "../../../public/header_svg/ideas.svg";
 import Articles from "../../../public/header_svg/articles.svg";
@@ -43,11 +41,11 @@ export const SIDEBAR_NAV_ITEMS: SidebarNavItemConfig[] = [
     iconSrc: Message.src,
     badgeKey: "unreadMessagesCount",
   },
-  {
-    href: "/profile/ratings",
-    label: "Рейтинг",
-    iconSrc: Rating.src,
-  },
+  // {
+  //   href: "/profile/ratings",
+  //   label: "Рейтинг",
+  //   iconSrc: Rating.src,
+  // },
 
   // {
   //   href: "/profile/polygon",

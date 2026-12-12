@@ -36,6 +36,17 @@ class ArticlesApi {
     });
   };
 
+  recordView = async (
+    id: string,
+  ): Promise<{ articleId: string; viewsCount: number }> => {
+    return this.baseApi.request<{ articleId: string; viewsCount: number }>(
+      `/api/articles/${id}/view`,
+      {
+        method: "POST",
+      },
+    );
+  };
+
   createArticle = async (data: CreateArticleDto): Promise<Article> => {
     return this.baseApi.request<Article>(`/api/articles`, {
       method: "POST",

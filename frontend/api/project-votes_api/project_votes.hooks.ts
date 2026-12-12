@@ -6,7 +6,7 @@ import {
   UseQueryOptions,
 } from "@tanstack/react-query";
 import { projectVoteApi } from "./project_votes_api";
-import { GetVotingProjectsParams, VoteStats } from "./types/types";
+import { GetVotingProjectsParams, VoteStats } from "./types";
 import { projectVoteKeys } from "../react-query-keys";
 
 
@@ -19,6 +19,15 @@ export const useGetAllVotingProjects = (
     queryFn: () => projectVoteApi.getAllVotingProjects(params),
     staleTime: 30 * 1000,
     placeholderData: (prev) => prev,
+  });
+};
+
+export const useGetVotingProjectById = (id: string) => {
+  return useQuery({
+    queryKey: projectVoteKeys.detail(id),
+    queryFn: () => projectVoteApi.getVotingProjectById(id),
+    enabled: Boolean(id),
+    staleTime: 30 * 1000,
   });
 };
 
@@ -52,9 +61,25 @@ export const useUpdateVote = () => {
 
   return useMutation({
     mutationFn: projectVoteApi.updateVote,
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: projectVoteKeys.all() });
+      queryClient.invalidateQueries({
+        queryKey: projectVoteKeys.detail(variables.id),
+      });
+      queryClient.invalidateQueries({ queryKey: projectVoteKeys.projects() });
+    },
+  });
+};
+
+export const useDeleteVotingProject = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: projectVoteApi.deleteVotingProject,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.all() });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.projects() });
+      queryClient.invalidateQueries({ queryKey: projectVoteKeys.legacyStats() });
     },
   });
 };
@@ -76,8 +101,11 @@ export const useTakeProjectByTemlead = () => {
 
   return useMutation({
     mutationFn: projectVoteApi.takeProjectByTemlead,
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.all() });
+      queryClient.invalidateQueries({
+        queryKey: projectVoteKeys.detail(variables.projectId),
+      });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.projects() });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.legacyStats() });
     },
@@ -89,8 +117,11 @@ export const useLeaveProjectByTemlead = () => {
 
   return useMutation({
     mutationFn: projectVoteApi.leaveProjectByTemlead,
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.all() });
+      queryClient.invalidateQueries({
+        queryKey: projectVoteKeys.detail(variables.projectId),
+      });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.projects() });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.legacyStats() });
     },
@@ -102,8 +133,11 @@ export const useTakeProjectByInitator = () => {
 
   return useMutation({
     mutationFn: projectVoteApi.takeProjectByInitator,
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.all() });
+      queryClient.invalidateQueries({
+        queryKey: projectVoteKeys.detail(variables.projectId),
+      });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.projects() });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.legacyStats() });
     },
@@ -115,8 +149,11 @@ export const useLeaveProjectByInitator = () => {
 
   return useMutation({
     mutationFn: projectVoteApi.leaveProjectByInitator,
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.all() });
+      queryClient.invalidateQueries({
+        queryKey: projectVoteKeys.detail(variables.projectId),
+      });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.projects() });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.legacyStats() });
     },
@@ -128,8 +165,11 @@ export const useGiveVote = () => {
 
   return useMutation({
     mutationFn: projectVoteApi.giveVote,
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.all() });
+      queryClient.invalidateQueries({
+        queryKey: projectVoteKeys.detail(variables.projectId),
+      });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.projects() });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.legacyStats() });
     },
@@ -140,8 +180,11 @@ export const useRemoveVote = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: projectVoteApi.removeVote,
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.all() });
+      queryClient.invalidateQueries({
+        queryKey: projectVoteKeys.detail(variables.projectId),
+      });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.projects() });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.legacyStats() });
     },
@@ -153,19 +196,27 @@ export const useLaunchProjectFromVote = () => {
 
   return useMutation({
     mutationFn: projectVoteApi.launchProjectFromVote,
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: projectVoteKeys.all() });
+      queryClient.invalidateQueries({
+        queryKey: projectVoteKeys.detail(variables.votingProjectId),
+      });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.projects() });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.legacyStats() });
     },
   });
 };
+
 export const useRestoreProjectFromArchive = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: projectVoteApi.restoreProjectFromArchive,
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.all() });
+      queryClient.invalidateQueries({
+        queryKey: projectVoteKeys.detail(variables.projectId),
+      });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.projects() });
       queryClient.invalidateQueries({ queryKey: projectVoteKeys.legacyStats() });
     },

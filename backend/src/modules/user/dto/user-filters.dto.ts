@@ -3,15 +3,38 @@ import {
   IsOptional,
   IsString,
   IsNumber,
-  IsEnum,
   IsArray,
   Min,
   Max,
   IsIn,
 } from 'class-validator';
-import { Type } from 'class-transformer';
-import { UserLevel, UserRole } from '@prisma/client';
+import { Transform, Type } from 'class-transformer';
+import { UserRole } from '@prisma/client';
 
+export const USER_SORT_OPTIONS = ['rating', 'projects', 'experience'] as const;
+export type UserSortBy = (typeof USER_SORT_OPTIONS)[number];
+
+export const USER_LEVEL_FILTER_OPTIONS = [
+  'JUNIOR',
+  'MIDDLE',
+  'SENIOR',
+  'LEAD',
+  'ARCHTECT',
+] as const;
+export type UserLevelFilter = (typeof USER_LEVEL_FILTER_OPTIONS)[number];
+
+export const USER_SPECIALTY_OPTIONS = [
+  'ALL',
+  'FRONTEND',
+  'BACKEND',
+  'FULLSTACK',
+  'MOBILE',
+  'DEVOPS',
+  'QA',
+  'DESIGN',
+  'DATA',
+] as const;
+export type UserSpecialtyFilter = (typeof USER_SPECIALTY_OPTIONS)[number];
 
 export class UserFiltersDto {
   @IsOptional()
@@ -20,6 +43,9 @@ export class UserFiltersDto {
 
   @IsOptional()
   @IsString()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim() || undefined : value,
+  )
   search?: string;
 
   @IsOptional()
@@ -33,10 +59,22 @@ export class UserFiltersDto {
   @IsArray()
   @IsString({ each: true })
   tech?: string[];
-   
+
   @IsOptional()
   @IsIn(['DEVELOPER', 'TEAMLEAD', 'MENTOR', 'ADMIN'])
   role?: UserRole;
+
+  @IsOptional()
+  @IsIn(USER_LEVEL_FILTER_OPTIONS)
+  level?: UserLevelFilter;
+
+  @IsOptional()
+  @IsIn(USER_SORT_OPTIONS)
+  sortBy?: UserSortBy;
+
+  @IsOptional()
+  @IsIn(USER_SPECIALTY_OPTIONS)
+  specialty?: UserSpecialtyFilter;
 
   @IsOptional()
   @IsNumber()

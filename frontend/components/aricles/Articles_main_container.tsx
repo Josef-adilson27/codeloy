@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { FiBookOpen, FiPlus } from "react-icons/fi";
 import { useGetArticles } from "@/api/articles/articles.hooks";
 import type {
@@ -12,7 +13,6 @@ import { ArticlesSkeleton } from "@/components/skeletons/ArticlesSkeleton";
 import { Pagination } from "@/components/ui/Pagination";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
-import { useModal } from "@/contexts/ModalContext";
 import { useDebounce } from "@/hooks/data/useDebounce";
 import { usePagination } from "@/hooks/usePagination";
 import { ArticleCard } from "./ArticleCard";
@@ -30,7 +30,7 @@ export const ArticlesContainer = () => {
   const [onlyMine, setOnlyMine] = useState(false);
   const [onlyDrafts, setOnlyDrafts] = useState(false);
 
-  const { openModal } = useModal();
+  const router = useRouter();
 
   const { page, limit, totalPages, setTotalItems, goToPage, resetPage } =
     usePagination({ initialPage: 1, initialLimit: 8 });
@@ -51,7 +51,7 @@ export const ArticlesContainer = () => {
 
   const articles = data?.items ?? [];
   const totalItems = data?.total ?? 0;
-console.log(articles);
+
   useEffect(() => {
     if (data?.total !== undefined) {
       setTotalItems(data.total);
@@ -93,12 +93,12 @@ console.log(articles);
     setTags((prev) => (prev.includes(tag) ? prev : [...prev, tag]));
   };
 
-  const openCreateModal = () => {
-    openModal("articleFormModal", { editingArticle: null });
+  const openCreatePage = () => {
+    router.push("/profile/articles/create");
   };
 
-  const openEditModal = (article: Article) => {
-    openModal("articleFormModal", { editingArticle: article });
+  const openEditPage = (article: Article) => {
+    router.push(`/profile/articles/${article.id}/edit`);
   };
 
   return (
@@ -124,7 +124,7 @@ console.log(articles);
         </div>
 
         <PrimaryButton
-          onClick={openCreateModal}
+          onClick={openCreatePage}
           className="whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           <FiPlus className="w-4 h-4" />
@@ -199,7 +199,7 @@ console.log(articles);
               Сбросить фильтры
             </button>
           ) : (
-            <PrimaryButton onClick={openCreateModal} className="mx-auto">
+            <PrimaryButton onClick={openCreatePage} className="mx-auto">
               <FiPlus className="w-4 h-4" />
               <span>Написать первую статью</span>
             </PrimaryButton>
@@ -211,7 +211,7 @@ console.log(articles);
             <ArticleCard
               key={article.id}
               article={article}
-              onEdit={openEditModal}
+              onEdit={openEditPage}
               selectedTags={tags}
               onTagClick={toggleTag}
             />

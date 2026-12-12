@@ -8,6 +8,7 @@ import {
 import { ModalPropsMap } from "@/contexts/ModalContext";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import ModalWrapper from "./ModalWrapper";
+import { PrimaryTextarea } from "../ui/PrimaryTextarea";
 
 type Props = ModalPropsMap["kickOut"] & { onClose: () => void };
 
@@ -48,15 +49,14 @@ export const KickOutProjectModal = ({ memberId, onClose }: Props) => {
       onClose={onClose}
     >
       <div className=" flex flex-col gap-5 rl mw-full  ">
+        <PrimaryTextarea
+          title="причина остановки"
+          placeholder="Укажите причину приостановки проекта..."
+          value={kickOutReason}
+          onChange={(e) => setkickOutReason(e.target.value)}
+          
+        />
         <>
-          <textarea
-            title="причина остановки"
-            placeholder="Укажите причину приостановки проекта..."
-            value={kickOutReason}
-            onChange={(e) => setkickOutReason(e.target.value)}
-            className=" rounded-lg p-3 text-white placeholder:text-gray-500 border border-gray-700 focus:outline-none focus:border-blue-500 resize-none"
-            rows={4}
-          />
           <small>
             При окончании проекта вы поставите оценку уже сделаной пользователем
             работе.

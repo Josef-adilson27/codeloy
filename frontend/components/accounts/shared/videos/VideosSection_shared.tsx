@@ -22,10 +22,9 @@ import { VideoPlayerModal_shared } from "./VideoPlayerModal_shared";
 import type { VideoFilterValue } from "./constants";
 import { countByType, formatViews } from "./utils";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
-import { ProfileErrorState } from "../layout/ProfileErrorState";
+import { FiAlertCircle, FiRefreshCw } from "react-icons/fi";
 
-
-//  если user не передан то берется текущий  user 
+//  если user не передан то берется текущий  user
 export const VideosSection_shared = ({ user }: { user?: User }) => {
   const { user: currentUser } = useAppUserData();
 
@@ -35,9 +34,9 @@ export const VideosSection_shared = ({ user }: { user?: User }) => {
     data: videos = [],
     error,
     isLoading,
+    refetch,
   } = useGetUserVideos(user?.id ?? currentUser.id);
 
-  const deleteVideo = useDeleteUserVideo();
   const updateVideo = useUpdateUserVideo();
   const { openModal } = useModal();
 
@@ -45,8 +44,6 @@ export const VideosSection_shared = ({ user }: { user?: User }) => {
   const [activeVideo, setActiveVideo] = useState<YouTubeVideoResponse | null>(
     null,
   );
-  const [pendingDelete, setPendingDelete] =
-    useState<YouTubeVideoResponse | null>(null);
 
   const counts = useMemo(() => countByType(videos), [videos]);
 
@@ -91,14 +88,10 @@ export const VideosSection_shared = ({ user }: { user?: User }) => {
     }
   };
 
-  const confirmDelete = async () => {
-    if (!pendingDelete) return;
-    try {
-      await deleteVideo.mutateAsync(pendingDelete.id);
-      setPendingDelete(null);
-    } catch {
-      // ошибка показана тостом внутри хука
-    }
+  const openDeleteModal = (videoId: string) => {
+    openModal("youTubeVideoDeleteModal", {
+      videoId,
+    });
   };
 
   const headerAction = isOwner ? (
@@ -124,6 +117,32 @@ export const VideosSection_shared = ({ user }: { user?: User }) => {
         {" "}
         {isLoading ? (
           <SkeletonFactory type="account.videos" />
+        ) : error ? (
+          <div className="border border-dashed border-gray-800 bg-gray-900/30 rounded-xl  w-full flex flex-col items-center justify-center gap-4 p-8 text-center">
+            {/* Иконка */}
+            <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center">
+              <FiAlertCircle className="w-6 h-6 text-red-400" />
+            </div>
+
+            {/* Текст */}
+            <div className="space-y-1">
+              <p className="text-base font-medium text-white">
+                Не удалось загрузить данные
+              </p>
+              <p className="text-sm text-gray-400">
+                Проверьте подключение и попробуйте снова
+              </p>
+            </div>
+
+            {/* Кнопка */}
+            <button
+              onClick={() => refetch()}
+              className="px-5 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 text-sm font-medium rounded-lg transition flex items-center gap-2"
+            >
+              <FiRefreshCw className="w-4 h-4" />
+              Повторить
+            </button>
+          </div>
         ) : videos.length === 0 ? (
           <ProfileEmptyState
             icon={FaVideo}
@@ -163,7 +182,9 @@ export const VideosSection_shared = ({ user }: { user?: User }) => {
                   video={video}
                   isOwner={isOwner}
                   onEdit={isOwner ? openEdit : undefined}
-                  onDelete={isOwner ? setPendingDelete : undefined}
+                  onDelete={
+                    isOwner ? () => openDeleteModal(video.id) : undefined
+                  }
                   onToggleVisibility={
                     isOwner ? handleToggleVisibility : undefined
                   }
@@ -179,36 +200,6 @@ export const VideosSection_shared = ({ user }: { user?: User }) => {
           video={activeVideo}
           onClose={() => setActiveVideo(null)}
         />
-      )}
-
-      {pendingDelete && (
-        <ModalWrapper
-          title="Удалить видео?"
-          desc={`«${pendingDelete.title}» исчезнет из вашего профиля. Само видео на YouTube останется на месте.`}
-          onClose={() => !deleteVideo.isPending && setPendingDelete(null)}
-        >
-          <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
-            <PrimaryButton
-              type="button"
-              variant="gray_800"
-              className="w-full sm:flex-1"
-              onClick={() => setPendingDelete(null)}
-              disabled={deleteVideo.isPending}
-            >
-              Отмена
-            </PrimaryButton>
-            <PrimaryButton
-              type="button"
-              variant="danger"
-              className="w-full sm:flex-1"
-              onClick={confirmDelete}
-              disabled={deleteVideo.isPending}
-              loading={deleteVideo.isPending}
-            >
-              Удалить
-            </PrimaryButton>
-          </div>
-        </ModalWrapper>
       )}
     </div>
   );
