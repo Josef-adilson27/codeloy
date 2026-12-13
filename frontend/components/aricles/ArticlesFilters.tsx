@@ -12,8 +12,8 @@ import {
   FiX,
 } from "react-icons/fi";
 import type { ArticleSortField, ArticleSortOrder } from "@/api/articles/types";
-import ComboBox from "@/components/ui/inputs/ComboBox";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
+import ComboBox from "@/components/ui/selects/ComboBox";
+import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { ARTICLE_CATEGORIES, ARTICLE_TAG_PRESETS } from "./constants";
 
 const ARTICLE_CATEGORY_OPTIONS = [
@@ -101,69 +101,40 @@ export const ArticlesFilters = ({
   return (
     <div className="bg-[var(--card-primary)] border border-[var(--border-card)] rounded-2xl p-4 space-y-3">
       {/* Row 1: Search, Category, Sort */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-        <div className="relative lg:col-span-6">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none z-10" />
-          <PrimaryInput
-            type="text"
-            value={searchInput}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Поиск по заголовку, анонсу или тексту статьи..."
-            aria-label="Поиск по статьям"
-            className="w-full bg-black/30 border border-white/10 rounded-xl pl-9 pr-14 py-2 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500/60 transition"
-          />
-          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 z-10">
-            {searchInput !== debouncedSearch && (
-              <FiLoader className="w-4 h-4 text-gray-500 animate-spin" />
-            )}
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => onSearchChange("")}
-                aria-label="Очистить поиск"
-                className="w-6 h-6 flex items-center justify-center rounded-md text-gray-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
-              >
-                <FiX className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
+      <div className=" flex gap-2">
+        <PrimaryInput
+          label=""
+          type="text"
+            startIcon={<FiSearch className="w-4 h-4" />}
+          value={searchInput}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Поиск по заголовку, анонсу или тексту статьи..."
+          aria-label="Поиск по статьям"
+          className="w-100"
+        />
 
         <ComboBox
+          label=""
           data={ARTICLE_CATEGORY_OPTIONS}
           value={{ category }}
           onChange={(patch) => onCategoryChange(patch.category ?? "")}
           fieldName="category"
           placeholder="Все категории"
-          className="lg:col-span-3"
+          className="flex-1"
         />
 
-        <div className="flex items-center gap-2 lg:col-span-3">
-          <ComboBox
-            data={ARTICLE_SORT_OPTIONS}
-            value={{ sortBy }}
-            onChange={(patch) => {
-              if (patch.sortBy) onSortByChange(patch.sortBy);
-            }}
-            fieldName="sortBy"
-            placeholder="Сортировка"
-            className="flex-1 min-w-0"
-          />
+        <ComboBox
+          label=""
+          data={ARTICLE_SORT_OPTIONS}
+          value={{ sortBy }}
+          onChange={(patch) => {
+            if (patch.sortBy) onSortByChange(patch.sortBy);
+          }}
+          fieldName="sortBy"
+          placeholder="Сортировка"
+          className="flex-1"
+        />
 
-          <button
-            type="button"
-            onClick={onSortOrderToggle}
-            title={sortOrder === "asc" ? "По возрастанию" : "По убыванию"}
-            aria-label="Переключить направление сортировки"
-            className="px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-gray-300 hover:text-white hover:bg-white/[0.06] transition cursor-pointer shrink-0"
-          >
-            {sortOrder === "asc" ? (
-              <FiArrowUp className="w-4 h-4" />
-            ) : (
-              <FiArrowDown className="w-4 h-4" />
-            )}
-          </button>
-        </div>
       </div>
 
       {/* Row 2: Quick Toggle Filters */}

@@ -7,7 +7,7 @@ import { FiCheck, FiEdit2, FiUser, FiX } from "react-icons/fi";
 import { toast } from "sonner";
 import { useUpdateUserProfile } from "@/api/user/user.hooks";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
+import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
   ProfileFormValues,
@@ -16,8 +16,8 @@ import {
 import { ProfileSection } from "../shared/layout/ProfileSection";
 import { ProfileAboutView } from "../shared/sections/ProfileAboutView";
 import { formatListDisplay } from "../shared/utils";
-import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
-import ComboBox from "@/components/ui/inputs/ComboBox";
+import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
+import ComboBox from "@/components/ui/selects/ComboBox";
 import { SPECIALIZATION_PRESETS } from "@/constants/areas";
 
 const LEVEL_OPTIONS: { value: string; label: string }[] = [
@@ -50,6 +50,7 @@ const toDefaults = (
 });
 
 export const AccountAboutSection = () => {
+  
   const { user } = useAppUserData();
   const [isEditing, setIsEditing] = useState(false);
   const updateUserProfile = useUpdateUserProfile();

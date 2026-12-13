@@ -1,39 +1,31 @@
 // components/filters/FilterActions.tsx
 import { memo } from 'react';
 import { FiSearch } from 'react-icons/fi';
-import { MdOutlineClose } from 'react-icons/md';
 import { PrimaryButton } from '../ui/PrimaryButton';
-
 
 interface FilterActionsProps {
   onApply: () => void;
-  onClear: () => void;
+  onClear?: () => void;
   isLoading: boolean;
-  hasActiveFilters: boolean;
+  hasActiveFilters?: boolean;
 }
 
 export const FilterActions = memo(({ 
   onApply, 
-  onClear, 
   isLoading,
-  hasActiveFilters 
 }: FilterActionsProps) => {
   return (
-    <div className="flex flex-wrap gap-2 pt-2">
+    <div className="pt-4 border-t border-white/[0.08]">
       <PrimaryButton
         onClick={onApply}
         loading={isLoading}
         variant="primary"
-        className="flex-1"
+        size="lg"
+        fullWidth
+        className="rounded-xl text-sm font-semibold"
       >
-        <FiSearch className="w-4 h-4" /> Найти
-      </PrimaryButton>
-      <PrimaryButton
-        onClick={onClear}
-        variant="gray_800"
-        disabled={!hasActiveFilters}
-      >
-        <MdOutlineClose className="w-4 h-4" /> Сбросить
+        <FiSearch className="w-4 h-4 shrink-0" />
+        <span>Найти</span>
       </PrimaryButton>
     </div>
   );

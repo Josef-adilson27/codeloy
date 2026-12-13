@@ -35,6 +35,11 @@ const EMPTY_PROJECTS_FILTERS: GetFilteredProjects = {
   projectStatus: undefined,
 };
 
+const ADMIN_USERS_FILTERS: GetFilteredUsers = {
+  role: "ADMIN",
+  sortBy: "rating",
+};
+
 export const SearchMainContainer = () => {
   const [activeTab, setActiveTab] = useState<"users" | "projects">("users");
 
@@ -71,6 +76,13 @@ export const SearchMainContainer = () => {
     isFetching: isUsersFetching,
     error: usersError,
   } = useGetUsersByFilters(activeTab, usersFilters, usersPage, usersLimit);
+
+  const {
+    data: adminsData,
+    isLoading: isAdminsLoading,
+  } = useGetUsersByFilters(activeTab, ADMIN_USERS_FILTERS, 1, 50, {
+    enabled: activeTab === "users",
+  });
 
   const {
     data: projectsData,
@@ -116,6 +128,7 @@ export const SearchMainContainer = () => {
   const error = isUsersActive ? usersError : projectsError;
 
   const users = usersData?.users || [];
+  const admins = adminsData?.users || [];
   const projects = projectsData?.projects || [];
 
   const handleTabChange = useCallback((tab: "users" | "projects") => {
@@ -156,33 +169,33 @@ export const SearchMainContainer = () => {
   }
 
   return (
-    <div className="w-full  mx-auto ">
+    <div className="w-full mx-auto pb-8">
       {/* Заголовок */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white">Поиск и рейтинг</h1>
-        <p className="text-gray-500 mt-1">
+      <div className="mb-5">
+        <h1 className="text-2xl sm:text-3xl font-bold text-white">Поиск и рейтинг</h1>
+        <p className="text-sm sm:text-base text-gray-400 mt-1">
           Рейтинг разработчиков, поиск специалистов и проектов для совместной работы
         </p>
       </div>
-      <div className="py-3">
+      <div className="pb-3 md:hidden">
         <BackButton onlyMobile />
       </div>
-      {/* Основной контент */}
-      <div className="flex flex-col xl:flex-row gap-6">
-        
-        {/* Левая колонка: Табы + Фильтры */}
-        <div className="xl:w-[380px] flex-shrink-0">
+
+      {/* Основной контент: Табы и фильтры сверху, результаты ниже */}
+      <div className="flex flex-col gap-6">
+        {/* Верхняя панель: Табы + Фильтры */}
+        <div className="w-full space-y-4">
           {/* Табы */}
-          <div className="flex gap-1 w-full card-primary p-1 w-fit mb-4">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 w-full sm:w-fit">
             <PrimaryButton
               onClick={() => handleTabChange("users")}
-              variant={isUsersActive ? "primary" : "transparent"}
-              className="flex items-center gap-2 flex-1"
+              variant={isUsersActive ? "primary" : "gray_800"}
+              className="flex items-center justify-center gap-2 !w-full sm:!w-auto rounded-xl whitespace-nowrap"
             >
-              <FiUsers className="w-4 h-4" />
-              Пользователи
+              <FiUsers className="w-4 h-4 shrink-0" />
+              <span>Пользователи</span>
               {usersData?.total !== undefined && (
-                <span className="ml-1 px-1.5 py-0.5 text-xs bg-white/20 rounded-full tabular-nums">
+                <span className="ml-1 px-1.5 py-0.5 text-xs bg-white/20 rounded-md tabular-nums">
                   {usersData.total}
                 </span>
               )}
@@ -190,21 +203,21 @@ export const SearchMainContainer = () => {
 
             <PrimaryButton
               onClick={() => handleTabChange("projects")}
-              variant={isProjectsActive ? "primary" : "transparent"}
-              className="flex items-center gap-2  flex-1"
+              variant={isProjectsActive ? "primary" : "gray_800"}
+              className="flex items-center justify-center gap-2 !w-full sm:!w-auto rounded-xl whitespace-nowrap"
             >
-              <LuFolderGit className="w-4 h-4" />
-              Проекты
+              <LuFolderGit className="w-4 h-4 shrink-0" />
+              <span>Проекты</span>
               {projectsData?.total !== undefined && (
-                <span className="ml-1 px-1.5 py-0.5 text-xs bg-white/20 rounded-full tabular-nums">
+                <span className="ml-1 px-1.5 py-0.5 text-xs bg-white/20 rounded-md tabular-nums">
                   {projectsData.total}
                 </span>
               )}
             </PrimaryButton>
           </div>
 
-          {/* Фильтры */}
-          <div className="card-primary rounded-xl p-4">
+          {/* Фильтры сверху */}
+          <div className="card-primary rounded-2xl p-4 sm:p-6">
             {isUsersActive ? (
               <UserSearchFilters
                 userFilters={usersFilters}
@@ -226,10 +239,14 @@ export const SearchMainContainer = () => {
             )}
           </div>
         </div>
-        <div className="flex-1">
+
+        {/* Результаты поиска */}
+        <div className="w-full min-w-0">
           {isUsersActive ? (
             <UsersSearchingList
               users={users}
+              admins={admins}
+              isAdminsLoading={isAdminsLoading}
               total={usersData?.total}
               isFetching={isFetching}
               clearAllFilters={clearUsersFilters}

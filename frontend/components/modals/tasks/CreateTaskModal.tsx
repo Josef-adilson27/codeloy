@@ -1,31 +1,43 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+
+
+"use client";
+
+import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner"; // или ваша библиотека уведомлений
-import { LuListChecks } from "react-icons/lu";
-import { MdOutlineClose } from "react-icons/md";
-import { FiFile, FiFlag, FiSearch, FiUser, FiX } from "react-icons/fi";
+import { toast } from "sonner";
+import {
+  FiCalendar,
+  FiCompass,
+  FiFile,
+  FiFlag,
+  FiLayers,
+} from "react-icons/fi";
 import { FaPlusCircle } from "react-icons/fa";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
   TASK_AREA_OPTIONS,
   TASK_STATUS_OPTIONS,
+  TaskArea,
   TaskPriority,
 } from "@/api/taskboard/types";
 import {
   projectTaskCreateSchema,
-  TaskFormData,
+  TaskFormDataValues,
+
 } from "@/schemas/projectTaskCreate.schema";
 import { useCreateTask } from "@/api/taskboard/taskboard.hooks";
 import { PrimaryButton } from "../../ui/PrimaryButton";
-import { PrimaryInput } from "../../ui/PrimaryInput";
 
-import { PrimaryTextarea } from "../../ui/PrimaryTextarea";
 import { ModalPropsMap } from "@/contexts/ModalContext";
-
 import ModalWrapper from "../ModalWrapper";
-import { PrimarySelectInput } from "@/components/ui/inputs/PrimarySelectInput";
 import { AssigneeSelect } from "@/components/common/AssigneeSelect";
+
+import { AreaIcon } from "@/components/ui/areas/AreaIcon";
+import { UniversalSelectOption } from "@/components/ui/selects/PrimarySearchSelect";
+import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
+import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
+import ComboBox from "@/components/ui/selects/ComboBox";
 
 const PRIORITIES: {
   value: TaskPriority;
@@ -38,44 +50,59 @@ const PRIORITIES: {
     value: "LOW",
     label: "Низкий",
     color: "text-blue-400",
-    bg: "bg-blue-500/10",
-    border: "border-blue-500/30",
+    bg: "bg-blue-500/15",
+    border: "border-blue-500/40",
   },
   {
-    value: "MEDIUM" as TaskPriority,
+    value: "MEDIUM",
     label: "Средний",
     color: "text-yellow-400",
-    bg: "bg-yellow-500/10",
-    border: "border-yellow-500/30",
+    bg: "bg-yellow-500/15",
+    border: "border-yellow-500/40",
   },
   {
-    value: "HIGH" as TaskPriority,
+    value: "HIGH",
     label: "Высокий",
     color: "text-orange-400",
-    bg: "bg-orange-500/10",
-    border: "border-orange-500/30",
+    bg: "bg-orange-500/15",
+    border: "border-orange-500/40",
   },
   {
-    value: "URGENT" as TaskPriority,
+    value: "URGENT",
     label: "Срочный",
     color: "text-red-400",
-    bg: "bg-red-500/10",
-    border: "border-red-500/30",
+    bg: "bg-red-500/15",
+    border: "border-red-500/40",
   },
 ];
 
 type Props = ModalPropsMap["createTask"] & { onClose: () => void };
 
-const TASK_AREA_OPTIONS_WITHOUT_ALL = TASK_AREA_OPTIONS.filter(
-  (option) => !["ALL"].includes(option.value),
-);
+const TASK_AREA_SELECT_OPTIONS: UniversalSelectOption[] = TASK_AREA_OPTIONS.filter(
+  (option) => option.value !== "ALL",
+).map((option) => ({
+  value: option.value,
+  label: option.label,
+  icon: <AreaIcon area={option.value} size={14} />,
+}));
 
-export const TASK_STATUS_OPTIONS_BACKLOG_TODO = TASK_STATUS_OPTIONS.filter(
-  (option) => ["BACKLOG", "TODO"].includes(option.value),
-);
+const TASK_STATUS_SELECT_OPTIONS: UniversalSelectOption[] =
 
-export const CreateTaskModal = ({ onClose }: Props) => {
+  TASK_STATUS_OPTIONS.filter((option) =>
+    ["BACKLOG", "TODO"].includes(option.value),
+  ).map((option) => ({
+    value: option.value,
+    label: option.label,
+  }));
+
+export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
   const { activeProject } = useAppUserData();
+
+  const initialArea = TASK_AREA_SELECT_OPTIONS.some(
+    (opt) => opt.value === defaultArea,
+  )
+    ? (defaultArea as TaskArea)
+    : (TASK_AREA_SELECT_OPTIONS[0].value as TaskArea);
 
   const {
     register,
@@ -85,140 +112,182 @@ export const CreateTaskModal = ({ onClose }: Props) => {
     control,
     reset,
     formState: { errors },
-  } = useForm<TaskFormData>({
+  } = useForm<TaskFormDataValues>({
     resolver: zodResolver(projectTaskCreateSchema),
     defaultValues: {
       priority: "MEDIUM",
+      status: "TODO",
+      area: initialArea,
     },
   });
 
-  useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      toast.error("Пожалуйста, исправьте ошибки в форме");
-    }
-  }, [errors]);
-
   const createTask = useCreateTask(activeProject?.id ?? "");
+  const isSubmitting = createTask.isPending;
   const priorityValue = watch("priority");
 
-  const handleFormSubmit = async (data: TaskFormData) => {
-    try {
-      await createTask.mutateAsync({
-        ...data,
-        assigneeId: data.assigneeId ?? null,
-      });
-      reset();
-      onClose();
-    } catch (error) {
-      console.error(error);
-    }
+  const handleFormSubmit = async (data: TaskFormDataValues) => {
+    await createTask.mutateAsync({
+      ...data,
+      assigneeId: data.assigneeId ?? null,
+    });
+    reset();
+    onClose();
+  };
+
+  const handleInvalid = () => {
+    toast.error("Пожалуйста, исправьте ошибки в форме");
   };
 
   return (
-    <ModalWrapper title="Создание задачи" icon={FiFile} onClose={onClose}>
-      <div className="w-full max-w-5xl">
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="flex flex-col justify-between gap-3">
-              <PrimaryInput
-                label="Название задачи"
-                placeholder="Введите название задачи..."
-                error={errors.title?.message}
-                {...register("title")}
-              />
-
-              <PrimaryTextarea
-                label="Описание"
-                placeholder="Опишите задачу подробнее..."
-                error={errors.description?.message}
-                className="h-full min-h-[160px]"
-                {...register("description")}
-              />
-            </div>
-
-            {/* Правая колонка */}
-            <div className="space-y-5">
-              {/* Приоритет */}
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
-                  <FiFlag className="w-4 h-4" />
-                  Приоритет
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {PRIORITIES.map((priority) => (
-                    <button
-                      key={priority.value}
-                      type="button"
-                      onClick={() => setValue("priority", priority.value)}
-                      className={`
-                        px-3 py-2 rounded-lg text-sm font-medium transition-all
-                        ${
-                          priorityValue === priority.value
-                            ? `${priority.bg} ${priority.color} border${priority.border}`
-                            : "bg-gray-800/50 text-gray-400 hover:bg-gray-800 border border-transparent"
-                        }
-                      `}
-                    >
-                      {priority.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <PrimarySelectInput
-                label="Область задачи"
-                options={TASK_AREA_OPTIONS_WITHOUT_ALL}
-                {...register("area")}
-              />
-
-              <PrimarySelectInput
-                label="Статус задачи"
-                options={TASK_STATUS_OPTIONS_BACKLOG_TODO}
-                {...register("status")}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5 pt-5 border-t border-gray-800/50">
-            <Controller
-              name="assigneeId"
-              control={control}
-              render={({ field }) => (
-                <AssigneeSelect
-                  participants={activeProject?.participants}
-                  value={field.value ?? null}
-                  onChange={field.onChange}
-                  error={errors.assigneeId?.message}
-                />
-              )}
-            />
-
+    <ModalWrapper
+      title="Создание задачи"
+      desc="Опишите задачу, выберите приоритет, область и исполнителя"
+      icon={FiFile}
+      size="xl"
+      disableClose={isSubmitting}
+      onClose={onClose}
+    >
+      <form
+        onSubmit={handleSubmit(handleFormSubmit, handleInvalid)}
+        className="space-y-5"
+        noValidate
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="flex flex-col gap-4">
             <PrimaryInput
-              label="Срок выполнения"
-              type="date"
-              error={errors.dueDate?.message}
-              {...register("dueDate")}
+              label="Название задачи *"
+              placeholder="Введите название задачи..."
+              disabled={isSubmitting}
+              error={errors.title?.message}
+              {...register("title")}
+            />
+
+            <PrimaryTextarea
+              label="Описание *"
+              placeholder="Опишите задачу подробнее..."
+              disabled={isSubmitting}
+              error={errors.description?.message}
+              rows={6}
+              className="min-h-[150px]"
+              {...register("description")}
             />
           </div>
 
-          {/* Кнопки действий */}
-          <div className="flex gap-3 mt-6 pt-5 border-t border-gray-800/50">
-            <PrimaryButton
-              variant="gray_800"
-              className="flex-1"
-              type="button"
-              onClick={onClose}
-            >
-              Отмена
-            </PrimaryButton>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium text-gray-300 mb-1.5 pl-0.5 flex items-center gap-1.5">
+                <FiFlag className="w-4 h-4 text-gray-400" />
+                <span>Приоритет</span>
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {PRIORITIES.map((priority) => (
+                  <button
+                    key={priority.value}
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() =>
+                      setValue("priority", priority.value, {
+                        shouldValidate: true,
+                      })
+                    }
+                    className={`min-h-[42px] px-3 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer disabled:opacity-50 ${
+                      priorityValue === priority.value
+                        ? `${priority.bg} ${priority.color} ${priority.border}`
+                        : "bg-gray-800/50 text-gray-400 hover:bg-gray-800 hover:text-gray-200 border-gray-700/60"
+                    }`}
+                  >
+                    {priority.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <PrimaryButton variant="primary" className="flex-1" type="submit">
-              <FaPlusCircle className="w-4 h-4" />
-              Создать задачу
-            </PrimaryButton>
+             <ComboBox
+                data={TASK_AREA_SELECT_OPTIONS}
+                value={watch()}
+                onChange={(partial) => {
+                  setValue("area", partial.area as TaskFormDataValues["area"], {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
+                }}
+                fieldName="area"
+                placeholder="Сортировка"
+                className="flex-1"
+              />
+              <ComboBox
+                data={TASK_STATUS_SELECT_OPTIONS}
+                value={watch()}
+                onChange={(partial) => {
+                  setValue(
+                    "status",
+                    partial.area as TaskFormDataValues["status"],
+                    {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    },
+                  );
+                }}
+                fieldName="status"
+                placeholder="Сортировка"
+                className="flex-1"
+              />
+
           </div>
-        </form>
-      </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-gray-800/70">
+          <Controller
+            name="assigneeId"
+            control={control}
+            render={({ field }) => (
+              <AssigneeSelect
+                participants={activeProject?.participants}
+                value={field.value ?? null}
+                onChange={field.onChange}
+                error={errors.assigneeId?.message}
+              />
+            )}
+          />
+
+          <PrimaryInput
+            label="Срок выполнения"
+            labelIcon={<FiCalendar className="w-4 h-4" />}
+            type="date"
+            disabled={isSubmitting}
+            error={errors.dueDate?.message}
+            {...register("dueDate")}
+          />
+        </div>
+
+        <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-4 border-t border-gray-800/70">
+          <PrimaryButton
+            variant="gray_800"
+            fullWidth
+            type="button"
+            disabled={isSubmitting}
+            onClick={onClose}
+          >
+            Отмена
+          </PrimaryButton>
+
+          <PrimaryButton
+            variant="primary"
+            fullWidth
+            type="submit"
+            disabled={isSubmitting}
+            loading={isSubmitting}
+          >
+            <FaPlusCircle className="w-4 h-4 shrink-0" />
+            <span>Создать задачу</span>
+          </PrimaryButton>
+        </div>
+      </form>
     </ModalWrapper>
   );
 };
+
+
+
+
+

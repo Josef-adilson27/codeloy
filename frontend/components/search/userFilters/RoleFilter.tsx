@@ -27,10 +27,11 @@ const RoleButton = memo(({
     <button
       type="button"
       onClick={() => onSelect(role.value)}
-      className={`px-3 py-1.5 text-xs rounded-lg transition ${
+      aria-pressed={selected}
+      className={`px-3 py-1.5 min-h-[36px] text-xs font-medium rounded-lg transition cursor-pointer whitespace-nowrap ${
         selected
-          ? "bg-blue-600 text-white"
-          : "bg-gray-800/50 text-gray-400 hover:bg-gray-700/50"
+          ? "bg-blue-600 text-white shadow-sm shadow-blue-600/25"
+          : "bg-gray-800/60 text-gray-300 border border-white/[0.06] hover:bg-gray-700/60 hover:text-white"
       }`}
     >
       {role.label}
@@ -48,21 +49,32 @@ export const RoleFilter = memo(({
 }: RoleFilterProps) => {
   
   const handleSelect = useCallback((value: string) => {
+    if (value === "ALL") {
+      onChange(undefined);
+      return;
+    }
     onChange(selectedValue === value ? undefined : value);
   }, [selectedValue, onChange]);
 
   return (
     <div>
-      <label className="block text-sm text-gray-400 mb-2">{label}</label>
+      <label className="block text-sm font-medium text-gray-300 mb-2">{label}</label>
       <div className="flex flex-wrap gap-2">
-        {options.map((role) => (
-          <RoleButton
-            key={role.value}
-            role={role}
-            selected={selectedValue === role.value}
-            onSelect={handleSelect}
-          />
-        ))}
+        {options.map((role) => {
+          const isSelected =
+            role.value === "ALL"
+              ? !selectedValue || selectedValue === "ALL"
+              : selectedValue === role.value;
+
+          return (
+            <RoleButton
+              key={role.value}
+              role={role}
+              selected={isSelected}
+              onSelect={handleSelect}
+            />
+          );
+        })}
       </div>
     </div>
   );

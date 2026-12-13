@@ -5,7 +5,7 @@ import { CommandChatSearchUser } from "@/api/comand-chat_api/types";
 import { useClickOutside } from "@/hooks/dom/useClickOutside";
 import { useRef, useState } from "react";
 import { FiUserPlus, FiX } from "react-icons/fi";
-import { UserSearchSelect } from "../../UserSearchSelect";
+import { MultipleUserSearchSelect } from "../../selects/MultipleUserSearchSelect";
 
 
 interface InviteCommandMembersModalProps {
@@ -78,7 +78,7 @@ export const InviteCommandMembersModal = ({
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <UserSearchSelect
+          <MultipleUserSearchSelect
             groupId={groupId}
             selectedUsers={selectedUsers}
             onChange={setSelectedUsers}

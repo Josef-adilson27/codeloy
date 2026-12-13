@@ -17,13 +17,14 @@ import IdeasSection from "../shared/ideas/IdeasSection";
 import { ArticlesSection } from "../shared/articles/ArticlesSection";
 import { ProfileShell } from "../shared/layout/ProfileShell";
 import { ProfileTabItem } from "../shared/layout/ProfileTabsNav";
-import { ProfileProjectsSection } from "../shared/projects/UserPersonalProjects";
+
 import { VideosSection_shared } from "../shared/videos/VideosSection_shared";
 import { AccountAboutSection } from "./AccountAboutSection";
 import { AccountEducationSection } from "./AccountEducationSection";
 import { AccountExperiencesSection } from "./AccountExperiencesSection";
 import { AccountPhotosSection } from "./AccountPhotosSection";
 import { AccountSidebar } from "./AccountSidebar";
+import { ProfileProjectsSection } from "../shared/projects/UserPersonalProjects";
 
 type AccountTabId =
   | "main"

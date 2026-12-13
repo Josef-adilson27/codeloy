@@ -50,7 +50,7 @@ export const PhotoGallerySection = ({
         {isLoading ? (
           <SkeletonFactory type="account.photos" />
         ) : errorMessage ? (
-          <ProfileErrorState message={errorMessage} onRetry={onRetry} />
+          <ProfileErrorState onRetry={onRetry} />
         ) : photos.length === 0 && !uploadSlot ? (
           <ProfileEmptyState
             icon={FiImage}

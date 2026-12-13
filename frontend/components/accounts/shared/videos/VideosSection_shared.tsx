@@ -23,6 +23,7 @@ import type { VideoFilterValue } from "./constants";
 import { countByType, formatViews } from "./utils";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { FiAlertCircle, FiRefreshCw } from "react-icons/fi";
+import { ProfileErrorState } from "../layout/ProfileErrorState";
 
 //  если user не передан то берется текущий  user
 export const VideosSection_shared = ({ user }: { user?: User }) => {
@@ -118,31 +119,7 @@ export const VideosSection_shared = ({ user }: { user?: User }) => {
         {isLoading ? (
           <SkeletonFactory type="account.videos" />
         ) : error ? (
-          <div className="border border-dashed border-gray-800 bg-gray-900/30 rounded-xl  w-full flex flex-col items-center justify-center gap-4 p-8 text-center">
-            {/* Иконка */}
-            <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center">
-              <FiAlertCircle className="w-6 h-6 text-red-400" />
-            </div>
-
-            {/* Текст */}
-            <div className="space-y-1">
-              <p className="text-base font-medium text-white">
-                Не удалось загрузить данные
-              </p>
-              <p className="text-sm text-gray-400">
-                Проверьте подключение и попробуйте снова
-              </p>
-            </div>
-
-            {/* Кнопка */}
-            <button
-              onClick={() => refetch()}
-              className="px-5 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 text-sm font-medium rounded-lg transition flex items-center gap-2"
-            >
-              <FiRefreshCw className="w-4 h-4" />
-              Повторить
-            </button>
-          </div>
+          <ProfileErrorState onRetry={refetch} />
         ) : videos.length === 0 ? (
           <ProfileEmptyState
             icon={FaVideo}

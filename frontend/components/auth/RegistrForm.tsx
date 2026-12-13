@@ -1,7 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { PrimaryInput } from "../ui/PrimaryInput";
+import { PrimaryInput } from "../ui/inputs/PrimaryInput";
 import { v4 as uuidv4 } from "uuid";
 
 import { registerSchema, RegisterFormData } from "@/schemas/register.schema";

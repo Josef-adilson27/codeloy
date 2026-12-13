@@ -9,7 +9,7 @@ import { z } from "zod";
 import { useLaunchProjectFromVote } from "@/api/project-votes_api/project_votes.hooks";
 import type { VotingProject } from "@/api/project-votes_api/types";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
+import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import ModalWrapper from "../ModalWrapper";
 import Link from "next/link";

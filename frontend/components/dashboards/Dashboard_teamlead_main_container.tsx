@@ -17,7 +17,7 @@ import { CopyLinkButton } from "./CopyLinkButton";
 import { useModal } from "@/contexts/ModalContext";
 import { TaskHistoryListContainer } from "../task_board/TaskHistoryListContainer";
 import ProjectOverview from "./ProjectOverview";
-import ComboBox from "../ui/inputs/ComboBox";
+import ComboBox from "../ui/selects/ComboBox";
 
 
 export function DashboardTeamleadMainContainer() {

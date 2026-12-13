@@ -2,8 +2,9 @@
 
 import { UserRole } from "@/api/auth/types";
 import { useGetUserByName } from "@/api/user/user.hooks";
+import { useClickOutside } from "@/hooks/dom/useClickOutside";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FiSearch, FiUser, FiX } from "react-icons/fi";
 
 export interface UserSearchInputUser {
@@ -28,40 +29,29 @@ export const UserSearchInput = ({
   disabled = false,
   role,
 }: TeamleadSearchInputProps) => {
-
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  
-  // Debounce 300мс — чтобы не бить по API на каждый символ
+
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQuery(query.trim()), 300);
     return () => clearTimeout(t);
   }, [query]);
 
-  // Запрос только если набрали 2+ символа и ничего не выбрано
   const { data, isLoading } = useGetUserByName({
     username: debouncedQuery,
     role,
   });
 
-  // API может вернуть одного или массив — приводим к массиву
-  const results: UserSearchInputUser[] = Array.isArray(data) ? data : data ? [data] : [];
+  const results: UserSearchInputUser[] = Array.isArray(data)
+    ? data
+    : data
+      ? [data]
+      : [];
 
-  // Закрытие по клику вне компонента
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  const closeDropdown = useCallback(() => setIsOpen(false), []);
+  useClickOutside(containerRef, isOpen, closeDropdown);
 
   const handleSelect = (teamlead: UserSearchInputUser) => {
     onChange(teamlead);
@@ -76,20 +66,19 @@ export const UserSearchInput = ({
     setDebouncedQuery("");
   };
 
-  // --- Выбранный тимлид — показываем карточку вместо инпута ---
   if (value) {
     return (
-      <div className="flex items-center gap-3 bg-gray-800/50 border border-blue-500/50 rounded-lg p-3">
+      <div className="flex items-center gap-3 bg-gray-800/50 border border-blue-500/50 rounded-xl p-3">
         {value.avatar ? (
           <Image
-            width={100}
-            height={100}
+            width={36}
+            height={36}
             src={value.avatar}
             alt={value.name}
-            className="w-9 h-9 rounded-full object-cover border border-gray-600"
+            className="w-9 h-9 rounded-full object-cover border border-gray-600 shrink-0"
           />
         ) : (
-          <div className="w-9 h-9 rounded-full bg-gray-700 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-full bg-gray-700 flex items-center justify-center shrink-0">
             <FiUser className="w-4 h-4 text-gray-400" />
           </div>
         )}
@@ -103,7 +92,7 @@ export const UserSearchInput = ({
           <button
             type="button"
             onClick={handleClear}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700/50 transition"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700/50 transition cursor-pointer shrink-0"
             aria-label="Сбросить выбор"
           >
             <FiX className="w-4 h-4" />
@@ -113,11 +102,10 @@ export const UserSearchInput = ({
     );
   }
 
-  // --- Поле ввода с выпадающим списком ---
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative w-full">
       <div className="relative">
-        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+        <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
         <input
           type="text"
           value={query}
@@ -128,12 +116,12 @@ export const UserSearchInput = ({
           onFocus={() => setIsOpen(true)}
           placeholder={placeholder}
           disabled={disabled}
-          className="w-full bg-gray-800/50 rounded-lg pl-10 pr-3 py-3 text-sm text-white placeholder:text-gray-500 border border-gray-700 focus:outline-none focus:border-blue-500 disabled:opacity-50"
+          className="w-full min-h-[42px] bg-[var(--input-primary-bg)] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 border border-gray-700/80 hover:border-gray-600 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/25 disabled:opacity-50 transition-all duration-200"
         />
       </div>
 
       {isOpen && debouncedQuery.length >= 2 && (
-        <div className="absolute z-10 mt-2 w-full bg-gray-900 border border-gray-700 rounded-lg shadow-xl max-h-64 overflow-y-auto">
+        <div className="absolute z-30 mt-2 w-full bg-gray-900 border border-gray-700 rounded-xl shadow-2xl shadow-black/50 max-h-60 overflow-y-auto custom-scroll">
           {isLoading ? (
             <div className="p-3 text-xs text-gray-500">Поиск...</div>
           ) : results.length === 0 ? (
@@ -144,16 +132,16 @@ export const UserSearchInput = ({
                 key={teamlead.id}
                 type="button"
                 onClick={() => handleSelect(teamlead)}
-                className="w-full flex items-center gap-3 p-3 hover:bg-gray-800 transition text-left"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 hover:bg-gray-800/60 transition text-left cursor-pointer"
               >
                 {teamlead.avatar ? (
                   <img
                     src={teamlead.avatar}
                     alt={teamlead.name}
-                    className="w-8 h-8 rounded-full object-cover border border-gray-700"
+                    className="w-8 h-8 rounded-full object-cover border border-gray-700 shrink-0"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center shrink-0">
                     <FiUser className="w-3.5 h-3.5 text-gray-400" />
                   </div>
                 )}

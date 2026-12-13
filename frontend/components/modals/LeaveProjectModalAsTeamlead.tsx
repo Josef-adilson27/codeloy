@@ -6,9 +6,11 @@ import { useAppUserData } from "@/contexts/AppUserDataContext";
 
 import ModalWrapper from "./ModalWrapper";
 
-import { UserSearchInput, UserSearchInputUser } from "../ui/UserSearchInput";
+
 import { useState } from "react";
-import { PrimaryTextarea } from "../ui/PrimaryTextarea";
+import { PrimaryTextarea } from "../ui/inputs/PrimaryTextarea";
+import { UserSearchInput, UserSearchInputUser } from "../ui/UserSearchInput";
+
 
 type Props = ModalPropsMap["leaveProjectAsTeamlead"] & { onClose: () => void };
 

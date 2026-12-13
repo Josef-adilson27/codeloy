@@ -21,8 +21,8 @@ import {
 } from "@/api/project-votes_api/project_votes.hooks";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
-import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
+import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
+import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
   votingFormSchema,

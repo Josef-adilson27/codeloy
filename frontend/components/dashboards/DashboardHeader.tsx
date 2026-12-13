@@ -1,5 +1,4 @@
 import React from "react";
-import { TechnologiesList } from "@/components/ui/TechnologiesList";
 
 import { getLevelColor, getProjectStatusColor } from "@/helpers/helpers";
 import {
@@ -10,6 +9,7 @@ import {
 } from "react-icons/fi";
 import Link from "next/link";
 import { Project } from "@/api/project/types";
+import TechStackTextList from "../ui/techStackLists/TechStackTextList";
 
 export const DashboardHeader = ({ project }: { project: Project | null}) => {
   
@@ -34,7 +34,7 @@ export const DashboardHeader = ({ project }: { project: Project | null}) => {
           )}
 
           <div className="pt-1">
-            <TechnologiesList techStack={project.techStack} />
+            <TechStackTextList techStack={project.techStack}  />
           </div>
         </div>
 
@@ -47,7 +47,7 @@ export const DashboardHeader = ({ project }: { project: Project | null}) => {
           </div>
 
           <div
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium ${getLevelColor(project.level)}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium `}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
             <span>{project.level}</span>

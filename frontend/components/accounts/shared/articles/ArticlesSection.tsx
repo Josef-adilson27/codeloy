@@ -83,7 +83,6 @@ export const ArticlesSection = ({ user }: { user?: User }) => {
         <ArticlesSkeleton count={2} />
       ) : isError ? (
         <ProfileErrorState
-          message={error?.message || "Не удалось загрузить статьи"}
           onRetry={() => refetch()}
         />
       ) : articles.length === 0 ? (

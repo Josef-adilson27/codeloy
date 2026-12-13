@@ -5,7 +5,7 @@ import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useClickOutside } from "@/hooks/dom/useClickOutside";
 import { useRef, useState } from "react";
 import { FiChevronDown, FiUsers, FiX } from "react-icons/fi";
-import { UserSearchSelect } from "../UserSearchSelect";
+import { MultipleUserSearchSelect } from "../selects/MultipleUserSearchSelect";
 
 
 interface CreateCommandGroupModalProps {
@@ -208,7 +208,7 @@ export const CreateCommandGroupModal = ({
             <label className="block text-xs font-medium text-gray-300 mb-1.5">
               Пригласить участников
             </label>
-            <UserSearchSelect
+            <MultipleUserSearchSelect
               selectedUsers={selectedUsers}
               onChange={setSelectedUsers}
             />

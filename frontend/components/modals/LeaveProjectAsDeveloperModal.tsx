@@ -1,11 +1,14 @@
 "use client";
+
 import { useState } from "react";
+import { FiLogOut } from "react-icons/fi";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { useLeavePorjectAsDevelope, useLeavePorjectAsTeamlead } from "@/api/project/project.hooks";
+import { useLeavePorjectAsDevelope } from "@/api/project/project.hooks";
 import { ModalPropsMap } from "@/contexts/ModalContext";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
-import { PrimaryTextarea } from "../ui/PrimaryTextarea";
+
 import ModalWrapper from "./ModalWrapper";
+import { PrimaryTextarea } from "../ui/inputs/PrimaryTextarea";
 
 type Props = ModalPropsMap["leaveProjectAsDeveloper"] & { onClose: () => void };
 
@@ -14,8 +17,8 @@ export const LeaveProjectModalAsDeveloper = ({ onClose }: Props) => {
   const projectId = activeProject?.id;
   const [leaveReason, setLeaveReason] = useState("");
 
-  const leavePorject = useLeavePorjectAsDevelope();
-  const isSubmitting = leavePorject.isPending;
+  const leaveProject = useLeavePorjectAsDevelope();
+  const isSubmitting = leaveProject.isPending;
 
   const handleSubmit = async () => {
     if (!projectId) {
@@ -23,58 +26,60 @@ export const LeaveProjectModalAsDeveloper = ({ onClose }: Props) => {
       return;
     }
 
-    await leavePorject.mutateAsync({
+    await leaveProject.mutateAsync({
       projectId,
       leaveReason: leaveReason.trim(),
     });
-
+    setLeaveReason("");
     onClose();
   };
 
   const handleCancel = () => {
+    if (isSubmitting) return;
     setLeaveReason("");
     onClose();
   };
 
   return (
     <ModalWrapper
-      title="Покидание проекта"
-      desc="Прежде чем покинуть проект , объясните причину. Это позволит тимлиду
-            и нам лучше понять качество работы всех участников проекта и
-            платформы."
-      onClose={onClose}
-      className="w-2xl"
+      title="Выход из проекта"
+      desc="Прежде чем покинуть проект, объясните причину. Это поможет тимлиду и команде понять контекст."
+      icon={FiLogOut}
+      tone="danger"
+      size="md"
+      disableClose={isSubmitting}
+      onClose={handleCancel}
     >
-      <div className="card-modal animate-fade-zoom flex flex-col gap-5 rounded-2xl p-6 max-w-md w-full mx-4 border border-gray-700 bg-gray-900">
-        <>
-          <PrimaryTextarea
-            title="причина остановки"
-            placeholder="Укажите причину приостановки проекта..."
-            value={leaveReason}
-            onChange={(e) => setLeaveReason(e.target.value)}
-            rows={4}
-          />
+      <div className="flex flex-col gap-4">
+        <PrimaryTextarea
+          label="Причина выхода"
+          placeholder="Укажите причину выхода из проекта..."
+          value={leaveReason}
+          disabled={isSubmitting}
+          onChange={(e) => setLeaveReason(e.target.value)}
+          rows={4}
+        />
 
-          <small>
-            При покидании проекта текущие данные этого проекта останутся в вашем
-            личном кабинете и при окончании проекта тимлид поставит оценку уже
-            сделаной вами работе.
-          </small>
-        </>
+        <p className="text-xs text-gray-500 leading-relaxed">
+          При выходе из проекта данные останутся в вашем личном кабинете, и при
+          завершении проекта тимлид сможет оценить уже проделанную вами работу.
+        </p>
 
-        <div className="flex gap-3 mt-2">
+        <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
           <PrimaryButton
+            type="button"
             variant="gray_800"
-            className="flex-1"
+            fullWidth
             onClick={handleCancel}
+            disabled={isSubmitting}
           >
             Отмена
           </PrimaryButton>
 
           <PrimaryButton
-            variant="danger"
-            className="flex items-center gap-2 flex-1"
             type="button"
+            variant="danger"
+            fullWidth
             onClick={handleSubmit}
             disabled={isSubmitting}
             loading={isSubmitting}

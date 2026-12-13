@@ -82,7 +82,6 @@ export const IdeasSection = ({ user }: { user?: User }) => {
           <IdeasGridSkeleton count={2} />
         ) : isError ? (
           <ProfileErrorState
-            message={error?.message || "Не удалось загрузить идеи"}
             onRetry={() => refetch()}
           />
         ) : ideasProjects.length === 0 ? (

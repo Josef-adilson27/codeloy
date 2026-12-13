@@ -22,6 +22,7 @@ import { ExperienceList } from "../shared/experince/ExperienceList";
 import { UserExperienceType } from "../shared/experince/types";
 
 export const AccountExperiencesSection = () => {
+
   const {
     data: experiences = [],
     isLoading,
@@ -125,7 +126,6 @@ export const AccountExperiencesSection = () => {
         <AccountExperienceSkeleton />
       ) : isError || error ? (
         <ProfileErrorState
-          message={error?.message || "Не удалось загрузить опыт работы"}
           onRetry={() => refetch()}
         />
       ) : experiences.length === 0 ? (

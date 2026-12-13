@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { FaChevronDown } from "react-icons/fa6";
 
-import { TechnologiesList } from "@/components/ui/TechnologiesList";
+
 import { MarkdownContent } from "../aricles/MarkdownContent";
+import { PageTechStackList } from "../ui/techStackLists/PageTechStackList";
 
 interface ProjectDescriptionProps {
   description?: string | null;
@@ -70,7 +71,7 @@ export const ProjectDescription = ({
         <h3 className="text-xs font-medium uppercase tracking-wider text-gray-500">
           Технологический стек
         </h3>
-        <TechnologiesList techStack={techStack} />
+        <PageTechStackList iconSize={32} techStack={techStack} />
       </div>
     </section>
   );

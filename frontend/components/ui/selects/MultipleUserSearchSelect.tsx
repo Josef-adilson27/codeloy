@@ -8,22 +8,22 @@ import { useClickOutside } from "@/hooks/dom/useClickOutside";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { FiCheck, FiSearch, FiUsers, FiX } from "react-icons/fi";
-import { getRoleLabel } from "../dashboards/admin/constants";
-import { getRoleBadgeClass } from "./chat/input/utils";
+import { getRoleLabel } from "../../dashboards/admin/constants";
+import { getRoleBadgeClass } from "../chat/input/utils";
 
-interface UserSearchSelectProps {
+interface MultipleUserSearchSelectProps {
   selectedUsers: CommandChatSearchUser[];
   onChange: (users: CommandChatSearchUser[]) => void;
   groupId?: string;
   placeholder?: string;
 }
 
-export const UserSearchSelect = ({
+export const MultipleUserSearchSelect = ({
   selectedUsers,
   onChange,
   groupId,
   placeholder = "Поиск участников по имени...",
-}: UserSearchSelectProps) => {
+}: MultipleUserSearchSelectProps) => {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);

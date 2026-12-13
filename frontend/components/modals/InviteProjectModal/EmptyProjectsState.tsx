@@ -1,31 +1,33 @@
-import { PrimaryButton } from "@/components/ui/PrimaryButton";
+"use client";
+
 import { FiUsers } from "react-icons/fi";
-import { MdOutlineClose } from "react-icons/md";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import ModalWrapper from "../ModalWrapper";
 
 export const EmptyProjectsState = ({ onClose }: { onClose: () => void }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-    <div className="card-modal max-w-md w-full mx-4">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-          <FiUsers className="w-5 h-5 text-blue-400" />
-          Пригласить в проект
-        </h3>
-        <button
-          onClick={onClose}
-          className="text-gray-400 hover:text-white transition p-1"
-        >
-          <MdOutlineClose className="w-5 h-5" />
-        </button>
-      </div>
-      <div className="text-center py-8 text-gray-400">
-        <p>У вас нет активных проектов</p>
-        <p className="text-sm mt-1">
+  <ModalWrapper
+    title="Пригласить в проект"
+    icon={FiUsers}
+    size="sm"
+    onClose={onClose}
+  >
+    <div className="flex flex-col gap-5">
+      <div className="text-center py-6 text-gray-400">
+        <p className="text-sm font-medium text-gray-300">
+          У вас нет активных проектов
+        </p>
+        <p className="text-xs sm:text-sm mt-1">
           Создайте проект, чтобы приглашать участников
         </p>
       </div>
-      <PrimaryButton variant="gray_800" className="w-full" onClick={onClose}>
+      <PrimaryButton
+        type="button"
+        variant="gray_800"
+        fullWidth
+        onClick={onClose}
+      >
         Закрыть
       </PrimaryButton>
     </div>
-  </div>
+  </ModalWrapper>
 );

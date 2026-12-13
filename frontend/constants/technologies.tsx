@@ -7,7 +7,7 @@ const DEVICON = (path: string) =>
 const LUCIDE_ICON = (name: string) =>
   `https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/${name}.svg`;
 
-const TECH_CATALOG: readonly TechDefinition[] = [
+export const TECH_CATALOG: readonly TechDefinition[] = [
   // Frontend
   {
     name: "React",

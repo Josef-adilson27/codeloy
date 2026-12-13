@@ -1,11 +1,14 @@
+"use client";
+
+import React, { useState } from "react";
+import { FiAlertTriangle, FiCheckCircle, FiTrash2, FiUser } from "react-icons/fi";
 import { useDeleteUserAccount } from "@/api/user/user.hooks";
 import { ModalPropsMap } from "@/contexts/ModalContext";
-import React, { useState } from "react";
-import { FiAlertTriangle, FiTrash2, FiUser, FiX } from "react-icons/fi";
 import { PrimaryButton } from "../ui/PrimaryButton";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import ModalWrapper from "./ModalWrapper";
-import { PrimaryInput } from "../ui/PrimaryInput";
+import { PrimaryInput } from "../ui/inputs/PrimaryInput";
+
 
 type Props = ModalPropsMap["confirmAccountDeleting"] & { onClose: () => void };
 
@@ -18,8 +21,9 @@ export const ConfirmAccountDeletingModal = ({ onClose }: Props) => {
   const isNameMatch = inputName.trim() === user.name;
   const isPending = deleteAccount.isPending;
 
-  const handleDeleteAccount = async () => {
-    if (!isNameMatch) return;
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isNameMatch || isPending) return;
 
     await deleteAccount.mutateAsync({
       username: inputName.trim(),
@@ -27,95 +31,79 @@ export const ConfirmAccountDeletingModal = ({ onClose }: Props) => {
   };
 
   return (
-    <ModalWrapper title="Удаление аккаунта" desc={
-      <>
-          <p className="text-red-400 text-sm font-medium">
+    <ModalWrapper
+      title="Удаление аккаунта"
+      icon={FiAlertTriangle}
+      tone="danger"
+      size="md"
+      disableClose={isPending}
+      desc={
+        <>
+          <span className="text-red-400 font-medium block">
             Это действие необратимо!
-          </p>
-          <p className="text-gray-400 text-sm mt-1">
+          </span>
+          <span className="text-gray-400 block mt-0.5">
             Все ваши данные, проекты и настройки будут удалены без возможности
             восстановления.
-          </p>
-      </>
-    } onClose={onClose} >
-      <div className="w-full mx-auto ">
-
-
-        {/* Информация о пользователе */}
-        <div className="mb-4 p-3 bg-gray-800/30 rounded-lg border border-gray-700/30">
-          <div className="flex items-center gap-2 text-sm text-gray-400">
-            <FiUser className="w-4 h-4 text-gray-500" />
-            <span>Ваше имя: </span>
-            <span className="text-white font-medium">{userName}</span>
+          </span>
+        </>
+      }
+      onClose={onClose}
+    >
+      <form onSubmit={handleDeleteAccount} className="flex flex-col gap-4">
+        <div className="p-3 bg-gray-800/40 rounded-xl border border-gray-700/40">
+          <div className="flex items-center gap-2 text-sm text-gray-400 min-w-0">
+            <FiUser className="w-4 h-4 text-gray-500 shrink-0" />
+            <span className="shrink-0">Ваше имя:</span>
+            <span className="text-white font-medium truncate">{userName}</span>
           </div>
         </div>
 
-        {/* Поле ввода */}
-        <div className="mb-6 ">
-
+        <div>
           <PrimaryInput
-          label="Введите ваше имя для подтверждения"
-          type="text"
-          value={inputName}
-          onChange={(e) => setInputName(e.target.value)}
-          placeholder={`Введите "${userName}"`}
-          className="w-full px-4 py-2.5 bg-gray-800/50 border border-gray-700 rounded-xl text-white placeholder-gray-500  focus:border-2 focus:border-red-500/50 transition"
-  
+            label="Введите ваше имя для подтверждения"
+            type="text"
+            value={inputName}
+            disabled={isPending}
+            onChange={(e) => setInputName(e.target.value)}
+            placeholder={`Введите "${userName}"`}
+            error={
+              inputName && !isNameMatch ? "Имена не совпадают" : undefined
+            }
+            className="focus:border-red-500/70 focus:ring-red-500/20"
           />
-    
-      
-          {inputName && !isNameMatch && (
-            <p className="text-red-400 text-xs mt-1.5 flex items-center gap-1">
-              <FiAlertTriangle className="w-3 h-3" />
-              Имена не совпадают
-            </p>
-          )}
+
           {isNameMatch && (
-            <p className="text-green-400 text-xs mt-1.5 flex items-center gap-1">
-              ✅ Имя совпадает
+            <p className="text-emerald-400 text-xs mt-1.5 pl-0.5 flex items-center gap-1.5">
+              <FiCheckCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>Имя совпадает</span>
             </p>
           )}
         </div>
 
-        {/* Кнопки */}
-        <div className="flex gap-3">
+        <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
           <PrimaryButton
+            type="button"
             variant="gray_800"
-            className="flex-1"
+            fullWidth
             onClick={onClose}
             disabled={isPending}
           >
             Отмена
           </PrimaryButton>
 
-          <button
-            onClick={handleDeleteAccount}
+          <PrimaryButton
+            type="submit"
+            variant="danger"
+            fullWidth
             disabled={!isNameMatch || isPending}
-            className={`
-              flex-1 flex items-center justify-center gap-2
-              px-4 py-2.5 rounded-xl font-medium text-sm
-              transition-all duration-200
-              ${
-                isNameMatch && !isPending
-                  ? "bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-500/20"
-                  : "bg-gray-700/50 text-gray-400 cursor-not-allowed"
-              }
-            `}
+            loading={isPending}
           >
-            {isPending ? (
-              <>
-                <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                Удаление...
-              </>
-            ) : (
-              <>
-                <FiTrash2 className="w-4 h-4" />
-                Удалить навсегда
-              </>
-            )}
-          </button>
+            <FiTrash2 className="w-4 h-4 shrink-0" />
+            <span>Удалить навсегда</span>
+          </PrimaryButton>
         </div>
-      </div>
+      </form>
     </ModalWrapper>
   );
 };

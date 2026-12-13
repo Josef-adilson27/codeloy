@@ -67,25 +67,18 @@ export const UserCard = memo(
     const experienceYears = Number(user.experience ?? 0);
     const completedProjects = Number(user.completedProjectsCount ?? 0);
     const ratingValue = Number(user.rating ?? 0);
-    const levelLabel = user.level ? LEVEL_LABELS[user.level] ?? user.level : null;
+    const levelLabel = user.level
+      ? (LEVEL_LABELS[user.level] ?? user.level)
+      : null;
     const techList = Array.isArray(user.techStack) ? user.techStack : [];
     const specialization = user.specialization?.trim();
 
     return (
       <div
-        className={`group h-[124px] flex items-center gap-3.5 sm:gap-4 px-4 py-3.5 rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] hover:border-blue-500/40 hover:bg-white/[0.03] transition-colors duration-200 cursor-pointer overflow-hidden ${className}`}
+        className={`group min-h-[124px] sm:h-[124px] flex items-center gap-3 sm:gap-4 px-3.5 sm:px-4 py-3.5 rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] hover:border-blue-500/40 hover:bg-white/[0.03] transition-colors duration-200 cursor-pointer overflow-hidden ${className}`}
       >
-        {typeof rank === "number" && (
-          <div
-            className={`w-8 sm:w-9 text-center font-semibold text-sm sm:text-base tabular-nums shrink-0 ${getRankTone(rank)}`}
-            aria-label={`Место ${rank}`}
-          >
-            #{rank}
-          </div>
-        )}
-
         <div className="relative shrink-0">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/[0.06] overflow-hidden border border-white/[0.08]">
+          <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white/[0.06] overflow-hidden border border-white/[0.08]">
             {showAvatarImage ? (
               <Image
                 width={56}
@@ -108,7 +101,7 @@ export const UserCard = memo(
         </div>
 
         <div className="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
-          <div className="flex items-center gap-1.5 min-w-0 h-5">
+          <div className="flex items-center gap-1.5 min-w-0 flex-wrap sm:flex-nowrap sm:h-5">
             <h3 className="text-white font-semibold truncate text-sm sm:text-base group-hover:text-blue-400 transition-colors">
               {user.name || "Пользователь"}
             </h3>
@@ -139,7 +132,7 @@ export const UserCard = memo(
           </p>
 
           {showStats && (
-            <div className="flex items-center gap-x-2 text-xs text-gray-400 tabular-nums whitespace-nowrap overflow-hidden h-4 leading-4">
+            <div className="flex items-center flex-wrap sm:flex-nowrap gap-x-2 gap-y-0.5 text-xs text-gray-400 tabular-nums sm:whitespace-nowrap sm:overflow-hidden sm:h-4 leading-4">
               <span className="inline-flex items-center gap-1 text-gray-200 font-medium shrink-0">
                 <FiStar className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
                 {ratingValue}

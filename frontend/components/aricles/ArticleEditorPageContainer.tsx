@@ -27,10 +27,10 @@ import {
   useUpdateArticle,
 } from "@/api/articles/articles.hooks";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
-import ComboBox from "@/components/ui/inputs/ComboBox";
+import ComboBox from "@/components/ui/selects/ComboBox";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
-import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
+import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
+import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
   articleFormSchema,

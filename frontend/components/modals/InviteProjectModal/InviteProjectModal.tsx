@@ -1,14 +1,15 @@
+"use client";
+
 import { useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useParams } from "next/navigation";
 import { FiUsers } from "react-icons/fi";
-import { MdOutlineClose } from "react-icons/md";
 import { EmptyProjectsState } from "./EmptyProjectsState";
 import { ProjectPicker } from "./ProjectPicker";
 import { RequirementDropdown } from "./RequirementDropdown";
 import { SelectedRequirementInfo } from "./SelectedRequirementInfo";
 import { getRoleDisplayName } from "./roleNames";
-import { ModalPropsMap, useModal } from "@/contexts/ModalContext";
+import { ModalPropsMap } from "@/contexts/ModalContext";
 import { useCreateProjectJoinInvitationByTeamlead } from "@/api/join-invitations/inviting.hooks";
 import {
   DeveloperRoleReqiuredForProject,
@@ -21,27 +22,19 @@ import ModalWrapper from "../ModalWrapper";
 
 type Props = ModalPropsMap["invite"] & { onClose: () => void };
 
-// Форма хранит только выбор пользователя (какой проект, какая конкретная
-// позиция по id) — position/level всегда выводятся из выбранного requirement,
-// чтобы не хранить их отдельно и не давать им разойтись с реальными данными.
 type InviteFormValues = {
   projectId: string | undefined;
   requirementId: string | null;
 };
 
-export const InviteProjectModal = ({ onClose }: Props) => {
+export const InviteProjectModal = ({ userId: propUserId, onClose }: Props) => {
   const params = useParams();
-  const userId = params?.id as string;
+  const userId = propUserId || (params?.id as string);
 
   const inviteUser = useCreateProjectJoinInvitationByTeamlead();
   const isSubmitting = inviteUser.isPending;
 
-  const { closeModal } = useModal();
   const { projects, activeProject } = useAppUserData();
-
-  const handleClose = () => {
-    closeModal("invite");
-  };
 
   const { control, watch, setValue, handleSubmit } = useForm<InviteFormValues>({
     defaultValues: {
@@ -53,7 +46,6 @@ export const InviteProjectModal = ({ onClose }: Props) => {
   const selectedProjectId = watch("projectId");
   const selectedRequirementId = watch("requirementId");
 
-  // Требования выбранного проекта
   const requirements: DeveloperRoleReqiuredForProject[] = useMemo(() => {
     if (!selectedProjectId) return [];
     return (
@@ -61,13 +53,11 @@ export const InviteProjectModal = ({ onClose }: Props) => {
     );
   }, [selectedProjectId, projects]);
 
-  // Только те позиции, где реально есть свободные места
   const availableRequirements = useMemo(
     () => requirements.filter((req) => req.count > 0),
     [requirements],
   );
 
-  // Группировка по роли (для отображения в дропдауне)
   const groupedRequirements = useMemo(() => {
     const groups: Record<string, DeveloperRoleReqiuredForProject[]> = {};
     availableRequirements.forEach((req) => {
@@ -81,7 +71,6 @@ export const InviteProjectModal = ({ onClose }: Props) => {
     [requirements, selectedRequirementId],
   );
 
-  // При смене проекта сбрасываем выбранную позицию — как и раньше
   const handleSelectProject = (projectId: string) => {
     setValue("projectId", projectId);
     setValue("requirementId", null);
@@ -97,7 +86,7 @@ export const InviteProjectModal = ({ onClose }: Props) => {
       level: selectedReq.level,
     });
 
-    handleClose();
+    onClose();
   };
 
   if (!projects || projects.length === 0) {
@@ -105,113 +94,82 @@ export const InviteProjectModal = ({ onClose }: Props) => {
   }
 
   return (
-    <ModalWrapper onClose={onClose}>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="card-modal w-[80%]  h-[80%] flex flex-col justify-between"
-      >
-        <div>
-          {/* Заголовок */}
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                <FiUsers className="w-5 h-5 text-blue-400" />
-                Пригласить в проект
-              </h3>
-              <p className="text-sm text-gray-400 mt-0.5">
-                Выберите проект и роль для приглашения
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-gray-400 hover:text-white transition p-1"
-            >
-              <MdOutlineClose className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Шаг 1: проект */}
-          <div className="mb-4">
-            <Controller
-              name="projectId"
-              control={control}
-              render={({ field }) => (
-                <ProjectPicker
-                  projects={projects}
-                  selectedProjectId={field.value}
-                  onSelect={handleSelectProject}
-                />
-              )}
+    <ModalWrapper
+      title="Пригласить в проект"
+      desc="Выберите проект и роль для приглашения"
+      icon={FiUsers}
+      size="lg"
+      disableClose={isSubmitting}
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <Controller
+          name="projectId"
+          control={control}
+          render={({ field }) => (
+            <ProjectPicker
+              projects={projects}
+              selectedProjectId={field.value}
+              onSelect={handleSelectProject}
             />
-          </div>
+          )}
+        />
 
-          {/* Шаг 2: роль + уровень (одна конкретная позиция по id) */}
-          {selectedProjectId && availableRequirements.length > 0 && (
-            <div className="mb-4">
-              <Controller
-                name="requirementId"
-                control={control}
-                render={({ field }) => (
-                  <RequirementDropdown
-                    groupedRequirements={groupedRequirements}
-                    selectedReq={selectedReq}
-                    selectedRequirementId={field.value}
-                    onSelect={field.onChange}
-                  />
-                )}
+        {selectedProjectId && availableRequirements.length > 0 && (
+          <Controller
+            name="requirementId"
+            control={control}
+            render={({ field }) => (
+              <RequirementDropdown
+                groupedRequirements={groupedRequirements}
+                selectedReq={selectedReq}
+                selectedRequirementId={field.value}
+                onSelect={field.onChange}
               />
-            </div>
-          )}
+            )}
+          />
+        )}
 
-          {/* Инфо о выбранной позиции */}
-          {selectedReq && (
-            <div className="mb-4">
-              <SelectedRequirementInfo requirement={selectedReq} />
-            </div>
-          )}
+        {selectedProjectId && availableRequirements.length === 0 && (
+          <p className="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3.5 py-2.5">
+            В выбранном проекте нет свободных позиций.
+          </p>
+        )}
+
+        {selectedReq && <SelectedRequirementInfo requirement={selectedReq} />}
+
+        <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
+          <PrimaryButton
+            type="button"
+            variant="gray_800"
+            fullWidth
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
+            Отмена
+          </PrimaryButton>
+
+          <PrimaryButton
+            type="submit"
+            fullWidth
+            disabled={isSubmitting || !selectedProjectId || !selectedReq}
+            loading={isSubmitting}
+          >
+            <FiUsers className="w-4 h-4 shrink-0" />
+            <span>Пригласить</span>
+          </PrimaryButton>
         </div>
-        <div>
-          {/* Кнопки */}
-          <div className="flex gap-3">
-            <PrimaryButton
-              type="button"
-              variant="gray_800"
-              className="flex-1"
-              onClick={onClose}
-              disabled={isSubmitting}
-            >
-              Отмена
-            </PrimaryButton>
 
-            <PrimaryButton
-              type="submit"
-              className="flex items-center gap-2 flex-1"
-              disabled={isSubmitting || !selectedProjectId || !selectedReq}
-            >
-              {isSubmitting ? (
-                <>Отправка...</>
-              ) : (
-                <>
-                  <FiUsers className="w-4 h-4" />
-                  Пригласить
-                </>
-              )}
-            </PrimaryButton>
+        {selectedProjectId && availableRequirements.length > 0 && (
+          <div className="text-xs text-gray-500 text-center">
+            {availableRequirements
+              .map(
+                (req) =>
+                  `${getRoleDisplayName(req.position)} (${LEVEL_LABELS[req.level] || req.level}) — ${req.count} мест`,
+              )
+              .join(" • ")}
           </div>
-
-          {/* Список свободных мест */}
-          {selectedProjectId && availableRequirements.length > 0 && (
-            <div className="mt-3 text-xs text-gray-500 text-center">
-              {availableRequirements
-                .map(
-                  (req) =>
-                    `${getRoleDisplayName(req.position)} (${LEVEL_LABELS[req.level] || req.level}) — ${req.count} мест`,
-                )
-                .join(" • ")}
-            </div>
-          )}
-        </div>
+        )}
       </form>
     </ModalWrapper>
   );

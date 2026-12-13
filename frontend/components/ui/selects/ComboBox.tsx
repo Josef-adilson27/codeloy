@@ -1,13 +1,14 @@
-import { useState, useRef, useEffect, useId } from 'react';
+import { useState, useRef, useEffect, useId, type ReactNode } from 'react';
 import { FiChevronDown, FiCheck } from 'react-icons/fi';
 
 
 
 type OnChangeHandler<T> = (value: Partial<T>) => void;
 
-interface Option {
+export interface Option {
   value: string;
   label: string;
+  icon?: ReactNode;
 }
 
 interface ComboBoxProps<T extends Record<string, unknown>> {
@@ -19,6 +20,8 @@ interface ComboBoxProps<T extends Record<string, unknown>> {
   disabled?: boolean;
   /** Заголовок над селектом (опционально) */
   label?: string;
+  /** Иконка рядом с заголовком (опционально) */
+  labelIcon?: ReactNode;
   /** Показывать бейдж с количеством (опционально) */
   showCount?: boolean;
   /** Кастомный класс для контейнера (опционально) */
@@ -33,6 +36,7 @@ export function ComboBox<T extends Record<string, unknown>>({
   placeholder = 'Выберите...',
   disabled = false,
   label,
+  labelIcon,
   showCount = false,
   className = '',
 }: ComboBoxProps<T>) {
@@ -82,9 +86,14 @@ export function ComboBox<T extends Record<string, unknown>>({
         <label
           id={labelId}
           htmlFor={baseId}
-          className="mb-1.5 block text-sm font-medium text-gray-300"
+          className="mb-2 flex items-center gap-1.5 text-sm font-medium text-gray-300"
         >
-          {label}
+          {labelIcon && (
+            <span aria-hidden="true" className="text-gray-400 shrink-0">
+              {labelIcon}
+            </span>
+          )}
+          <span className="truncate">{label}</span>
         </label>
       )}
 
@@ -100,18 +109,23 @@ export function ComboBox<T extends Record<string, unknown>>({
           aria-label={label ? undefined : placeholder}
           aria-controls={isOpen ? listboxId : undefined}
           className={`
-            group w-full flex items-center justify-between gap-3
-            px-4 py-2
+            group w-full h-[42px] flex items-center justify-between gap-3
+            px-3.5 py-2.5
             backdrop-blur-sm border rounded-xl
             bg-gray-900/60 text-sm font-medium text-gray-200
             hover:bg-gray-800/60 hover:border-gray-600
             focus:outline-none focus:ring-2 focus:ring-sky-500/30
-            transition-all duration-200
+            transition-all duration-200 cursor-pointer
             disabled:opacity-50 disabled:cursor-not-allowed
             ${isOpen ? 'border-sky-500 ring-1 ring-sky-500/20' : 'border-gray-700'}
           `}
         >
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
+            {selectedOption?.icon && (
+              <span className="shrink-0 flex items-center">
+                {selectedOption.icon}
+              </span>
+            )}
             <span
               className={`truncate ${!selectedOption ? 'text-gray-500' : 'text-white'}`}
             >
@@ -147,15 +161,15 @@ export function ComboBox<T extends Record<string, unknown>>({
             role="listbox"
             aria-labelledby={label ? labelId : undefined}
             className="
-              absolute top-full left-0 right-0 mt-2 z-50
-              min-w-full w-max max-w-[300px]
+              absolute top-full left-0 mt-2 z-50
+              min-w-full w-max max-w-[min(300px,calc(100vw-2.5rem))]
               bg-gray-900 border border-gray-700 rounded-xl
               shadow-2xl shadow-black/50
               overflow-hidden
               animate-slide-down
             "
           >
-            <div className="max-h-50 overflow-y-auto py-1">
+            <div className="max-h-56 overflow-y-auto custom-scrollbar py-1">
               {data.length === 0 ? (
                 <div className="px-3 py-2 text-xs text-gray-500 text-center">
                   Нет вариантов
@@ -171,8 +185,8 @@ export function ComboBox<T extends Record<string, unknown>>({
                       aria-selected={isSelected}
                       onClick={() => handleSelect(option.value)}
                       className={`
-                        w-full flex items-center justify-between gap-2
-                        px-4 py-2.5 text-sm text-left
+                        w-full flex items-center justify-between gap-2.5
+                        px-3.5 py-2.5 text-sm text-left cursor-pointer
                         transition-colors duration-150
                         focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500/40
                         ${
@@ -182,7 +196,14 @@ export function ComboBox<T extends Record<string, unknown>>({
                         }
                       `}
                     >
-                      <span className="truncate">{option.label}</span>
+                      <span className="flex items-center gap-2 min-w-0">
+                        {option.icon && (
+                          <span className="shrink-0 flex items-center">
+                            {option.icon}
+                          </span>
+                        )}
+                        <span className="truncate">{option.label}</span>
+                      </span>
                       {isSelected && (
                         <FiCheck
                           aria-hidden="true"

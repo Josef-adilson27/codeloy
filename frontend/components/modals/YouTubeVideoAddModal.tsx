@@ -1,9 +1,11 @@
+"use client";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-
-import { FaCheck } from "react-icons/fa6";
+import Image from "next/image";
+import { FaCheck, FaYoutube } from "react-icons/fa6";
 import ModalWrapper from "@/components/modals/ModalWrapper";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
+
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { YouTubeVideoResponse } from "@/api/youTube_api/types";
 import {
@@ -12,26 +14,25 @@ import {
   parseTags,
 } from "../accounts/shared/videos/utils";
 import { VIDEO_TYPE_OPTIONS } from "../accounts/shared/videos/constants";
-import Image from "next/image";
 import {
   useAddUserVideo,
   useUpdateUserVideo,
 } from "@/api/youTube_api/youTube.hooks";
-import { ModalPropsMap, useModal } from "@/contexts/ModalContext";
+import { ModalPropsMap } from "@/contexts/ModalContext";
 import {
   videoFormSchema,
   VideoFormValues,
 } from "@/schemas/youTubevideoFormSchema";
-import ComboBox from "../ui/inputs/ComboBox";
-import { PrimaryTextarea } from "../ui/PrimaryTextarea";
+import { PrimaryInput } from "../ui/inputs/PrimaryInput";
+import ComboBox from "../ui/selects/ComboBox";
+import { PrimaryTextarea } from "../ui/inputs/PrimaryTextarea";
+
 
 const toDefaultValues = (
   video?: YouTubeVideoResponse | null,
 ): VideoFormValues =>
   video
     ? {
-        // В режиме редактирования поле ссылки не показывается,
-        // но значение нужно, чтобы форма проходила валидацию
         url: `https://www.youtube.com/watch?v=${video.youtubeId}`,
         title: video.title,
         description: video.description ?? "",
@@ -51,7 +52,6 @@ const toDefaultValues = (
 type Props = ModalPropsMap["youTubeVideoAddModal"] & { onClose: () => void };
 
 export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
-  const { closeModal } = useModal();
   const addVideo = useAddUserVideo();
   const updateVideo = useUpdateUserVideo();
 
@@ -92,7 +92,7 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
       });
     }
     reset();
-    closeModal("youTubeVideoAddModal");
+    onClose();
   };
 
   const youtubeId = extractYoutubeId(watch("url") ?? "");
@@ -105,29 +105,32 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
           ? "Измените описание, тип или видимость"
           : "Вставьте ссылку на видео с YouTube"
       }
-      className="w-2xl"
-      onClose={isSaving ? () => {} : onClose}
+      icon={FaYoutube}
+      tone="danger"
+      size="lg"
+      disableClose={isSaving}
+      onClose={onClose}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {editingVideo ? (
-          <div className="flex items-center gap-3 p-2 rounded-lg bg-gray-800/40 border border-gray-700/50">
+          <div className="flex items-center gap-3 p-2.5 rounded-xl bg-gray-800/40 border border-gray-700/50">
             <Image
-              width={100}
-              height={100}
+              width={120}
+              height={68}
               src={
                 editingVideo.thumbnail ||
                 getThumbnailUrl(editingVideo.youtubeId)
               }
               alt=""
-              className="w-24 aspect-video object-cover rounded"
+              className="w-24 aspect-video object-cover rounded-lg shrink-0"
             />
-            <div className="min-w-0 text-xs text-gray-500">
+            <div className="min-w-0 text-xs text-gray-400">
               <p>Ссылку на видео изменить нельзя</p>
               <a
                 href={`https://www.youtube.com/watch?v=${youtubeId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-400 hover:text-blue-300 transition"
+                className="text-blue-400 hover:text-blue-300 transition inline-block mt-0.5"
               >
                 Открыть на YouTube
               </a>
@@ -138,33 +141,36 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
             <PrimaryInput
               label="Ссылка на YouTube *"
               placeholder="https://www.youtube.com/watch?v=..."
+              disabled={isSaving}
               error={errors.url?.message}
               {...register("url")}
             />
             {youtubeId && (
               <Image
-                width={100}
-                height={100}
+                width={480}
+                height={270}
                 src={getThumbnailUrl(youtubeId)}
                 alt="Превью видео"
-                className="w-full max-h-44 object-cover rounded-lg border border-gray-700/50"
+                className="w-full max-h-48 object-cover rounded-xl border border-gray-700/50"
               />
             )}
           </>
         )}
 
-        <PrimaryInput
-          label="Название *"
-          placeholder="Mock-интервью на Frontend Middle"
-          error={errors.title?.message}
-          {...register("title")}
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
+          <PrimaryInput
+            label="Название *"
+            placeholder="Mock-интервью на Frontend Middle"
+            disabled={isSaving}
+            error={errors.title?.message}
+            {...register("title")}
+          />
 
-        <div>
           <ComboBox
             label="Тип видео"
+     
             data={VIDEO_TYPE_OPTIONS}
-            value={watch()}
+            value={{ videoType: watch("videoType") }}
             onChange={(partial) => {
               setValue(
                 "videoType",
@@ -176,36 +182,36 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
               );
             }}
             fieldName="videoType"
-            placeholder="Все статусы"
-            className="lg:col-span-3"
-          />
+            placeholder="Выберите тип"
+            disabled={isSaving}
+             />
         </div>
 
         <PrimaryTextarea
           label="Описание"
           rows={3}
+          disabled={isSaving}
           error={errors.description?.message}
           placeholder="О чём это видео"
           {...register("description")}
         />
 
-        <div>
-          <PrimaryInput
-            label="Теги"
-            placeholder="react, typescript, interview"
-            {...register("tags")}
-          />
-          <p className="mt-1 text-xs text-gray-500">
-            Через запятую, не более 5
-          </p>
-        </div>
+        <PrimaryInput
+          label="Теги"
+          placeholder="react, typescript, interview"
+          hint="Через запятую, не более 5"
+          disabled={isSaving}
+          error={errors.tags?.message}
+          {...register("tags")}
+        />
 
         {editingVideo && (
-          <label className="flex items-start gap-3 cursor-pointer">
+          <label className="flex items-start gap-3 cursor-pointer p-3 rounded-xl bg-gray-800/30 border border-gray-700/40">
             <input
               type="checkbox"
               {...register("isVisible")}
-              className="mt-0.5 h-4 w-4 rounded border-gray-600 bg-gray-800 accent-blue-500"
+              disabled={isSaving}
+              className="mt-0.5 h-4 w-4 rounded border-gray-600 bg-gray-800 accent-blue-500 shrink-0"
             />
             <span>
               <span className="block text-sm text-gray-200">
@@ -218,11 +224,11 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
           </label>
         )}
 
-        <div className="flex gap-3 pt-2">
+        <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
           <PrimaryButton
             type="button"
             variant="gray_800"
-            className="flex-1"
+            fullWidth
             onClick={onClose}
             disabled={isSaving}
           >
@@ -231,13 +237,12 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
           <PrimaryButton
             type="submit"
             variant="primary"
-            className="flex-1"
-            // При редактировании без изменений запрос отправлять незачем
+            fullWidth
             disabled={isSaving || (!!editingVideo && !isDirty)}
             loading={isSaving}
           >
-            <FaCheck className="w-4 h-4" />
-            {editingVideo ? "Сохранить" : "Добавить"}
+            <FaCheck className="w-4 h-4 shrink-0" />
+            <span>{editingVideo ? "Сохранить" : "Добавить"}</span>
           </PrimaryButton>
         </div>
       </form>

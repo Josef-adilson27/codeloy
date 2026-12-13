@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { FiLogOut } from "react-icons/fi";
 import { useLeaveProjectByTemlead } from "@/api/project-votes_api/project_votes.hooks";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
+
 import type { ModalPropsMap } from "@/contexts/ModalContext";
 import ModalWrapper from "../ModalWrapper";
+import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
 
 type Props = ModalPropsMap["leaveVotingProject"] & { onClose: () => void };
 
@@ -35,6 +37,7 @@ export const LeaveVotingProjectAsTeamleadModal = ({
   };
 
   const handleCancel = () => {
+    if (isSubmitting) return;
     setReason("");
     setErrorMessage(null);
     onClose();
@@ -44,9 +47,13 @@ export const LeaveVotingProjectAsTeamleadModal = ({
     <ModalWrapper
       title="Покинуть заявку на проект"
       desc="Другой тимлид сможет забрать этот проект и запустить команду."
-      onClose={onClose}
+      icon={FiLogOut}
+      tone="warning"
+      size="md"
+      disableClose={isSubmitting}
+      onClose={handleCancel}
     >
-      <div className="flex flex-col gap-4 pt-1">
+      <div className="flex flex-col gap-4">
         <p className="text-sm text-gray-300 leading-relaxed">
           Укажите причину выхода (по желанию) — участники голосования получат
           уведомление.
@@ -60,20 +67,15 @@ export const LeaveVotingProjectAsTeamleadModal = ({
           placeholder="Например: изменилась загрузка по основным проектам..."
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          className="w-full rounded-xl bg-black/30 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/60 disabled:opacity-60 transition resize-none"
+          error={errorMessage ?? undefined}
+          className="resize-none"
         />
 
-        {errorMessage && (
-          <p role="alert" className="text-xs text-rose-400">
-            {errorMessage}
-          </p>
-        )}
-
-        <div className="flex gap-3 pt-2">
+        <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
           <PrimaryButton
             type="button"
             variant="gray_800"
-            className="flex-1"
+            fullWidth
             disabled={isSubmitting}
             onClick={handleCancel}
           >
@@ -82,7 +84,7 @@ export const LeaveVotingProjectAsTeamleadModal = ({
 
           <PrimaryButton
             variant="danger"
-            className="flex items-center justify-center gap-2 flex-1"
+            fullWidth
             type="button"
             onClick={handleLeaveSubmit}
             disabled={isSubmitting}

@@ -263,6 +263,7 @@ export class UsersService {
     const me = await this.prisma.user.findFirst({
       where: { id: currentUserId, deletedAt: null },
       select: {
+        role: true,
         rating: true,
         completedProjectsCount: true,
         experience: true,
@@ -270,14 +271,17 @@ export class UsersService {
       },
     });
 
-    if (!me) return { myRank: null, myRating: null };
+    if (!me || me.role === 'ADMIN') {
+      return { myRank: null, myRating: null };
+    }
 
     const tieBreakerName = { name: { lt: me.name } };
+    const baseScope = { deletedAt: null, role: { not: 'ADMIN' as UserRole } };
 
     let aheadWhere: Prisma.UserWhereInput;
     if (sortBy === 'projects') {
       aheadWhere = {
-        deletedAt: null,
+        ...baseScope,
         OR: [
           { completedProjectsCount: { gt: me.completedProjectsCount } },
           {
@@ -299,7 +303,7 @@ export class UsersService {
       };
     } else if (sortBy === 'experience') {
       aheadWhere = {
-        deletedAt: null,
+        ...baseScope,
         OR: [
           { experience: { gt: me.experience } },
           { experience: me.experience, rating: { gt: me.rating } },
@@ -318,7 +322,7 @@ export class UsersService {
       };
     } else {
       aheadWhere = {
-        deletedAt: null,
+        ...baseScope,
         OR: [
           { rating: { gt: me.rating } },
           {
@@ -398,6 +402,8 @@ export class UsersService {
 
     if (role) {
       where.role = role;
+    } else {
+      where.role = { not: 'ADMIN' };
     }
 
     if (level) {

@@ -113,13 +113,16 @@ export const AccountActionsButtons = () => {
         <ModalWrapper
           title="Выйти из аккаунта?"
           desc="Текущая сессия будет завершена на этом устройстве."
+          icon={FiLogOut}
+          size="sm"
+          disableClose={logout.isPending}
           onClose={() => !logout.isPending && setConfirmLogoutOpen(false)}
         >
           <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
             <PrimaryButton
               type="button"
               variant="gray_800"
-              className="w-full sm:flex-1"
+              fullWidth
               onClick={() => setConfirmLogoutOpen(false)}
               disabled={logout.isPending}
             >
@@ -128,7 +131,7 @@ export const AccountActionsButtons = () => {
             <PrimaryButton
               type="button"
               variant="primary"
-              className="w-full sm:flex-1"
+              fullWidth
               onClick={handleConfirmLogout}
               disabled={logout.isPending}
               loading={logout.isPending}

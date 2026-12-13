@@ -8,25 +8,49 @@ import {
   useCallback,
   useMemo,
 } from "react";
+import { FiCode, FiFlag } from "react-icons/fi";
 
-import { TechStackSelector } from "../TechStackSelector";
 import { FilterActions } from "../FilterActions";
-import { StatusFilter } from "./ProjectStatusFilter";
-import { SearchInput } from "../SearchInput";
+
 import { FilterHeader } from "../FilterHeader";
+import ComboBox, { type Option } from "@/components/ui/selects/ComboBox";
 import { GetFilteredProjects, ProjectStatus } from "@/api/project/types";
 import { PROJECT_TECH_FILTERS } from "@/constants/technologies";
+import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
+import UniversalSelect, { UniversalSelectOption } from "@/components/ui/selects/PrimarySearchSelect";
+import { TechIcon } from "@/components/ui/techStackLists/TechIcon";
 
 
-const ALL_TECH_STACK = [...PROJECT_TECH_FILTERS];
+const ALL_TECH_OPTIONS: UniversalSelectOption[] = PROJECT_TECH_FILTERS.map(
+  (tech) => ({
+    value: tech,
+    label: tech,
+    icon: <TechIcon tech={tech} size={16} />,
+  }),
+);
 
-const PROJECT_STATUSES = [
-  { value: "", label: "Все", color: "gray" },
-  { value: "ACTIVE", label: "Активные", color: "green" },
-  { value: "PAUSED", label: "На паузе", color: "yellow" },
-  { value: "COMPLETED", label: "Завершенные", color: "blue" },
+const PROJECT_STATUS_OPTIONS: Option[] = [
+  {
+    value: "ALL",
+    label: "Все статусы",
+    icon: <span className="w-2 h-2 rounded-full bg-gray-400 shrink-0" />,
+  },
+  {
+    value: "ACTIVE",
+    label: "Активные",
+    icon: <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />,
+  },
+  {
+    value: "PAUSED",
+    label: "На паузе",
+    icon: <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />,
+  },
+  {
+    value: "COMPLETED",
+    label: "Завершенные",
+    icon: <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />,
+  },
 ];
-
 
 interface ProjectSearchFiltersProps {
   projectsFilters: GetFilteredProjects;
@@ -53,7 +77,10 @@ export const ProjectSearchFilters = memo(
     }, [projectsFilters]);
 
     const handleApply = useCallback(() => {
-      onFiltersChange(local);
+      onFiltersChange({
+        ...local,
+        search: local.search?.trim() || undefined,
+      });
     }, [local, onFiltersChange]);
 
     const handleTechChange = useCallback((tech: string[] | undefined) => {
@@ -66,7 +93,7 @@ export const ProjectSearchFilters = memo(
     const handleSearchChange = useCallback((search: string) => {
       setLocal((prev) => ({
         ...prev,
-        search,
+        search: search || undefined,
       }));
     }, []);
 
@@ -74,13 +101,14 @@ export const ProjectSearchFilters = memo(
       (projectStatus: string | undefined) => {
         setLocal((prev) => ({
           ...prev,
-          projectStatus: projectStatus as ProjectStatus | undefined,
+          projectStatus:
+            !projectStatus || projectStatus === "ALL"
+              ? undefined
+              : (projectStatus as ProjectStatus),
         }));
       },
       [],
     );
-
-
 
     const handleClear = useCallback(() => {
       setLocal({
@@ -88,7 +116,6 @@ export const ProjectSearchFilters = memo(
         rating: undefined,
         tech: undefined,
         projectStatus: undefined,
-
       });
       onClear();
     }, [onClear]);
@@ -99,7 +126,7 @@ export const ProjectSearchFilters = memo(
 
     const activeFiltersCount = useMemo(() => {
       return [
-        local.search,
+        local.search?.trim(),
         local.rating,
         local.tech?.length,
         local.projectStatus,
@@ -107,57 +134,62 @@ export const ProjectSearchFilters = memo(
     }, [local]);
 
     return (
-      <div className="rounded-xl sticky flex flex-col gap-4">
+      <div className="rounded-xl flex flex-col gap-5">
         <FilterHeader
           activeFiltersCount={activeFiltersCount}
           isExpanded={isExpanded}
           onToggle={handleToggle}
+          onClear={handleClear}
+          hasActiveFilters={activeFiltersCount > 0}
+          subtitle="Найдите нужные проекты для совместной работы"
         />
 
         <div
-          className={`space-y-5 ${isExpanded ? "block" : "hidden lg:block"}`}
+          className={`space-y-5 ${isExpanded ? "block" : "hidden md:block"}`}
         >
-          {/* Поиск */}
-          <div>
-            <SearchInput
-              value={local.search}
-              onChange={handleSearchChange}
-              onApply={handleApply}
-              placeholder="Название или описание..."
-            />
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)_minmax(0,1fr)] gap-4 items-end">
+            <div className="md:col-span-2 lg:col-span-1">
+              <PrimaryInput
+               label="Поиск по словам"
+              
+                value={local.search ?? ""}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                placeholder="Название или описание проекта..."
+              />
+            </div>
 
-          {/* Технологии */}
-          <div>
-            <label className="block text-sm text-gray-400 mb-2">
-              Стек технологий
-            </label>
-            <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto custom-scrollbar">
-              <TechStackSelector
-                techs={ALL_TECH_STACK}
-                selectedTech={local.tech}
+            <div className="lg:border-l lg:border-white/[0.08] lg:pl-4">
+              <ComboBox
+                label="Статус проекта"
+                labelIcon={<FiFlag className="w-4 h-4" />}
+                fieldName="projectStatus"
+                data={PROJECT_STATUS_OPTIONS}
+                value={{ projectStatus: local.projectStatus ?? "ALL" }}
+                onChange={(patch) =>
+                  handleStatusChange(patch.projectStatus as string | undefined)
+                }
+                placeholder="Все статусы"
+              />
+            </div>
+
+            <div className="lg:border-l lg:border-white/[0.08] lg:pl-4">
+               <UniversalSelect
+                multiple
+                searchable
+                label="Стек технологий"
+                labelIcon={<FiCode className="w-4 h-4" />}
+                options={ALL_TECH_OPTIONS}
+                value={local.tech}
                 onChange={handleTechChange}
+                placeholder="Все технологии"
+                allOptionLabel="Все технологии"
+                searchPlaceholder="Найти технологию..."
+                emptyText="Технологии не найдены"
               />
             </div>
           </div>
 
-          {/* Статус */}
-          <StatusFilter
-            label="Статус проекта"
-            options={PROJECT_STATUSES}
-            selectedValue={local.projectStatus}
-            onChange={handleStatusChange}
-          />
-
-    
-
-          {/* Кнопки */}
-          <FilterActions
-            onApply={handleApply}
-            onClear={handleClear}
-            isLoading={isProjectsLoading}
-            hasActiveFilters={activeFiltersCount > 0}
-          />
+          <FilterActions onApply={handleApply} isLoading={isProjectsLoading} />
         </div>
       </div>
     );

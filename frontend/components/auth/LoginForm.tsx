@@ -2,7 +2,7 @@ import { LoginFormData, loginSchema } from "@/schemas/login.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { PrimaryInput } from "../ui/PrimaryInput";
+import { PrimaryInput } from "../ui/inputs/PrimaryInput";
 import { useLoginUser } from "@/api/auth/auth.hooks";
 
 const LoginForm = () => {

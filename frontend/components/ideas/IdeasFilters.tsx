@@ -13,8 +13,8 @@ import {
   FiX,
 } from "react-icons/fi";
 import type { IdeaSortField, IdeaSortOrder } from "@/api/ideas/types";
-import ComboBox from "@/components/ui/inputs/ComboBox";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
+import ComboBox from "@/components/ui/selects/ComboBox";
+import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { IDEA_CATEGORIES, IDEA_TECH_PRESETS } from "./constants";
 
 const IDEA_CATEGORY_OPTIONS = [
@@ -119,33 +119,18 @@ export const IdeasFilters = ({
   return (
     <div className="bg-[var(--card-primary)] border border-[var(--border-card)] rounded-2xl p-4 space-y-3">
       {/* Row 1: Search, Category, Min Rating, Sort */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-        <div className="relative lg:col-span-5">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none z-10" />
+      <div className="flex gap-2">
+
           <PrimaryInput
             type="text"
+            startIcon={<FiSearch className="w-4 h-4" />}
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Поиск по названию или описанию..."
             aria-label="Поиск по идеям"
-            className="w-full bg-black/30 border border-white/10 rounded-xl pl-9 pr-14 py-2 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500/60 transition"
+            className="w-100"
           />
-          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 z-10">
-            {searchInput !== debouncedSearch && (
-              <FiLoader className="w-4 h-4 text-gray-500 animate-spin" />
-            )}
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => onSearchChange("")}
-                aria-label="Очистить поиск"
-                className="w-6 h-6 flex items-center justify-center rounded-md text-gray-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
-              >
-                <FiX className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
+  
 
         <ComboBox
           data={IDEA_CATEGORY_OPTIONS}
@@ -153,7 +138,7 @@ export const IdeasFilters = ({
           onChange={(patch) => onCategoryChange(patch.category ?? "")}
           fieldName="category"
           placeholder="Все категории"
-          className="lg:col-span-2"
+          className="flex-1"
         />
 
         <ComboBox
@@ -162,7 +147,7 @@ export const IdeasFilters = ({
           onChange={(patch) => onMinRatingChange(Number(patch.minRating ?? 0))}
           fieldName="minRating"
           placeholder="Любой рейтинг"
-          className="lg:col-span-2"
+          className="flex-1"
         />
 
         <div className="flex items-center gap-2 lg:col-span-3">
@@ -174,22 +159,10 @@ export const IdeasFilters = ({
             }}
             fieldName="sortBy"
             placeholder="Сортировка"
-            className="flex-1 min-w-0"
+            className="flex-1"
           />
 
-          <button
-            type="button"
-            onClick={onSortOrderToggle}
-            title={sortOrder === "asc" ? "По возрастанию" : "По убыванию"}
-            aria-label="Переключить направление сортировки"
-            className="px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-gray-300 hover:text-white hover:bg-white/[0.06] transition cursor-pointer shrink-0"
-          >
-            {sortOrder === "asc" ? (
-              <FiArrowUp className="w-4 h-4" />
-            ) : (
-              <FiArrowDown className="w-4 h-4" />
-            )}
-          </button>
+   
         </div>
       </div>
 

@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
+import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { FiLoader } from "react-icons/fi";
 import { useResetPassword, useValidateResetToken } from "@/api/auth/auth.hooks";

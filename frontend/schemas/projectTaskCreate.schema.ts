@@ -69,7 +69,7 @@ export const projectTaskCreateSchema = z.object({
     .optional(),
 });
 
-export type TaskFormData = z.infer<typeof projectTaskCreateSchema>;
+export type TaskFormDataValues = z.infer<typeof projectTaskCreateSchema>;
 
 export const projectTaskEditSchema = projectTaskCreateSchema.partial();
 

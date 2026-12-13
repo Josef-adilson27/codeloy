@@ -22,13 +22,18 @@ import {
   ProjectCreateFormData,
 } from "@/schemas/project.schema";
 import { PrimaryButton } from "../ui/PrimaryButton";
-import { PrimaryInput } from "../ui/PrimaryInput";
-import { AreaOption, AreaSelect } from "./AreaSelect";
+
+import { AreaIcon } from "../ui/areas/AreaIcon";
+
 import { QUICK_TECH_SUGGESTIONS } from "./constants";
 
 import { MarkdownEditor } from "./MarkdownEditor";
 import { DeveloperRolesCreator } from "./requireRolesCreate/DeveloperRolesCreator";
 import { getAreaLabel, PROJECT_AREA_OPTIONS } from "@/constants/areas";
+import UniversalSelect, {
+  UniversalSelectOption,
+} from "../ui/selects/PrimarySearchSelect";
+import { PrimaryInput } from "../ui/inputs/PrimaryInput";
 
 export interface ProjectFormInitialValues {
   name: string;
@@ -83,24 +88,42 @@ export const ProjectFormContainer = ({
 }: ProjectFormContainerProps) => {
   const router = useRouter();
   const isCreateMode = mode === "create";
-  const canCreateProject = !isCreateMode || activeProjectsCount < maxActiveProjects;
+  const canCreateProject =
+    !isCreateMode || activeProjectsCount < maxActiveProjects;
 
   const resolvedInitial = useMemo<ProjectFormInitialValues>(
     () => initialValues ?? DEFAULT_VALUES,
     [initialValues],
   );
 
-  const resolvedAreaOptions = useMemo<AreaOption[]>(() => {
+  const resolvedAreaOptions = useMemo<UniversalSelectOption[]>(() => {
+    const baseOptions: UniversalSelectOption[] = PROJECT_AREA_OPTIONS.map(
+      (opt) => ({
+        value: opt.value,
+        label: opt.label,
+        icon: (
+          <AreaIcon
+            area={opt.icon ? { name: opt.value, icon: opt.icon } : opt.value}
+            size={14}
+          />
+        ),
+      }),
+    );
+
     const currentArea = resolvedInitial.area?.trim();
-    if (!currentArea) return PROJECT_AREA_OPTIONS;
+    if (!currentArea) return baseOptions;
     const exists = PROJECT_AREA_OPTIONS.some(
       (opt) => opt.value.toLowerCase() === currentArea.toLowerCase(),
     );
     return exists
-      ? PROJECT_AREA_OPTIONS
+      ? baseOptions
       : [
-          { value: currentArea, label: getAreaLabel(currentArea) },
-          ...PROJECT_AREA_OPTIONS,
+          {
+            value: currentArea,
+            label: getAreaLabel(currentArea),
+            icon: <AreaIcon area={currentArea} size={14} />,
+          },
+          ...baseOptions,
         ];
   }, [resolvedInitial.area]);
 
@@ -188,15 +211,30 @@ export const ProjectFormContainer = ({
   const totalSeats = roles.reduce((sum, role) => sum + role.count, 0);
 
   const checklist = [
-    { label: "Название (от 3 символов)", done: nameValue.trim().length >= 3 && !errors.name },
-    { label: "Область разработки", done: areaValue.trim().length > 0 && !errors.area },
-    { label: "Стек технологий", done: parsedTechTags.length > 0 && !errors.techStack },
-    { label: "Ссылка на GitHub", done: githubUrlValue.trim().length > 0 && !errors.githubUrl },
+    {
+      label: "Название (от 3 символов)",
+      done: nameValue.trim().length >= 3 && !errors.name,
+    },
+    {
+      label: "Область разработки",
+      done: areaValue.trim().length > 0 && !errors.area,
+    },
+    {
+      label: "Стек технологий",
+      done: parsedTechTags.length > 0 && !errors.techStack,
+    },
+    {
+      label: "Ссылка на GitHub",
+      done: githubUrlValue.trim().length > 0 && !errors.githubUrl,
+    },
     {
       label: "Описание (от 10 символов)",
       done: descriptionValue.trim().length >= 10 && !errors.description,
     },
-    { label: "Минимум 1 роль в команде", done: roles.length > 0 && !errors.requiredRoles },
+    {
+      label: "Минимум 1 роль в команде",
+      done: roles.length > 0 && !errors.requiredRoles,
+    },
   ];
 
   const completedSteps = checklist.filter((item) => item.done).length;
@@ -206,15 +244,15 @@ export const ProjectFormContainer = ({
       {/* Навигация и заголовок */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-3">
-
-
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-blue-500/15 border border-blue-500/20 shrink-0">
               <FiCode className="w-5 h-5 text-blue-400" />
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                {isCreateMode ? "Создание нового проекта" : "Редактирование проекта"}
+                {isCreateMode
+                  ? "Создание нового проекта"
+                  : "Редактирование проекта"}
               </h1>
               <p className="text-sm text-gray-400 mt-0.5">
                 {isCreateMode
@@ -292,14 +330,21 @@ export const ProjectFormContainer = ({
               </div>
 
               <Controller
-                name="area"
                 control={control}
+                name="area"
                 render={({ field }) => (
-                  <AreaSelect
+                  <UniversalSelect
+                    variant="form"
+                    multiple={false}
+                    searchable
+                    caseInsensitive
                     label="Область разработки *"
+                    placeholder="Выберите область разработки"
+                    searchPlaceholder="Поиск области..."
+                    emptyText="Область не найдена"
                     value={field.value}
-                    options={resolvedAreaOptions}
                     onChange={field.onChange}
+                    options={resolvedAreaOptions}
                     error={errors.area?.message}
                   />
                 )}

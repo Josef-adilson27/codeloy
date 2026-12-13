@@ -8,7 +8,7 @@ import { LuGraduationCap } from "react-icons/lu";
 import { toast } from "sonner";
 import { useUpdateUserProfile } from "@/api/user/user.hooks";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
+import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
   EducationFormValues,
@@ -18,9 +18,10 @@ import { ProfileEmptyState } from "../shared/layout/ProfileEmptyState";
 import { ProfileSection } from "../shared/layout/ProfileSection";
 import { ProfileEducationView } from "../shared/sections/ProfileEducationView";
 import { hasEducationData, toEducationValues } from "../shared/utils";
-import { PrimaryTextarea } from "@/components/ui/PrimaryTextarea";
+import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
 
 export const AccountEducationSection = () => {
+  
   const { user } = useAppUserData();
   const updateUserProfile = useUpdateUserProfile();
   const [isEditing, setIsEditing] = useState(false);

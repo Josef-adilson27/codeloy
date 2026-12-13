@@ -19,7 +19,8 @@ import type { Article } from "@/api/articles/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 
 import { formatDate } from "@/helpers/helpers";
-import { CardTagsList } from "../ui/TagsLists";
+import CardTagsList from "../ui/tagLists/CardTagsList";
+
 
 interface ArticleCardProps {
   article: Article;

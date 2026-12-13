@@ -28,7 +28,7 @@ import { TeamSection } from "./teamsection/TeamSection";
 import { useModal } from "@/contexts/ModalContext";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { TaskBoardMainContainer } from "../task_board/TaskBoardMainContainer";
-import ComboBox from "../ui/inputs/ComboBox";
+import ComboBox from "../ui/selects/ComboBox";
 
 export function DashboardDeveloperMainContainer() {
 

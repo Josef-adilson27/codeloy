@@ -8,7 +8,7 @@ import { useTaskboardStream, useTasks } from "@/api/taskboard/taskboard.hooks";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { TASK_AREA_OPTIONS } from "@/api/taskboard/types";
 import { useTaskUnreadCount } from "@/api/task_chat/task_chat.hooks";
-import ComboBox from "../ui/inputs/ComboBox";
+import ComboBox from "../ui/selects/ComboBox";
 import { TASK_STATUS_ORDER } from "./taskCard/constants";
 import { TaskBoardSkeleton } from "@/components/skeletons/TaskBoardSkeleton";
 

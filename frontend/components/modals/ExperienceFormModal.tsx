@@ -1,21 +1,21 @@
-// components/profile/experience/ExperienceForm.tsx
 "use client";
 
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FaCheck, FaXmark } from "react-icons/fa6";
-import { PrimaryInput } from "@/components/ui/PrimaryInput";
+import { FaCheck } from "react-icons/fa6";
+import { FiBriefcase } from "react-icons/fi";
+
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import {
   ExperienceFormValues,
   experienceSchema,
 } from "@/schemas/experience.schema";
-
 import ModalWrapper from "@/components/modals/ModalWrapper";
 import { ModalPropsMap } from "@/contexts/ModalContext";
 import { UserExperienceType } from "../accounts/shared/experince/types";
-import { PrimaryTextarea } from "../ui/PrimaryTextarea";
+import { PrimaryInput } from "../ui/inputs/PrimaryInput";
+import { PrimaryTextarea } from "../ui/inputs/PrimaryTextarea";
 
 const EMPTY_VALUES: ExperienceFormValues = {
   companyName: "",
@@ -70,13 +70,12 @@ export const ExperienceFormModal = ({
 
   const isCurrent = !!watch("isCurrent");
   const startDate = watch("startDate");
-  const descriptionLength = (watch("description") ?? "").length;
+  const descriptionValue = watch("description") ?? "";
 
   useEffect(() => {
     reset(experience ? toFormValues(experience) : EMPTY_VALUES);
   }, [experience, reset]);
 
-  // При выборе "Текущая" сразу очищаем дату окончания и её ошибку.
   const handleTypeChange = (current: boolean) => {
     setValue("isCurrent", current, { shouldDirty: true, shouldValidate: true });
     if (current) {
@@ -88,147 +87,155 @@ export const ExperienceFormModal = ({
     <ModalWrapper
       title={experience ? "Редактировать опыт" : "Добавить опыт"}
       desc="Расскажите, где вы работали и чем занимались"
+      icon={FiBriefcase}
+      size="lg"
+      disableClose={isSaving}
       onClose={onClose}
     >
-      <div className="w-full">
-        <form onSubmit={handleSubmit(onSave)} className="space-y-4" noValidate>
-          {/* Тип записи */}
-          <div>
-            <span
-              id="experience-type-label"
-              className="block text-sm font-medium text-gray-300 mb-1.5"
-            >
-              Тип записи
-            </span>
-            <div
-              role="radiogroup"
-              aria-labelledby="experience-type-label"
-              className="flex gap-2"
-            >
-              <button
-                type="button"
-                role="radio"
-                aria-checked={!isCurrent}
-                onClick={() => handleTypeChange(false)}
-                className={`flex-1 px-4 py-2.5 rounded-lg border transition text-center text-sm ${
-                  !isCurrent
-                    ? "bg-blue-500/20 border-blue-500/30 text-white"
-                    : "bg-gray-800/50 border-gray-700 text-gray-400 hover:text-white"
-                }`}
-              >
-                📜 Прошлый опыт
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={isCurrent}
-                onClick={() => handleTypeChange(true)}
-                className={`flex-1 px-4 py-2.5 rounded-lg border transition text-center text-sm ${
-                  isCurrent
-                    ? "bg-green-500/20 border-green-500/30 text-white"
-                    : "bg-gray-800/50 border-gray-700 text-gray-400 hover:text-white"
-                }`}
-              >
-                🟢 Текущая
-              </button>
-            </div>
-          </div>
-
-          {/* Компания и должность */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <PrimaryInput
-              label="Название компании *"
-              placeholder="Яндекс"
-              error={errors.companyName?.message}
-              {...register("companyName")}
-            />
-            <PrimaryInput
-              label="Должность *"
-              placeholder="Senior Frontend Developer"
-              error={errors.position?.message}
-              {...register("position")}
-            />
-          </div>
-
-          {/* Сайт и локация */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <PrimaryInput
-              label="Сайт компании"
-              placeholder="https://yandex.ru"
-              error={errors.companyUrl?.message}
-              {...register("companyUrl")}
-            />
-            <PrimaryInput
-              label="Локация"
-              placeholder="Москва"
-              error={errors.location?.message}
-              {...register("location")}
-            />
-          </div>
-
-          {/* Период */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <PrimaryInput
-              label="Дата начала *"
-              type="date"
-              error={errors.startDate?.message}
-              {...register("startDate", { deps: ["endDate"] })}
-            />
-            <PrimaryInput
-              label={isCurrent ? "Дата окончания" : "Дата окончания *"}
-              type="date"
-              min={startDate || undefined}
-              disabled={isCurrent}
-              placeholder={isCurrent ? "По настоящее время" : undefined}
-              error={errors.endDate?.message}
-              {...register("endDate")}
-            />
-          </div>
-
-          <PrimaryTextarea
-            label="Описание"
-            {...register("description")}
-            placeholder="Что делали, какие задачи решали..."
-            error={errors.description?.message}
-          />
-
-          {/* Стек */}
-          <div>
-            <PrimaryInput
-              label="Стек технологий"
-              placeholder="React, TypeScript, Node.js"
-              error={errors.techStack?.message}
-              {...register("techStack")}
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              Перечислите через запятую
-            </p>
-          </div>
-
-          {/* Кнопки */}
-          <div className="flex gap-3 pt-2">
-            <PrimaryButton
+      <form onSubmit={handleSubmit(onSave)} className="space-y-4" noValidate>
+        {/* Тип записи */}
+        <div>
+          <span
+            id="experience-type-label"
+            className="block text-sm font-medium text-gray-300 mb-1.5 pl-0.5"
+          >
+            Тип записи
+          </span>
+          <div
+            role="radiogroup"
+            aria-labelledby="experience-type-label"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+          >
+            <button
               type="button"
-              variant="gray_800"
-              className="flex-1"
-              onClick={onClose}
+              role="radio"
+              aria-checked={!isCurrent}
               disabled={isSaving}
+              onClick={() => handleTypeChange(false)}
+              className={`min-h-[42px] px-4 py-2 rounded-xl border transition text-center text-sm font-medium cursor-pointer disabled:opacity-50 ${
+                !isCurrent
+                  ? "bg-blue-500/20 border-blue-500/40 text-white"
+                  : "bg-gray-800/50 border-gray-700/80 text-gray-400 hover:text-white"
+              }`}
             >
-              Отмена
-            </PrimaryButton>
-            <PrimaryButton
-              type="submit"
-              variant="primary"
-              className="flex-1"
+              Прошлый опыт
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={isCurrent}
               disabled={isSaving}
-              loading={isSaving}
+              onClick={() => handleTypeChange(true)}
+              className={`min-h-[42px] px-4 py-2 rounded-xl border transition text-center text-sm font-medium cursor-pointer disabled:opacity-50 ${
+                isCurrent
+                  ? "bg-emerald-500/20 border-emerald-500/40 text-white"
+                  : "bg-gray-800/50 border-gray-700/80 text-gray-400 hover:text-white"
+              }`}
             >
-              <FaCheck className="w-4 h-4" />
-              {experience ? "Сохранить" : "Добавить"}
-            </PrimaryButton>
+              Текущая работа
+            </button>
           </div>
-        </form>
-      </div>
+        </div>
+
+        {/* Компания и должность */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <PrimaryInput
+            label="Название компании *"
+            placeholder="Яндекс"
+            disabled={isSaving}
+            error={errors.companyName?.message}
+            {...register("companyName")}
+          />
+          <PrimaryInput
+            label="Должность *"
+            placeholder="Senior Frontend Developer"
+            disabled={isSaving}
+            error={errors.position?.message}
+            {...register("position")}
+          />
+        </div>
+
+        {/* Сайт и локация */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <PrimaryInput
+            label="Сайт компании"
+            placeholder="https://yandex.ru"
+            disabled={isSaving}
+            error={errors.companyUrl?.message}
+            {...register("companyUrl")}
+          />
+          <PrimaryInput
+            label="Локация"
+            placeholder="Москва"
+            disabled={isSaving}
+            error={errors.location?.message}
+            {...register("location")}
+          />
+        </div>
+
+        {/* Период */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <PrimaryInput
+            label="Дата начала *"
+            type="date"
+            disabled={isSaving}
+            error={errors.startDate?.message}
+            {...register("startDate", { deps: ["endDate"] })}
+          />
+          <PrimaryInput
+            label={isCurrent ? "Дата окончания" : "Дата окончания *"}
+            type="date"
+            min={startDate || undefined}
+            disabled={isCurrent || isSaving}
+            placeholder={isCurrent ? "По настоящее время" : undefined}
+            error={errors.endDate?.message}
+            {...register("endDate")}
+          />
+        </div>
+
+        <PrimaryTextarea
+          label="Описание"
+          rows={3}
+          maxLength={DESCRIPTION_MAX}
+          showCharCount
+          value={descriptionValue}
+          disabled={isSaving}
+          placeholder="Что делали, какие задачи решали..."
+          error={errors.description?.message}
+          {...register("description")}
+        />
+
+        <PrimaryInput
+          label="Стек технологий"
+          placeholder="React, TypeScript, Node.js"
+          hint="Перечислите через запятую"
+          disabled={isSaving}
+          error={errors.techStack?.message}
+          {...register("techStack")}
+        />
+
+        <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
+          <PrimaryButton
+            type="button"
+            variant="gray_800"
+            fullWidth
+            onClick={onClose}
+            disabled={isSaving}
+          >
+            Отмена
+          </PrimaryButton>
+          <PrimaryButton
+            type="submit"
+            variant="primary"
+            fullWidth
+            disabled={isSaving}
+            loading={isSaving}
+          >
+            <FaCheck className="w-4 h-4 shrink-0" />
+            <span>{experience ? "Сохранить" : "Добавить"}</span>
+          </PrimaryButton>
+        </div>
+      </form>
     </ModalWrapper>
   );
 };

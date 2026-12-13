@@ -1,81 +1,84 @@
 "use client";
+
 import { useState } from "react";
+import { FiUserX } from "react-icons/fi";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import {
-  useChangeProjectsStatus,
-  useKickOutUser,
-} from "@/api/project/project.hooks";
+import { useKickOutUser } from "@/api/project/project.hooks";
 import { ModalPropsMap } from "@/contexts/ModalContext";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import ModalWrapper from "./ModalWrapper";
-import { PrimaryTextarea } from "../ui/PrimaryTextarea";
+import { PrimaryTextarea } from "../ui/inputs/PrimaryTextarea";
+
 
 type Props = ModalPropsMap["kickOut"] & { onClose: () => void };
 
 export const KickOutProjectModal = ({ memberId, onClose }: Props) => {
   const { activeProject } = useAppUserData();
-
-  const [kickOutReason, setkickOutReason] = useState<string>("");
+  const [kickOutReason, setKickOutReason] = useState("");
 
   const kickOut = useKickOutUser();
-  const handleUserRemoveFromProject = () => {
-    kickOut.mutate({
-      projectId: activeProject?.id || "",
-      developerId: memberId,
-      kickOutReason: kickOutReason,
-    });
-  };
-
-  const changeProjectStatus = useChangeProjectsStatus();
-  const isSubmitting = changeProjectStatus.isPending;
+  const isSubmitting = kickOut.isPending;
 
   const handleSubmit = async () => {
-    handleUserRemoveFromProject();
-    setkickOutReason("");
+    if (!activeProject?.id || isSubmitting) return;
+
+    await kickOut.mutateAsync({
+      projectId: activeProject.id,
+      developerId: memberId,
+      kickOutReason: kickOutReason.trim(),
+    });
+    setKickOutReason("");
     onClose();
   };
 
   const handleCancel = () => {
-    setkickOutReason("");
+    if (isSubmitting) return;
+    setKickOutReason("");
     onClose();
   };
 
   return (
     <ModalWrapper
-      title="Исключение пользователя!"
+      title="Исключение участника"
       desc={
-        "Прежде чем исключить пользователя, объясните причину.\nЭто позволит нам лучше понять качество работы всех участников платформы."
+        "Прежде чем исключить участника, объясните причину.\nЭто поможет лучше оценивать качество совместной работы на платформе."
       }
-      onClose={onClose}
+      icon={FiUserX}
+      tone="danger"
+      size="md"
+      disableClose={isSubmitting}
+      onClose={handleCancel}
     >
-      <div className=" flex flex-col gap-5 rl mw-full  ">
+      <div className="flex flex-col gap-4">
         <PrimaryTextarea
-          title="причина остановки"
-          placeholder="Укажите причину приостановки проекта..."
+          label="Причина исключения"
+          placeholder="Укажите причину исключения участника..."
           value={kickOutReason}
-          onChange={(e) => setkickOutReason(e.target.value)}
-          
+          disabled={isSubmitting}
+          onChange={(e) => setKickOutReason(e.target.value)}
+          rows={4}
         />
-        <>
-          <small>
-            При окончании проекта вы поставите оценку уже сделаной пользователем
-            работе.
-          </small>
-        </>
 
-        <div className="flex gap-3 mt-2">
+        <p className="text-xs text-gray-500 leading-relaxed">
+          При завершении проекта вы сможете оценить уже выполненную участником
+          работу.
+        </p>
+
+        <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
           <PrimaryButton
+            type="button"
             variant="gray_800"
-            className="flex-1"
+            fullWidth
             onClick={handleCancel}
+            disabled={isSubmitting}
           >
             Отмена
           </PrimaryButton>
 
           <PrimaryButton
-            variant="danger"
-            className="flex items-center gap-2 flex-1"
             type="button"
+            variant="danger"
+            fullWidth
             onClick={handleSubmit}
             disabled={isSubmitting}
             loading={isSubmitting}

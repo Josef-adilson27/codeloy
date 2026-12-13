@@ -1,10 +1,10 @@
 "use client";
-
 import { useMemo } from "react";
 import { FiCalendar, FiCode, FiGlobe, FiMessageSquare } from "react-icons/fi";
 import { User } from "@/api/auth/types";
-import { TechnologiesList } from "@/components/ui/TechnologiesList";
+
 import { formatRuDate, normalizeStringList } from "../utils";
+import TechStackTextList from "@/components/ui/techStackLists/TechStackTextList";
 
 interface ProfileTechStackCardProps {
   user: User;
@@ -51,8 +51,8 @@ export const ProfileTechStackCard = ({
           )}
         </div>
 
-        <TechnologiesList techStack={techList} />
 
+       <TechStackTextList techStack={techList} />
         {languagesList.length > 0 && (
           <div className="pt-3 border-t border-gray-800/80 space-y-2">
             <p className="text-xs font-medium text-gray-400 flex items-center gap-1.5">

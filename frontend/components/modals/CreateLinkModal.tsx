@@ -1,14 +1,22 @@
+"use client";
+
 import React from "react";
-import { PrimaryButton } from "../ui/PrimaryButton";
-import { PrimaryInput } from "../ui/PrimaryInput";
 import { useForm } from "react-hook-form";
-import { FiPlusCircle } from "react-icons/fi";
+import { FiLink, FiPlusCircle } from "react-icons/fi";
+import { PrimaryButton } from "../ui/PrimaryButton";
+
 import { ModalPropsMap } from "@/contexts/ModalContext";
 import { UseCreateProjectLink } from "@/api/project/project.hooks";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import ModalWrapper from "./ModalWrapper";
+import { PrimaryInput } from "../ui/inputs/PrimaryInput";
 
-type Props = ModalPropsMap["createTask"] & { onClose: () => void };
+type Props = ModalPropsMap["createLink"] & { onClose: () => void };
+
+interface CreateLinkFormValues {
+  name: string;
+  link: string;
+}
 
 export const CreateLinkModal = ({ onClose }: Props) => {
   const {
@@ -16,77 +24,97 @@ export const CreateLinkModal = ({ onClose }: Props) => {
     handleSubmit,
     formState: { errors },
     reset,
-    setError,
-  } = useForm<{
-    projectId: string;
-    name: string;
-    link: string;
-  }>({
+  } = useForm<CreateLinkFormValues>({
     mode: "onChange",
+    defaultValues: { name: "", link: "" },
   });
 
   const createProjectLink = UseCreateProjectLink();
-
   const { activeProject } = useAppUserData();
+  const isSubmitting = createProjectLink.isPending;
 
   if (!activeProject?.id) {
     return null;
   }
 
   const handleCancel = () => {
+    if (isSubmitting) return;
     reset();
     onClose();
   };
 
-  const onSave = (data: { name: string; link: string }) => {
-    createProjectLink.mutateAsync({
+  const onSave = async (data: CreateLinkFormValues) => {
+    await createProjectLink.mutateAsync({
       projectId: activeProject.id,
-      ...data,
+      name: data.name.trim(),
+      link: data.link.trim(),
     });
+    reset();
     onClose();
   };
 
   return (
-    <ModalWrapper title="Создать ссылку" desc="" onClose={onClose}>
-      <div className="w-2xl max-w-md">
-     
-        <form onSubmit={handleSubmit(onSave)} className="space-y-4">
-          <PrimaryInput
-            label="Название кнопки"
-            required
-            placeholder="Например: Документация"
-            {...register("name")}
-          />
-          <PrimaryInput
-            label="URL ссылки"
-            required
-            placeholder="https://example.com"
-            {...register("link")}
-          />
+    <ModalWrapper
+      title="Создать ссылку"
+      desc="Добавьте быструю ссылку на ресурс проекта"
+      icon={FiLink}
+      size="sm"
+      disableClose={isSubmitting}
+      onClose={handleCancel}
+    >
+      <form onSubmit={handleSubmit(onSave)} className="space-y-4" noValidate>
+        <PrimaryInput
+          label="Название кнопки *"
+          placeholder="Например: Документация"
+          disabled={isSubmitting}
+          error={errors.name?.message}
+          {...register("name", {
+            required: "Введите название ссылки",
+            minLength: {
+              value: 2,
+              message: "Минимум 2 символа",
+            },
+          })}
+        />
 
-          {/* Form Actions */}
-          <div className="flex gap-3 pt-4">
-            <PrimaryButton
-              variant="gray_800"
-              className="w-full"
-              onClick={handleCancel}
-            >
-              <>
-                <p>Отмена</p>
-              </>
-            </PrimaryButton>
+        <PrimaryInput
+          type="url"
+          label="URL ссылки *"
+          placeholder="https://example.com"
+          disabled={isSubmitting}
+          error={errors.link?.message}
+          {...register("link", {
+            required: "Укажите URL ссылки",
+            pattern: {
+              value: /^https?:\/\/.+/i,
+              message: "Ссылка должна начинаться с http:// или https://",
+            },
+          })}
+        />
 
-            <PrimaryButton
-              type="submit"
-              variant="primary"
-              className=" flex  gap-5"
-            >
-              <FiPlusCircle className="w-4 h-4" />
-              <p>Сохранить</p>
-            </PrimaryButton>
-          </div>
-        </form>
-      </div>
+        <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
+          <PrimaryButton
+            type="button"
+            variant="gray_800"
+            fullWidth
+            onClick={handleCancel}
+            disabled={isSubmitting}
+          >
+            Отмена
+          </PrimaryButton>
+
+          <PrimaryButton
+            type="submit"
+            variant="primary"
+            fullWidth
+            disabled={isSubmitting}
+            loading={isSubmitting}
+          >
+            <FiPlusCircle className="w-4 h-4 shrink-0" />
+            <span>Сохранить</span>
+          </PrimaryButton>
+        </div>
+      </form>
     </ModalWrapper>
   );
 };
