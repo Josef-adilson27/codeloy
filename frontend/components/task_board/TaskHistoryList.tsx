@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { UserAvatar } from '../ui/UserAvatar';
 import {
   FiEdit2,
   FiUser,
@@ -11,7 +11,8 @@ import {
 } from 'react-icons/fi';
 import { Pagination } from '../ui/Pagination';
 import { TaskHistoryItem } from '@/api/taskboard/types';
-import { TaskHistorySkeleton } from '@/components/skeletons/TaskBoardSkeleton';
+import SkeletonFactory from '@/components/skeletons/SkeletonFactory';
+import { getAreaLabel } from '@/constants/areas';
 
 // ============================================
 // КОНСТАНТЫ (без изменений)
@@ -69,6 +70,7 @@ const FIELD_COLORS: Record<string, string> = {
 const formatValue = (fieldName: string, value: string | null): string => {
   if (value === null) return '—';
   if (fieldName === 'status') return STATUS_LABELS[value] || value;
+  if (fieldName === 'area') return getAreaLabel(value, '—');
   if (fieldName === 'dueDate') {
     const date = new Date(value);
     return Number.isNaN(date.getTime())
@@ -117,7 +119,7 @@ export const TaskHistoryList = ({
   // ЗАГРУЗКА
   // ============================================
   if (isLoading) {
-    return <TaskHistorySkeleton />;
+    return <SkeletonFactory type="taskBoard.history" />;
   }
 
   // ============================================
@@ -166,13 +168,11 @@ export const TaskHistoryList = ({
 
               {/* Аватар */}
               <div className="relative flex-shrink-0">
-                <Image
-                  width={28}
-                  height={28}
-                  unoptimized
-                  src={item.user.avatar || '/default-avatar.png'}
-                  alt={item.user.name}
-                  className="w-7 h-7 rounded-full object-cover ring-2 ring-gray-900"
+                <UserAvatar
+                  src={item.user.avatar}
+                  name={item.user.name}
+                  size={28}
+                  className="w-7 h-7 ring-2 ring-gray-900"
                 />
               </div>
 

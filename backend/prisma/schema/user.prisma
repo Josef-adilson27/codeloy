@@ -41,7 +41,7 @@ model User {
   userYoutubeVideo    UserYoutubeVideo[]
   userExperience      UserExperience[]
   taskCommentRead     TaskCommentRead[]
-  personalProjects     PersonalProject[]
+ 
 
   //таскборд
   taskMessage  TaskMessage[]

@@ -1,9 +1,10 @@
-// components/mentor/MentorHelpRequestCard.tsx
 'use client';
 
 import { useState } from 'react';
 import { FaCalendar, FaCode, FaFileCode } from 'react-icons/fa6';
 import { FiCheck, FiCheckCircle, FiChevronDown, FiChevronUp, FiClock, FiCopy, FiLink, FiMessageCircle, FiSend } from 'react-icons/fi';
+import CardTechStackList from '@/components/ui/techStackLists/CardTechStackList';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 
 // ============================================
 // ТИПЫ
@@ -260,10 +261,11 @@ export const MentorHelpRequestCard = ({
 
         {/* Разработчик */}
         <div className="flex items-center gap-3 mt-3 pt-3 border-t border-gray-700/30">
-          <img
+          <UserAvatar
             src={request.developer.avatar}
-            alt={request.developer.name}
-            className="w-8 h-8 rounded-full object-cover border border-gray-600"
+            name={request.developer.name}
+            size={32}
+            className="w-8 h-8 border border-gray-600"
           />
           <div>
             <p className="text-white text-sm font-medium">{request.developer.name}</p>
@@ -278,20 +280,16 @@ export const MentorHelpRequestCard = ({
         </div>
 
         {/* Проект */}
-        <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
+        <div className="flex items-center gap-2 mt-2 text-xs text-gray-500 flex-wrap">
           <span>Проект:</span>
           <span className="text-gray-300">{request.project.name}</span>
           <span className="text-gray-600">•</span>
-          <div className="flex gap-1">
-            {request.project.techStack.slice(0, 3).map((tech) => (
-              <span key={tech} className="px-1.5 py-0.5 bg-gray-700/30 rounded text-gray-400">
-                {tech}
-              </span>
-            ))}
-            {request.project.techStack.length > 3 && (
-              <span className="text-gray-500">+{request.project.techStack.length - 3}</span>
-            )}
-          </div>
+          <CardTechStackList
+            techStack={request.project.techStack}
+            maxVisible={4}
+            size={16}
+            emptyText={null}
+          />
         </div>
       </div>
 
@@ -390,10 +388,11 @@ export const MentorHelpRequestCard = ({
                       className="bg-gray-800/30 border border-gray-700/30 rounded-xl p-3"
                     >
                       <div className="flex items-center gap-3">
-                        <img
+                        <UserAvatar
                           src={response.mentorAvatar}
-                          alt={response.mentorName}
-                          className="w-6 h-6 rounded-full object-cover"
+                          name={response.mentorName}
+                          size={24}
+                          className="w-6 h-6"
                         />
                         <span className="text-white text-sm font-medium">
                           {response.mentorName}

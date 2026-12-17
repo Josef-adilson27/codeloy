@@ -46,6 +46,10 @@ export function useUpdateProject() {
     }) => projectsApi.updateProject(data, projectId),
 
     onSuccess: (data, variables) => {
+      queryClient.setQueryData<Project | undefined>(
+        projectKeys.detail(variables.projectId),
+        data,
+      );
       queryClient.setQueryData<UserProjectResponse | undefined>(
         projectKeys.byId(variables.projectId),
         (old) => (old ? { ...old, project: data } : old),
@@ -131,15 +135,12 @@ export function useGetProjectsByFilters(
     totalPages: number;
   }>({
     queryKey: projectKeys.filtered(filters, page, limit),
-    queryFn: ({ signal }) =>
-      projectsApi.getProjectsByFilters(
-        {
-          ...filters,
-          page,
-          limit,
-        },
-        signal,
-      ),
+    queryFn: () =>
+      projectsApi.getProjectsByFilters({
+        ...filters,
+        page,
+        limit,
+      }),
     enabled,
     placeholderData: (previousData) => previousData,
     staleTime: 5 * 60 * 1000,
@@ -238,7 +239,7 @@ export const UseDeleteProjectLink = () => {
 
 export function useGetProjectById(id: string): UseQueryResult<Project, Error> {
   return useQuery<Project, Error>({
-    queryKey: projectKeys.all(),
+    queryKey: projectKeys.detail(id),
     queryFn: () => projectsApi.getProjectById(id),
     staleTime: 0,
     gcTime: 60 * 1000,

@@ -1,5 +1,5 @@
 "use client";
-import { ReactNode, useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import { FiImage } from "react-icons/fi";
 import { PhotoResponse } from "@/api/photos/types";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
@@ -26,6 +26,7 @@ export const PhotoGallerySection = ({
   uploadSlot,
   showCount = false,
 }: PhotoGallerySectionProps) => {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const selectedPhoto =
     selectedPhotoId !== null
@@ -57,12 +58,16 @@ export const PhotoGallerySection = ({
             title="Фотографии пока не добавлены"
           />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-h-[600px] overflow-y-auto p-0.5 custom-scroll">
+          <div
+            ref={scrollContainerRef}
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-h-[600px] overflow-y-auto p-0.5 custom-scroll"
+          >
             {uploadSlot}
             {photos.map((photo) => (
               <SharedPhotoGrid
                 key={photo.id}
                 photo={photo}
+                scrollRootRef={scrollContainerRef}
                 onOpen={() => setSelectedPhotoId(photo.id)}
               />
             ))}

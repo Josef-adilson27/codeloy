@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { UserRole } from '@prisma/client';
+import { RemoveDuplicateWords } from '../../utils/dto.utils';
 
 export const USER_SORT_OPTIONS = ['rating', 'projects', 'experience'] as const;
 export type UserSortBy = (typeof USER_SORT_OPTIONS)[number];
@@ -55,6 +56,7 @@ export class UserFiltersDto {
   @Type(() => Number)
   rating?: number;
 
+  @RemoveDuplicateWords(',', { emptyAsUndefined: true })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })

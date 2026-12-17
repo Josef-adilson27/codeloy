@@ -1,9 +1,9 @@
+"use client";
 import Link from "next/link";
-import Image from "next/image";
 import { ReactNode } from "react";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 interface EntityCardProps {
-
   href: string;
   avatar: string;
   name: string;
@@ -33,13 +33,11 @@ export const EntityCard = ({
     >
       <div className="flex items-start gap-3">
         <Link href={""} className="flex-shrink-0">
-          <Image
-            width={54}
-            height={54}
-            unoptimized
-            src={avatar || "/default-avatar.png"}
-            className="w-14 h-14 rounded-full object-cover border-2 border-gray-700 hover:border-gray-500 transition"
-            alt={name}
+          <UserAvatar
+            size={56}
+            src={avatar}
+            name={name}
+            className="w-14 h-14 border-2 border-gray-700 hover:border-gray-500 transition"
           />
         </Link>
 

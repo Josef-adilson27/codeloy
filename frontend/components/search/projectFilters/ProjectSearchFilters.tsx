@@ -13,12 +13,14 @@ import { FiCode, FiFlag } from "react-icons/fi";
 import { FilterActions } from "../FilterActions";
 
 import { FilterHeader } from "../FilterHeader";
-import ComboBox, { type Option } from "@/components/ui/selects/ComboBox";
+
 import { GetFilteredProjects, ProjectStatus } from "@/api/project/types";
 import { PROJECT_TECH_FILTERS } from "@/constants/technologies";
 import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
-import UniversalSelect, { UniversalSelectOption } from "@/components/ui/selects/PrimarySearchSelect";
+
 import { TechIcon } from "@/components/ui/techStackLists/TechIcon";
+import PrimarySearchSelect, { UniversalSelectOption } from "@/components/ui/selects/PrimarySearchSelect";
+import PrimarySelect, { Option } from "@/components/ui/selects/PrimaryComboBox";
 
 
 const ALL_TECH_OPTIONS: UniversalSelectOption[] = PROJECT_TECH_FILTERS.map(
@@ -159,7 +161,7 @@ export const ProjectSearchFilters = memo(
             </div>
 
             <div className="lg:border-l lg:border-white/[0.08] lg:pl-4">
-              <ComboBox
+              <PrimarySelect
                 label="Статус проекта"
                 labelIcon={<FiFlag className="w-4 h-4" />}
                 fieldName="projectStatus"
@@ -173,7 +175,7 @@ export const ProjectSearchFilters = memo(
             </div>
 
             <div className="lg:border-l lg:border-white/[0.08] lg:pl-4">
-               <UniversalSelect
+               <PrimarySearchSelect
                 multiple
                 searchable
                 label="Стек технологий"

@@ -2,12 +2,15 @@
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useUpdateProject } from "@/api/project/project.hooks";
-import { DeveloperRoleReqiuredForProject, Project } from "@/api/project/types";
-import { resolveAreaValue } from "@/constants/areas";
 import {
-  ProjectFormContainer,
-  ProjectFormInitialValues,
-} from "../project_create/ProjectFormContainer";
+  DeveloperRoleReqiuredForProject,
+  Project,
+  ProjectUpdate,
+} from "@/api/project/types";
+import { resolveAreaValue } from "@/constants/areas";
+import { ProjectUpdateFormData } from "@/schemas/project.schema";
+import { ProjectEditForm, ProjectEditInitialValues } from "./ProjectEditForm";
+
 
 const normalizeTechStack = (techStack?: string[] | string): string => {
   if (Array.isArray(techStack)) return techStack.join(", ");
@@ -27,8 +30,6 @@ const normalizeRoles = (
   }));
 };
 
-
- 
 export const EditProjectContainer = ({
   projectData,
 }: {
@@ -37,12 +38,12 @@ export const EditProjectContainer = ({
   const router = useRouter();
   const updateProject = useUpdateProject();
 
-  const initialValues = useMemo<ProjectFormInitialValues>(
+  const initialValues = useMemo<ProjectEditInitialValues>(
     () => ({
       name: projectData.name ?? "",
       description: projectData.description ?? "",
       techStack: normalizeTechStack(projectData.techStack),
-      area: resolveAreaValue(projectData.area),
+      area: resolveAreaValue(projectData.area, ""),
       githubUrl: projectData.githubUrl ?? "",
       liveUrl: projectData.liveUrl ?? "",
       requiredRoles: normalizeRoles(projectData.requiredRoles),
@@ -50,32 +51,35 @@ export const EditProjectContainer = ({
     [projectData],
   );
 
-  const handleUpdate = async (values: ProjectFormInitialValues) => {
+  const handleUpdate = async (values: ProjectUpdateFormData) => {
+    const payload: ProjectUpdate = {};
+
+    if (values.name !== undefined) payload.name = values.name;
+    if (values.description !== undefined) payload.description = values.description;
+    if (values.techStack !== undefined) payload.techStack = values.techStack;
+    if (values.area !== undefined) payload.area = values.area;
+    if (values.githubUrl !== undefined) payload.githubUrl = values.githubUrl ?? undefined;
+    if (values.liveUrl !== undefined) payload.liveUrl = values.liveUrl ?? undefined;
+    if (values.requiredRoles !== undefined) {
+      payload.requiredRoles = values.requiredRoles.map((role) => ({
+        position: role.position,
+        level: role.level,
+        techStack: role.techStack,
+        count: Number(role.count),
+        filledCount: Number(role.filledCount ?? 0),
+        requirements: role.requirements ?? "",
+      }));
+    }
+
     await updateProject.mutateAsync({
       projectId: String(projectData.id),
-      data: {
-        name: values.name,
-        description: values.description,
-        techStack: values.techStack,
-        area: values.area,
-        githubUrl: values.githubUrl,
-        liveUrl: values.liveUrl,
-        requiredRoles: values.requiredRoles.map((role) => ({
-          position: role.position,
-          level: role.level,
-          techStack: role.techStack,
-          count: Number(role.count),
-          filledCount: Number(role.filledCount ?? 0),
-          requirements: role.requirements ?? "",
-        })),
-      },
+      data: payload,
     });
     router.back();
   };
 
   return (
-    <ProjectFormContainer
-      mode="edit"
+    <ProjectEditForm
       initialValues={initialValues}
       isSubmitting={updateProject.isPending}
       onSubmitProject={handleUpdate}

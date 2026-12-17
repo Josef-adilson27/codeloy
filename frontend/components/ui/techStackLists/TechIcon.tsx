@@ -2,6 +2,7 @@
 
 import { getTechIcon, shouldInvertTechIcon } from "@/constants/technologies";
 import { TechItem } from "@/constants/types";
+import Image from "next/image";
 import { useState } from "react";
 import { FiCode } from "react-icons/fi";
 
@@ -25,10 +26,11 @@ export const TechIcon = ({
   const rawName = typeof tech === "string" ? tech : tech.name;
   const resolved = getTechIcon(rawName);
   const displayName = resolved?.name ?? rawName;
-  const iconUrl =
+  const rawIconUrl =
     typeof tech === "string"
       ? resolved?.icon ?? ""
       : tech.icon || resolved?.icon || "";
+  const iconUrl = rawIconUrl.trim();
 
   const invertOnDark = shouldInvertTechIcon(displayName);
   const showImage = Boolean(iconUrl) && failedSrc !== iconUrl;
@@ -39,12 +41,12 @@ export const TechIcon = ({
       title={displayName}
     >
       {showImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={iconUrl}
           alt={displayName}
           width={size}
           height={size}
+          unoptimized
           loading="lazy"
           decoding="async"
           onError={() => setFailedSrc(iconUrl)}

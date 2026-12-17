@@ -11,9 +11,9 @@ function HowItWorks({ steps }: { steps: StepItem[] }) {
   return (
     <section
       id="how-it-works"
-      className="py-16 lg:py-20 border-t border-white/[0.06]"
+      className="py-16 lg:py-20  "
     >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl  mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-10 lg:mb-12">
           <p className="text-xs font-semibold text-sky-400 tracking-wide mb-2">
             03. Процесс работы

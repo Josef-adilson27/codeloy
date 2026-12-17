@@ -12,6 +12,7 @@ interface ProfileShellProps<T extends string> {
   activeTab: T;
   onTabChange: (tab: T) => void;
   tabContent: ReactNode;
+  middleSection?: ReactNode;
   videosSection: ReactNode;
   tabsAriaLabel?: string;
 }
@@ -24,6 +25,7 @@ export function ProfileShell<T extends string>({
   activeTab,
   onTabChange,
   tabContent,
+  middleSection,
   videosSection,
   tabsAriaLabel,
 }: ProfileShellProps<T>) {
@@ -62,6 +64,8 @@ export function ProfileShell<T extends string>({
             <div>{tabContent}</div>
           </div>
         </div>
+
+        {middleSection}
 
         {videosSection}
       </div>

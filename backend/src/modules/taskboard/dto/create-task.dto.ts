@@ -23,10 +23,11 @@ export class CreateTaskDto {
   @MaxLength(100)
   title: string;
 
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
   @MinLength(10)
-  @MaxLength(1000)
+  @MaxLength(500, { message: 'Описание не должно превышать 500 символов' })
   description: string;
 
   @IsOptional()

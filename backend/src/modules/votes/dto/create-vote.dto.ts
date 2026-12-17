@@ -1,4 +1,4 @@
-// project-bounty/dto/create-bounty.dto.ts
+
 import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -20,7 +20,7 @@ export class CreateProjectVouteDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString({ message: 'Описание должно быть строкой' })
   @MinLength(10, { message: 'Описание должно содержать минимум 10 символов' })
-  @MaxLength(2000, { message: 'Описание не должно превышать 2000 символов' })
+  @MaxLength(500, { message: 'Описание не должно превышать 500 символов' })
   description: string;
 
   @StringToArrayWithCapitalize()

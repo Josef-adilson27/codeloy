@@ -17,7 +17,7 @@ export const CreateProjectSchema = z.object({
   name: z
     .string()
     .min(3, "Название проекта обязательно")
-    .max(100, "Название не должно превышать 100 символов'"),
+    .max(100, "Название не должно превышать 100 символов"),
 
   area: z.string({
     message: "Область разработки обязательна",
@@ -29,7 +29,7 @@ export const CreateProjectSchema = z.object({
   description: z
     .string("Описание должно присутвовать")
     .min(10, "Описание должно содержать минимум 10 символов")
-    .max(2000, "Описание не должно превышать 2000 символов'"),
+    .max(500, "Описание не должно превышать 500 символов"),
 
   liveUrl: z.string().optional(),
   requiredRoles: z
@@ -39,32 +39,79 @@ export const CreateProjectSchema = z.object({
 
 
 
+const isValidOptionalHttpUrl = (value?: string | null) => {
+  if (value === undefined || value === null) return true;
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+export const UpdateRoleSchema = RoleSchema.extend({
+  id: z.string().optional(),
+  filledCount: z.number().min(0).optional(),
+});
+
 export const UpdateProjectSchema = z.object({
   name: z
     .string()
-    .min(3, "Название проекта должно содержать минимум 3 символа")
-    .max(100, "Название не должно превышать 100 символов"),
-  area: z
-    .string({
-      message: "Область разработки обязательна",
-    })
-    .min(1, "Область разработки обязательна"),
-  githubUrl: z.url("Введите корректный GitHub URL"),
-  techStack: z.string().min(1, "Технологии не могут быть пустыми"),
-  description: z
-    .string("Описание должно присутствовать")
-    .min(10, "Описание должно содержать минимум 10 символов")
-    .max(2000, "Описание не должно превышать 2000 символов"),
-liveUrl: z
-  .union([
-    z.literal(''),
-    z.null(),                 
-    z.url('Введите корректный URL'),
-  ])
-  .optional(),
-  requiredRoles: z
-    .array(RoleSchema)
+    .refine(
+      (val) => {
+        const trimmed = val.trim();
+        return trimmed.length === 0 || trimmed.length >= 3;
+      },
+      "Название проекта должно содержать минимум 3 символа",
+    )
+    .refine(
+      (val) => val.trim().length <= 100,
+      "Название не должно превышать 100 символов",
+    )
     .optional(),
+  area: z
+    .string()
+    .refine(
+      (val) => val.trim().length <= 100,
+      "Область разработки не должна превышать 100 символов",
+    )
+    .optional(),
+  githubUrl: z
+    .string()
+    .nullable()
+    .optional()
+    .refine(isValidOptionalHttpUrl, "Введите корректный GitHub URL")
+    .refine(
+      (val) => !val || val.trim().length <= 500,
+      "Ссылка не должна превышать 500 символов",
+    ),
+  techStack: z.string().optional(),
+  description: z
+    .string()
+    .refine(
+      (val) => {
+        const trimmed = val.trim();
+        return trimmed.length === 0 || trimmed.length >= 10;
+      },
+      "Описание должно содержать минимум 10 символов",
+    )
+    .refine(
+      (val) => val.trim().length <= 500,
+      "Описание не должно превышать 500 символов",
+    )
+    .optional(),
+  liveUrl: z
+    .string()
+    .nullable()
+    .optional()
+    .refine(isValidOptionalHttpUrl, "Введите корректный URL")
+    .refine(
+      (val) => !val || val.trim().length <= 500,
+      "Ссылка не должна превышать 500 символов",
+    ),
+  requiredRoles: z.array(UpdateRoleSchema).optional(),
 });
 
 export type ProjectCreateFormData = z.infer<typeof CreateProjectSchema>;

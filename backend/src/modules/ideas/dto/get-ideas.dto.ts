@@ -10,6 +10,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
+import { RemoveDuplicateWords } from '../../utils/dto.utils';
 
 const toOptionalBoolean = ({ value }: { value: unknown }) => {
   if (value === undefined || value === null || value === '') return undefined;
@@ -17,24 +18,6 @@ const toOptionalBoolean = ({ value }: { value: unknown }) => {
   if (value === 'true' || value === '1') return true;
   if (value === 'false' || value === '0') return false;
   return undefined;
-};
-
-const toTechArray = ({ value }: { value: unknown }): string[] | undefined => {
-  if (value === undefined || value === null || value === '') return undefined;
-  const raw =
-    typeof value === 'string'
-      ? value.split(',')
-      : Array.isArray(value)
-        ? value
-        : [];
-  const cleaned = Array.from(
-    new Set(
-      raw
-        .map((item) => (typeof item === 'string' ? item.trim() : ''))
-        .filter(Boolean),
-    ),
-  );
-  return cleaned.length > 0 ? cleaned : undefined;
 };
 
 export class GetIdeasDto {
@@ -65,7 +48,7 @@ export class GetIdeasDto {
   @IsString()
   category?: string;
 
-  @Transform(toTechArray)
+  @RemoveDuplicateWords(',', { emptyAsUndefined: true })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })

@@ -6,7 +6,6 @@ import { PrimaryInput } from "../ui/inputs/PrimaryInput";
 import { useLoginUser } from "@/api/auth/auth.hooks";
 
 const LoginForm = () => {
-  
   const registerMutation = useLoginUser();
   const { isPending } = registerMutation;
 
@@ -33,6 +32,7 @@ const LoginForm = () => {
         label="Email"
         type="email"
         disabled={isSubmitting}
+        fullWidth
         placeholder="Введите Email"
         error={errors.email?.message}
         {...register("email")}
@@ -40,6 +40,7 @@ const LoginForm = () => {
       <PrimaryInput
         label="Пароль"
         type="password"
+        fullWidth
         disabled={isSubmitting}
         placeholder="Введите пароль"
         error={errors.password?.message}

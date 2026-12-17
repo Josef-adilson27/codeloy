@@ -17,7 +17,6 @@ import {
 } from "./types";
 import { articlesKeys, authKeys } from "../react-query-keys";
 
-
 export { articlesKeys };
 
 export const useGetArticles = (
@@ -28,8 +27,12 @@ export const useGetArticles = (
     queryKey: articlesKeys.list(params),
     queryFn: () => articlesApi.getArticles(params),
     enabled: options?.enabled ?? true,
-    staleTime: 30_000,
     placeholderData: (prev) => prev,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 };
 
@@ -177,12 +180,8 @@ export const useDeleteArticleComment = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      commentId,
-    }: {
-      articleId: string;
-      commentId: string;
-    }) => articlesApi.deleteComment(commentId),
+    mutationFn: ({ commentId }: { articleId: string; commentId: string }) =>
+      articlesApi.deleteComment(commentId),
     onSuccess: (_res, variables) => {
       queryClient.invalidateQueries({
         queryKey: articlesKeys.comments(variables.articleId),

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FiHelpCircle, FiX } from "react-icons/fi";
@@ -9,6 +8,7 @@ import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useHeaderNavbar } from "@/contexts/HeaderNavbarContext";
 import { useModal } from "@/contexts/ModalContext";
 import { useSidebar } from "@/contexts/SidebarBagesContext";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import NavItem from "./NavItem";
 import {
   formatBadgeCount,
@@ -124,22 +124,13 @@ export function MobileSideBar() {
               onClick={closeNavbar}
               className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/[0.06] transition"
             >
-              <div className="relative w-10 h-10 shrink-0 rounded-full overflow-hidden bg-gray-800 border border-white/15 flex items-center justify-center">
-                {user.avatar ? (
-                  <Image
-                    src={user.avatar}
-                    alt={user.name || "Аватар"}
-                    width={40}
-                    height={40}
-                    className="w-full h-full object-cover"
-                    unoptimized
-                  />
-                ) : (
-                  <span className="text-xs font-semibold text-white/80">
-                    {(user.name?.[0] || "U").toUpperCase()}
-                  </span>
-                )}
-              </div>
+              <UserAvatar
+                src={user.avatar}
+                name={user.name}
+                alt={user.name || "Аватар"}
+                size={40}
+                className="w-10 h-10 border border-white/15"
+              />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-white truncate">
                   {user.name || "Профиль"}

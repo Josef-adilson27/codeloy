@@ -1,10 +1,11 @@
+"use client"
 import React from "react";
 import { Course, TopicType } from "./utils";
 import TopicCard from "./TopicCard";
 import { FiClock, FiCode, FiFileText, FiPlay } from "react-icons/fi";
 import { BackButton } from "../ui/BackButton";
-import Image from "next/image";
 import { PrimaryButton } from "../ui/PrimaryButton";
+import { UserAvatar } from "../ui/UserAvatar";
 
 const TopicContainer = ({ course }: { course: Course }) => {
   const typeConfig: Record<TopicType, { icon: typeof FiPlay; label: string }> =
@@ -105,13 +106,11 @@ const TopicContainer = ({ course }: { course: Course }) => {
           ============================================ */}
       <div className="flex items-center gap-4 mt-8 p-4 sm:p-5 bg-gray-800/20 border border-gray-700/30 rounded-2xl">
         <div className="relative shrink-0">
-          <Image
-            width={56}
-            height={56}
-            unoptimized
+          <UserAvatar
             src={course.interviewer.avatar}
-            alt={course.interviewer.name}
-            className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-gray-600"
+            name={course.interviewer.name}
+            size={56}
+            className="w-12 h-12 sm:w-14 sm:h-14 border-2 border-gray-600"
           />
           <span className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-gray-950" />
         </div>

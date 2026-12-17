@@ -1,3 +1,4 @@
+"use client"
 import Image from "next/image";
 import Link from "next/link";
 import { formatBadgeCount } from "./sidebarConfig";
@@ -42,6 +43,7 @@ export const NavItem = ({
         <div className="flex items-center gap-3 min-w-0">
           <Image
             unoptimized
+            decoding="async"
             width={22}
             height={22}
             src={iconSrc}
@@ -84,6 +86,7 @@ export const NavItem = ({
         >
           <Image
             unoptimized
+            decoding="async"
             width={28}
             height={28}
             src={iconSrc}

@@ -1,9 +1,9 @@
 "use client";
 
 import { PhotoComment } from "@/api/photos/types";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { formatDate } from "@/helpers/helpers";
-import Image from "next/image";
 import { useState } from "react";
 import {
   FiCheck,
@@ -20,26 +20,15 @@ interface PhotoCommentItemProps {
   onHandleCommentUpdate: (commentId: string, content: string) => Promise<void>;
 }
 
-const CommentAvatar = ({ src, name }: { src?: string | null; name: string }) => {
-  const initial = (name.trim()[0] || "U").toUpperCase();
-
-  return (
-    <div className="w-8 h-8 rounded-full bg-white/10 shrink-0 overflow-hidden ring-1 ring-white/10 flex items-center justify-center">
-      {src ? (
-        <Image
-          src={src}
-          alt={name}
-          width={32}
-          height={32}
-          unoptimized
-          className="object-cover w-full h-full"
-        />
-      ) : (
-        <span className="text-xs font-semibold text-gray-300">{initial}</span>
-      )}
-    </div>
-  );
-};
+const CommentAvatar = ({ src, name }: { src?: string | null; name: string }) => (
+  <UserAvatar
+    src={src}
+    name={name}
+    size={32}
+    className="w-8 h-8 ring-1 ring-white/10"
+    fallbackClassName="bg-white/10 text-gray-300"
+  />
+);
 
 export function SharedPhotoCommentItem({
   comment,

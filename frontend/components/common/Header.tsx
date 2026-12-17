@@ -1,10 +1,11 @@
 "use client";
 import { FiMenu } from "react-icons/fi";
-import Image from "next/image";
 import Link from "next/link";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useHeaderNavbar } from "@/contexts/HeaderNavbarContext";
 import { Notifications } from "../notification/Notifications";
+import { UserAvatar } from "../ui/UserAvatar";
+import { AssigneeTeamSelect } from "../task_board/AssigneeTeamSelect";
 
 interface HeaderProps {
   children?: React.ReactNode;
@@ -38,19 +39,15 @@ const Header = ({ children }: HeaderProps) => {
         <Notifications />
 
         <div className="flex gap-3 items-center">
-
-
           <Link href="/profile/account">
-            <div className="relative w-14 h-14 max-sm:w-12  max-sm:h-12 rounded-full    hover:scale-105 transition-all cursor-pointer overflow-hidden bg-gray-800">
-              <Image
-                src={user.avatar}
-                alt={user.name || "Аватар"}
-                width={56}
-                height={56}
-                className="w-full h-full object-cover"
-                unoptimized
-              />
-            </div>
+            <UserAvatar
+              src={user.avatar}
+              name={user.name}
+              alt={user.name || "Аватар"}
+              size={56}
+              priority
+              className="w-14 h-14 max-sm:w-12 max-sm:h-12 hover:scale-105 transition-all cursor-pointer"
+            />
           </Link>
         </div>
       </div>

@@ -3,7 +3,7 @@
   body {
     background: linear-gradient(
         125deg,
-        #1b1b1f 0%,
+        #000000 0%,
         #17171b 90%,
         var(--background-dark) 100%
       )

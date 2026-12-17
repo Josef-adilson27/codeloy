@@ -85,6 +85,8 @@ export const SKELETON_REGISTRY = {
   "project.form": ProjectFormSkeleton,
   "project.requirements": ProjectRequirementsSkeleton,
 
+  "editor.markdown": ProjectRequirementsSkeleton, // создать  MarkdownEditorSkeleton
+
   "ratings.page": RatingsPageSkeleton,
   "ratings.filters": RatingsFiltersSkeleton,
   "ratings.grid": UsersRatingPageGrid,

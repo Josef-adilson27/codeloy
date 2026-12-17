@@ -5,6 +5,7 @@ import {
   GetFilteredUsers,
 } from "./types";
 import { authKeys, userKeys } from "../react-query-keys";
+import { isApiError } from "../base_api/base_api";
 
 
 
@@ -51,12 +52,16 @@ export function useGetUserById(id: string) {
 }
 
 export function useGetUserByName(data: { username: string; role?: UserRole }) {
+  const trimmedUsername = data.username.trim();
   return useQuery({
-    queryKey: userKeys.byName(data.username),
-    queryFn: () => usersApi.getUserByName(data),
+    queryKey: userKeys.byName(trimmedUsername, data.role),
+    queryFn: () =>
+      usersApi.getUserByName({ ...data, username: trimmedUsername }),
     staleTime: 5 * 60 * 1000,
     gcTime: 60 * 1000,
-    enabled: !!data.username,
+    enabled: Boolean(trimmedUsername),
+    retry: (failureCount, error) =>
+      !(isApiError(error) && error.status === 404) && failureCount < 1,
   });
 }
 
@@ -140,6 +145,18 @@ export function useGetUserExperience(userId: string) {
     enabled: Boolean(userId),
     staleTime: 5 * 60 * 1000,
     gcTime: 60 * 1000,
+  });
+}
+
+export function useGetExperienceById(id: string) {
+  return useQuery({
+    queryKey: userKeys.experienceDetail(id),
+    queryFn: () => usersApi.getExperienceById(id),
+    enabled: Boolean(id),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 60 * 1000,
+    retry: (failureCount, error) =>
+      !(isApiError(error) && error.status === 404) && failureCount < 1,
   });
 }
 

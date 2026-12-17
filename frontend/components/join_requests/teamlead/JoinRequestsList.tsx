@@ -8,8 +8,9 @@ import {
   useAcceptJoinRequest,
   useRejectJoinRequest,
 } from "@/api/join_requests/requests.hooks";
-import { JoinRequestsSkeleton } from "@/components/skeletons/JoinRequestsSkeleton";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 export function JoinRequestsList() {
 
@@ -29,7 +30,7 @@ export function JoinRequestsList() {
 
   // Обработка загрузки
   if (isLoading) {
-    return <JoinRequestsSkeleton count={3} />;
+    return <SkeletonFactory type="joinRequests" count={3} />;
   }
 
   // Нет заявок
@@ -84,17 +85,13 @@ export function JoinRequestsList() {
                 <div className="flex items-start gap-3 flex-1 min-w-0">
                   {/* Аватар */}
                   <div className="flex-shrink-0">
-                    {request.user?.avatar ? (
-                      <img
-                        src={request.user.avatar}
-                        className="w-10 h-10 rounded-full object-cover"
-                        alt={request.user.name}
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-medium">
-                        {request.user?.name?.charAt(0) || "?"}
-                      </div>
-                    )}
+                    <UserAvatar
+                      src={request.user?.avatar}
+                      name={request.user?.name || "Пользователь"}
+                      size={40}
+                      className="w-10 h-10"
+                      fallbackClassName="bg-primary/10 text-primary"
+                    />
                   </div>
 
                   {/* Данные */}

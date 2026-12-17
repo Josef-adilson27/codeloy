@@ -1,3 +1,4 @@
+
 "use client";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { useLeavePorjectAsTeamlead } from "@/api/project/project.hooks";
@@ -9,7 +10,7 @@ import ModalWrapper from "./ModalWrapper";
 
 import { useState } from "react";
 import { PrimaryTextarea } from "../ui/inputs/PrimaryTextarea";
-import { UserSearchInput, UserSearchInputUser } from "../ui/UserSearchInput";
+import { PrimaryUserSearchComboBox , UserSearchInputUser } from "../ui/selects/PrimaryUserSearchComboBox";
 
 
 type Props = ModalPropsMap["leaveProjectAsTeamlead"] & { onClose: () => void };
@@ -64,7 +65,7 @@ export const LeaveProjectModalAsTeamlead = ({ onClose }: Props) => {
           <label className="block text-xs text-gray-400 mb-1.5">
             Новый тимлид проекта
           </label>
-          <UserSearchInput
+          <PrimaryUserSearchComboBox 
             role="TEAMLEAD"
             value={newTeamlead}
             onChange={setNewTeamlead}

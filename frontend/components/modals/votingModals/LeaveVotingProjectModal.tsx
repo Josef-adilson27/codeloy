@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { FiLogOut } from "react-icons/fi";
-import { useLeaveProjectByTemlead } from "@/api/project-votes_api/project_votes.hooks";
+import { useLeaveProjectByTemlead } from "@/api/project-votes/project_votes.hooks";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 
 import type { ModalPropsMap } from "@/contexts/ModalContext";

@@ -13,7 +13,7 @@ export const experienceSchema = z
     isCurrent: z.boolean(),
     description: z
       .string()
-      .max(500, "Не более 500 символов")
+      .max(2000, "Не более 2000 символов")
       .optional()
       .or(z.literal("")),
     techStack: z.string().optional().or(z.literal("")),

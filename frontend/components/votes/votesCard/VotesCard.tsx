@@ -8,14 +8,14 @@ import {
   FiMessageSquare,
   FiTrash2,
 } from "react-icons/fi";
-import type { VotingProject } from "@/api/project-votes_api/types";
+import type { VotingProject } from "@/api/project-votes/types";
 import {
   useDeleteVotingProject,
   useGiveVote,
   useRemoveVote,
   useRestoreProjectFromArchive,
   useTakeProjectByTemlead,
-} from "@/api/project-votes_api/project_votes.hooks";
+} from "@/api/project-votes/project_votes.hooks";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useModal } from "@/contexts/ModalContext";
 import { getVoteCount, getVoteTitle } from "../constants";

@@ -28,7 +28,8 @@ import { TeamSection } from "./teamsection/TeamSection";
 import { useModal } from "@/contexts/ModalContext";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { TaskBoardMainContainer } from "../task_board/TaskBoardMainContainer";
-import ComboBox from "../ui/selects/ComboBox";
+import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
+
 
 export function DashboardDeveloperMainContainer() {
 
@@ -63,7 +64,7 @@ export function DashboardDeveloperMainContainer() {
   return (
     <div className="w-full flex flex-col gap-5 ">
       <div className="flex   justify-between  max-sm:flex-col max-sm:gap-5 ">
-            <ComboBox
+            <PrimaryComboBox
                   data={projects.map((p) => ({ value: p.id, label: p.name }))}
                   value={{ projectId: activeProject?.id ?? "" }}
                   onChange={(patch) => {

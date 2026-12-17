@@ -1,7 +1,7 @@
 "use client";
 import { useGetProjectById } from "@/api/project/project.hooks";
 import { ErrorDisplay } from "@/components/common/ErrorDisplay";
-import { Loader } from "@/components/ui/Loader";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { EditProjectContainer } from "@/components/project_edit/Edit_project_container";
 
 import React, { use } from "react";
@@ -17,12 +17,11 @@ const Page = ({ params }: PageProps) => {
   const { data, isLoading, error, refetch } = useGetProjectById(id);
 
   if (isLoading && !data) {
-    return <Loader />;
+    return <SkeletonFactory type="project.form" mode="edit" />;
   }
 
-  const projectData =
-    data && "project" in data ? data.project : (data as Project | undefined);
-
+  const projectData = data as Project
+    
   if (error || !projectData) {
     return <ErrorDisplay onRetry={refetch} />;
   }

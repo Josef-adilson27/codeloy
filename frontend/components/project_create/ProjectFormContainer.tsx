@@ -22,18 +22,18 @@ import {
   ProjectCreateFormData,
 } from "@/schemas/project.schema";
 import { PrimaryButton } from "../ui/PrimaryButton";
-
 import { AreaIcon } from "../ui/areas/AreaIcon";
-
-import { QUICK_TECH_SUGGESTIONS } from "./constants";
 
 import { MarkdownEditor } from "./MarkdownEditor";
 import { DeveloperRolesCreator } from "./requireRolesCreate/DeveloperRolesCreator";
 import { getAreaLabel, PROJECT_AREA_OPTIONS } from "@/constants/areas";
-import UniversalSelect, {
+import { PrimaryInput } from "../ui/inputs/PrimaryInput";
+import PrimarySearchSelect, {
   UniversalSelectOption,
 } from "../ui/selects/PrimarySearchSelect";
-import { PrimaryInput } from "../ui/inputs/PrimaryInput";
+import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
+import { TECHNOLOGIES_WITH_ICONS } from "./constants";
+
 
 export interface ProjectFormInitialValues {
   name: string;
@@ -329,25 +329,23 @@ export const ProjectFormContainer = ({
                 </div>
               </div>
 
-              <Controller
-                control={control}
-                name="area"
-                render={({ field }) => (
-                  <UniversalSelect
-                    variant="form"
-                    multiple={false}
-                    searchable
-                    caseInsensitive
-                    label="Область разработки *"
-                    placeholder="Выберите область разработки"
-                    searchPlaceholder="Поиск области..."
-                    emptyText="Область не найдена"
-                    value={field.value}
-                    onChange={field.onChange}
-                    options={resolvedAreaOptions}
-                    error={errors.area?.message}
-                  />
-                )}
+              <PrimaryComboBox
+                label="Область *"
+                data={resolvedAreaOptions}
+                value={watch()}
+                onChange={(partial) => {
+                  setValue(
+                    "area",
+                    partial.area as ProjectCreateFormData["area"],
+                    {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    },
+                  );
+                }}
+                fieldName="area"
+                placeholder="Сортировка"
+                className="flex-1"
               />
 
               <PrimaryInput
@@ -369,58 +367,28 @@ export const ProjectFormContainer = ({
 
             {/* Технологический стек */}
             <div className="space-y-2.5">
-              <PrimaryInput
-                label="Технологии проекта (через запятую) *"
-                placeholder="React, TypeScript, Next.js, PostgreSQL"
-                error={errors.techStack?.message}
-                {...register("techStack")}
-              />
-
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-gray-500 mr-1">
-                  Быстрый выбор:
-                </span>
-                {QUICK_TECH_SUGGESTIONS.map((tech) => {
-                  const isActive = parsedTechTags.some(
-                    (item) => item.toLowerCase() === tech.toLowerCase(),
-                  );
-                  return (
-                    <button
-                      key={tech}
-                      type="button"
-                      onClick={() => handleToggleQuickTech(tech)}
-                      className={`px-2 py-0.5 text-xs rounded-md border transition-colors cursor-pointer ${
-                        isActive
-                          ? "bg-blue-500/20 text-blue-300 border-blue-500/40"
-                          : "bg-white/[0.03] text-gray-400 border-white/[0.08] hover:text-white hover:border-white/[0.18]"
-                      }`}
-                    >
-                      {isActive ? `✓ ${tech}` : `+ ${tech}`}
-                    </button>
-                  );
-                })}
+                <PrimarySearchSelect
+                  multiple
+                  searchable
+                  caseInsensitive
+                  selectedTechsSize={10}
+                  options={TECHNOLOGIES_WITH_ICONS}
+                  value={parsedTechTags}
+                  onChange={(values) => {
+                    setValue("techStack", (values ?? []).join(", "), {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    });
+                  }}
+                  searchPlaceholder="Поиск технологии..."
+                  emptyText="Технология не найдена"
+                  allOptionLabel="Все технологии"
+                  showSelectedCount
+                  variant="form"
+                  className="min-w-[200px] z-999"
+                />
               </div>
-
-              {parsedTechTags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
-                  {parsedTechTags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 text-xs bg-gray-800/80 text-gray-200 border border-gray-700/70 rounded-md"
-                    >
-                      {tag}
-                      <button
-                        type="button"
-                        onClick={() => handleToggleQuickTech(tag)}
-                        aria-label={`Удалить технологию ${tag}`}
-                        className="text-gray-400 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <FiX className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
             </div>
 
             {/* Описание (Markdown) */}

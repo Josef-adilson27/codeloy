@@ -12,10 +12,12 @@ import {
   FiMinimize2,
 } from "react-icons/fi";
 
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
+
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), {
   ssr: false,
   loading: () => (
-    <div className="h-[340px] rounded-xl border border-white/10 bg-black/30 skeleton-shimmer" />
+    <SkeletonFactory type="editor.markdown"  />
   ),
 });
 
@@ -51,7 +53,7 @@ export function MarkdownEditor({
   error,
   placeholder = "Опишите идею проекта, цели, архитектуру и задачи в формате Markdown...",
   required = false,
-  maxLength = 8000,
+  maxLength = 500,
 }: MarkdownEditorProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [viewMode, setViewMode] = useState<"live" | "edit" | "preview">("edit");
@@ -90,7 +92,7 @@ export function MarkdownEditor({
           {!value.trim() && (
             <button
               type="button"
-              onClick={() => onChange(DEFAULT_PROJECT_TEMPLATE)}
+              onClick={() => onChange(DEFAULT_PROJECT_TEMPLATE.slice(0, maxLength))}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-gray-300 bg-white/[0.04] border border-white/10 hover:text-white hover:border-white/20 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <FiFileText className="w-3.5 h-3.5 text-blue-400" />

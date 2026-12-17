@@ -74,17 +74,22 @@ class UsersApi {
 
     return this.baseApi.request(`/api/users/get_by_name?${params}`, {
       method: "GET",
+      silent: true,
     });
   };
 
-  createExperience = async (data: UserExperienceType) => {
+  createExperience = async (
+    data: UserExperienceType,
+  ): Promise<UserExperienceType> => {
     return this.baseApi.request(`/api/users/experience`, {
       method: "POST",
       body: JSON.stringify(data),
     });
   };
 
-  updateExperience = async (data: UserExperienceType) => {
+  updateExperience = async (
+    data: UserExperienceType,
+  ): Promise<UserExperienceType> => {
     const payload = {
       companyName: data.companyName,
       companyLogo: data.companyLogo,
@@ -117,6 +122,12 @@ class UsersApi {
 
   getUserExperience = async (userId: string): Promise<UserExperienceType[]> => {
     return this.baseApi.request(`/api/users/experience/${userId}`, {
+      method: "GET",
+    });
+  };
+
+  getExperienceById = async (id: string): Promise<UserExperienceType> => {
+    return this.baseApi.request(`/api/users/experience/detail/${id}`, {
       method: "GET",
     });
   };

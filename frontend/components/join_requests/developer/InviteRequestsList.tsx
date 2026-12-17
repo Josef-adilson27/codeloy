@@ -7,8 +7,9 @@ import {
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { NotificationType } from "@/types/notification";
 import { toast } from "sonner";
-import { JoinRequestsSkeleton } from "@/components/skeletons/JoinRequestsSkeleton";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 
 export function InviteRequestsList() {
@@ -51,7 +52,7 @@ export function InviteRequestsList() {
   };
 
   if (isLoading) {
-    return <JoinRequestsSkeleton count={3} />;
+    return <SkeletonFactory type="joinRequests" count={3} />;
   }
 
 
@@ -77,10 +78,11 @@ export function InviteRequestsList() {
           >
             <div className="flex items-center justify-between ">
               <div className="flex items-center gap-3">
-                <img
-                  src={request.user.avatar || "/default-avatar.png"}
-                  className="w-10 h-10 rounded-full object-cover"
-                  alt={request.user.name}
+                <UserAvatar
+                  src={request.user.avatar}
+                  name={request.user.name}
+                  size={40}
+                  className="w-10 h-10"
                 />
                 <div>
                   <div className="flex items-center gap-2">

@@ -50,6 +50,9 @@ export const AdminCard = memo(({ admin, className = "" }: AdminCardProps) => {
               height={48}
               src={avatarSrc}
               alt={admin.name || "Администратор"}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
               onError={() => setFailedAvatarUrl(avatarSrc)}
               unoptimized

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { FiUsers } from "react-icons/fi";
-import type { Votes } from "@/api/project-votes_api/types";
+import type { Votes } from "@/api/project-votes/types";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { pluralizeRu } from "../constants";
 
 interface ParticipantsListProps {
@@ -40,22 +40,14 @@ export const ParticipantsList = ({
                 key={participant.userId}
                 href={`/profile/search/user/${participant.userId}`}
                 title={name}
-                className="w-7 h-7 rounded-full overflow-hidden bg-gray-800 border-2 border-[var(--card-primary)] hover:border-blue-400/60 hover:z-10 transition flex items-center justify-center shrink-0"
+                className="rounded-full border-2 border-[var(--card-primary)] hover:border-blue-400/60 hover:z-10 transition shrink-0"
               >
-                {participant.user?.avatar ? (
-                  <Image
-                    width={28}
-                    height={28}
-                    src={participant.user.avatar}
-                    alt={name}
-                    className="w-full h-full object-cover"
-                    unoptimized
-                  />
-                ) : (
-                  <span className="text-[10px] font-semibold text-gray-300">
-                    {(name[0] || "U").toUpperCase()}
-                  </span>
-                )}
+                <UserAvatar
+                  src={participant.user?.avatar}
+                  name={name}
+                  size={28}
+                  className="w-7 h-7"
+                />
               </Link>
             );
           })}

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -12,7 +11,7 @@ import {
   useRemoveVote,
   useRestoreProjectFromArchive,
   useTakeProjectByTemlead,
-} from "@/api/project-votes_api/project_votes.hooks";
+} from "@/api/project-votes/project_votes.hooks";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useModal } from "@/contexts/ModalContext";
@@ -25,6 +24,7 @@ import {
 } from "./constants";
 import { VoteComments } from "./VoteComments";
 import { ActionButtons } from "./votesCard/ActionButtons";
+import { UserAvatar } from "../ui/UserAvatar";
 import { PageTechStackList } from "../ui/techStackLists/PageTechStackList";
 
 interface VoteDynamicPageContainerProps {
@@ -198,22 +198,12 @@ export const VoteDynamicPageContainer = ({
                 href={`/profile/search/user/${initiatorId}`}
                 className="flex items-center gap-3 min-w-0 group"
               >
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
-                  {vote.initiator?.avatar ? (
-                    <Image
-                      src={vote.initiator.avatar}
-                      alt={initiatorName}
-                      width={40}
-                      height={40}
-                      className="w-full h-full object-cover"
-                      unoptimized
-                    />
-                  ) : (
-                    <span className="text-sm font-semibold text-gray-300">
-                      {(initiatorName[0] || "U").toUpperCase()}
-                    </span>
-                  )}
-                </div>
+                <UserAvatar
+                  src={vote.initiator?.avatar}
+                  name={initiatorName}
+                  size={40}
+                  className="w-10 h-10 border border-white/10"
+                />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-white truncate group-hover:text-blue-400 transition-colors">
                     {initiatorName}
@@ -223,11 +213,12 @@ export const VoteDynamicPageContainer = ({
               </Link>
             ) : (
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
-                  <span className="text-sm font-semibold text-gray-300">
-                    {(initiatorName[0] || "U").toUpperCase()}
-                  </span>
-                </div>
+                <UserAvatar
+                  src={vote.initiator?.avatar}
+                  name={initiatorName}
+                  size={40}
+                  className="w-10 h-10 border border-white/10"
+                />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-white truncate">
                     {initiatorName}
@@ -395,22 +386,12 @@ export const VoteDynamicPageContainer = ({
                     href={`/profile/search/user/${participant.userId}`}
                     className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] transition min-w-0 group"
                   >
-                    <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
-                      {participant.user?.avatar ? (
-                        <Image
-                          src={participant.user.avatar}
-                          alt={name}
-                          width={36}
-                          height={36}
-                          className="w-full h-full object-cover"
-                          unoptimized
-                        />
-                      ) : (
-                        <span className="text-xs font-semibold text-gray-300">
-                          {(name[0] || "U").toUpperCase()}
-                        </span>
-                      )}
-                    </div>
+                    <UserAvatar
+                      src={participant.user?.avatar}
+                      name={name}
+                      size={36}
+                      className="w-9 h-9 border border-white/10"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-white truncate group-hover:text-blue-400 transition-colors">
                         {name}

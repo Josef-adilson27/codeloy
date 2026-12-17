@@ -7,7 +7,7 @@ import {
   ProjectFormContainer,
   ProjectFormInitialValues,
 } from "./ProjectFormContainer";
-import ProjectFormSkeleton from "../skeletons/ProjectFormSkeleton";
+
 import SkeletonFactory from "../skeletons/SkeletonFactory";
 
 export const CreateProjectContainer = () => {

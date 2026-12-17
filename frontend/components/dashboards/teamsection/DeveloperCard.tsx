@@ -1,7 +1,6 @@
-// components/project/DeveloperCard.tsx
 "use client";
-import Image from "next/image";
 import Link from "next/link";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { FiStar, FiClock, FiXCircle } from "react-icons/fi";
 
 import { useModal } from "@/contexts/ModalContext";
@@ -74,21 +73,12 @@ export default function DeveloperCard({ member }: DeveloperCardProps) {
       <div className="flex items-center gap-3">
         {/* Аватар */}
         <div className="relative">
-          <div
-            className={`
-            w-10 h-10 rounded-full flex items-center justify-center overflow-hidden
-            ${isInactive ? "opacity-60 grayscale" : ""}
-          `}
-          >
-            <Image
-              className="w-full h-full object-cover"
-              alt={member.user.name}
-              width={40}
-              height={40}
-              src={member.user.avatar || "/default-avatar.png"}
-              unoptimized
-            />
-          </div>
+          <UserAvatar
+            size={40}
+            src={member.user.avatar}
+            name={member.user.name}
+            className={`w-10 h-10 ${isInactive ? "opacity-60 grayscale" : ""}`}
+          />
           {isInactive && (
             <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center">
               {isKicked ? (

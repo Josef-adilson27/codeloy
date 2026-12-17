@@ -2,6 +2,7 @@
 
 import { getAreaIcon, getAreaLabel } from "@/constants/areas";
 import { AreaItem } from "@/constants/types";
+import Image from "next/image";
 import { useState } from "react";
 import { FiLayers } from "react-icons/fi";
 
@@ -26,10 +27,11 @@ export const AreaIcon = ({
   const rawName = typeof area === "string" ? area : area.name;
   const resolved = getAreaIcon(rawName);
   const displayLabel = getAreaLabel(rawName);
-  const iconUrl =
+  const rawIconUrl =
     typeof area === "string"
       ? (resolved?.icon ?? "")
       : area.icon || resolved?.icon || "";
+  const iconUrl = rawIconUrl.trim();
 
   const showImage = Boolean(iconUrl) && failedSrc !== iconUrl;
 
@@ -39,12 +41,12 @@ export const AreaIcon = ({
       title={displayLabel}
     >
       {showImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={iconUrl}
           alt={displayLabel}
           width={size}
           height={size}
+          unoptimized
           loading="lazy"
           decoding="async"
           onError={() => setFailedSrc(iconUrl)}

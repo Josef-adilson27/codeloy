@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   FiArrowRight,
@@ -21,6 +20,7 @@ import { safeHttpHref } from "@/components/accounts/shared/utils";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { formatDate } from "@/helpers/helpers";
 import { StarRating } from "./StarRating";
+import { UserAvatar } from "../ui/UserAvatar";
 import CardTechStackList from "../ui/techStackLists/CardTechStackList";
 
 interface IdeaCardProps {
@@ -45,30 +45,16 @@ export const IdeaCard = ({
   const canManage = user?.id === idea.authorId || user?.role === "ADMIN";
   const githubHref = safeHttpHref(idea.githubUrl);
   const liveHref = safeHttpHref(idea.liveUrl);
-  const visibleTech = idea.techStack.slice(0, 4);
-  const extraTechCount = Math.max(
-    0,
-    idea.techStack.length - visibleTech.length,
-  );
 
   const authorBadge = (
     <div className="flex items-center gap-3 min-w-0">
-      <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
-        {idea.author?.avatar ? (
-          <Image
-            src={idea.author.avatar}
-            alt={idea.author.name || "Автор"}
-            width={36}
-            height={36}
-            className="w-full h-full object-cover"
-            unoptimized
-          />
-        ) : (
-          <span className="text-xs font-semibold text-gray-300">
-            {(idea.author?.name?.[0] || "U").toUpperCase()}
-          </span>
-        )}
-      </div>
+      <UserAvatar
+        src={idea.author?.avatar}
+        name={idea.author?.name}
+        alt={idea.author?.name || "Автор"}
+        size={36}
+        className="w-9 h-9 border border-white/10"
+      />
 
       <div className="min-w-0">
         <p className="text-sm font-medium text-white truncate group-hover/author:text-blue-400 transition-colors leading-5">

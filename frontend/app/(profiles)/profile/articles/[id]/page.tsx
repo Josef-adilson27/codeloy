@@ -1,4 +1,4 @@
-import { ArticleDynamicPageContainer } from "@/components/aricles/ArticleDynamicPageContainer";
+import { ArticleDynamicPageContainer } from "@/components/articles/ArticleDynamicPageContainer";
 
 
 interface ArticleDetailPageProps {

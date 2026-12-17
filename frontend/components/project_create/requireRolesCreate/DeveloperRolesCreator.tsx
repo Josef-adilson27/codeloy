@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FiCode, FiUsers } from "react-icons/fi";
 import { DeveloperRoleReqiuredForProject } from "@/api/project/types";
 import { RoleForm, FormDataState } from "./RoleForm";
@@ -32,27 +32,49 @@ const pluralizeRoles = (count: number) => {
   return "ролей";
 };
 
+const serializeInitialRoles = (roles?: DeveloperRoleReqiuredForProject[]) =>
+  JSON.stringify(
+    (roles ?? []).map((r) => ({
+      id: r.id,
+      position: r.position,
+      level: r.level,
+      techStack: r.techStack ?? [],
+      count: r.count,
+      filledCount: r.filledCount ?? 0,
+      requirements: r.requirements ?? "",
+    })),
+  );
+
 export const DeveloperRolesCreator = ({
   initialRoles,
   onSave,
 }: DeveloperRolesCreatorProps) => {
   const [roles, setRoles] = useState<DeveloperRoleReqiuredForProject[]>(
-    initialRoles ?? [],
+    () =>
+      initialRoles?.map((r) => ({
+        ...r,
+        requirements: r.requirements ?? "",
+      })) ?? [],
   );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [formDefaults, setFormDefaults] =
     useState<FormDataState>(INITIAL_FORM_DATA);
+  const lastInitialSnapshotRef = useRef<string>(
+    serializeInitialRoles(initialRoles),
+  );
 
   useEffect(() => {
-    if (initialRoles) {
-      setRoles(
-        initialRoles.map((r) => ({
-          ...r,
-          requirements: r.requirements ?? "",
-        })),
-      );
-    }
+    if (!initialRoles) return;
+    const nextSnapshot = serializeInitialRoles(initialRoles);
+    if (nextSnapshot === lastInitialSnapshotRef.current) return;
+    lastInitialSnapshotRef.current = nextSnapshot;
+    setRoles(
+      initialRoles.map((r) => ({
+        ...r,
+        requirements: r.requirements ?? "",
+      })),
+    );
   }, [initialRoles]);
 
   const resetForm = () => {

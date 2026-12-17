@@ -1,4 +1,4 @@
-import { YouTubeVideoResponse } from "@/api/youTube_api/types";
+import { YouTubeVideoResponse } from "@/api/youTube/types";
 import { VIDEO_TYPES, type VideoType } from "./constants";
 
 export const formatDuration = (seconds: number): string => {

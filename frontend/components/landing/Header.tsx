@@ -16,7 +16,7 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#090B10]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full   backdrop-blur-md">
       <div className="max-w-[1200px] mx-auto flex h-16 items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Brand Wordmark */}
         <Link

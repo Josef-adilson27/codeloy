@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import { FiChevronDown, FiChevronUp, FiMessageSquare } from "react-icons/fi";
 import { CommentNode } from "./types";
-import { VotingProjectComment } from "@/api/project-votes_api/chat/types";
+import { VotingProjectComment } from "@/api/project-votes/chat/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import {
   useCreateVotingProjectComment,
   useUpdateVotingProjectComment,
   useVotingProjectCommentsById,
-} from "@/api/project-votes_api/chat/project_votes_comments.hooks";
+} from "@/api/project-votes/chat/project_votes_comments.hooks";
 
 import { countComments } from "./utils";
 import { CommentThread } from "./CommentThread";

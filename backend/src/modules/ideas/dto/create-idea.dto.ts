@@ -8,6 +8,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { RemoveDuplicateWords } from '../../utils/dto.utils';
 
 const emptyStringToUndefined = ({ value }: { value: unknown }) => {
   if (typeof value !== 'string') return value;
@@ -25,7 +26,7 @@ export class CreateIdeaDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString({ message: 'Описание должно быть строкой' })
   @MinLength(10, { message: 'Описание должно содержать минимум 10 символов' })
-  @MaxLength(5000, { message: 'Описание не должно превышать 5000 символов' })
+  @MaxLength(500, { message: 'Описание не должно превышать 500 символов' })
   description: string;
 
   @Transform(emptyStringToUndefined)
@@ -52,16 +53,7 @@ export class CreateIdeaDto {
   @MaxLength(50, { message: 'Категория не должна превышать 50 символов' })
   category?: string;
 
-  @Transform(({ value }) => {
-    if (!Array.isArray(value)) return [];
-    return Array.from(
-      new Set(
-        value
-          .map((item) => (typeof item === 'string' ? item.trim() : ''))
-          .filter(Boolean),
-      ),
-    );
-  })
+  @RemoveDuplicateWords()
   @IsOptional()
   @IsArray({ message: 'Технологии должны быть массивом' })
   @ArrayMaxSize(15, { message: 'Можно указать не более 15 технологий' })

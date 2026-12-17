@@ -2,15 +2,12 @@
 
 import { useDirectChat } from "@/api/direct_chat/direct_chat.hooks";
 import { DirectMessageResponseDto } from "@/api/direct_chat/types";
-import { ChatEmptyState } from "@/components/ui/chat/ChatEmptyState";
-
+import { ChatEmptyState } from "@/components/ui/chat/empty/ChatEmptyState";
 import { MessageInput } from "@/components/ui/chat/input/MessageInput";
-import { MessageBubble } from "@/components/ui/chat/MessageBubble";
-import { ChatMessage } from "@/components/ui/chat/types";
-
+import { MessageBubble } from "@/components/ui/chat/messages/MessageBubble";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useProjectChatContext } from "@/contexts/ProjectChatContext";
-import Image from "next/image";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import Link from "next/link";
 import {
   useCallback,
@@ -22,9 +19,11 @@ import {
 } from "react";
 import { FiArrowUpRight } from "react-icons/fi";
 import { toast } from "sonner";
-import { ChatMessagesSkeleton } from "@/components/skeletons/ChatPageSkeleton";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { getDayKey, getRoleBadgeClass, getRoleLabel } from "@/components/ui/chat/input/utils";
-import { DayDivider } from "@/components/ui/chat/input/DayDivider";
+import { DayDivider } from "@/components/ui/chat/messages/DayDivider";
+import { ChatMessage } from "@/api/project-chat/types";
+
 
 const MAX_JUMP_PAGES = 10;
 
@@ -233,7 +232,7 @@ export const DirectChatContainer = () => {
   const roleLabel = getRoleLabel(selectedPeer?.role);
 
   if (isLoading) {
-    return <ChatMessagesSkeleton />;
+    return <SkeletonFactory type="chat.messages" />;
   }
 
   return (
@@ -250,20 +249,13 @@ export const DirectChatContainer = () => {
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-800/60 bg-gray-900/80 backdrop-blur-sm">
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative shrink-0">
-            {selectedPeer?.avatar ? (
-              <Image
-                src={selectedPeer.avatar}
-                alt={selectedPeer.name}
-                width={38}
-                height={38}
-                unoptimized
-                className="w-9 h-9 rounded-full object-cover ring-2 ring-gray-800"
-              />
-            ) : (
-              <div className="w-9 h-9 rounded-full bg-blue-950/70 border border-blue-800/50 flex items-center justify-center text-xs font-semibold text-blue-200">
-                {(selectedPeer?.name || "DM").slice(0, 2).toUpperCase()}
-              </div>
-            )}
+            <UserAvatar
+              src={selectedPeer?.avatar}
+              name={selectedPeer?.name || "DM"}
+              size={38}
+              className="w-9 h-9 ring-2 ring-gray-800"
+              fallbackClassName="bg-blue-950/70 border border-blue-800/50 text-blue-200"
+            />
             {selectedPeer?.isOnline && (
               <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-gray-900" />
             )}

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { FiStar } from "react-icons/fi";
 import { ProjectParticipant } from "@/api/project/types";
@@ -9,22 +8,13 @@ import {
   LEVEL_LABELS,
   POSITION_LABELS,
 } from "@/components/project_create/requireRolesCreate/constants";
-
-const getInitials = (name?: string | null) => {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  return parts
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
-};
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 export function DeveloperCard({
   participant,
 }: {
   participant: ProjectParticipant;
 }) {
-  const [imgError, setImgError] = useState(false);
   const member = participant.user;
 
   const roleText = getRoleText(participant.role ?? member.role);
@@ -45,20 +35,12 @@ export function DeveloperCard({
       href={`/profile/search/user/${member.id}`}
       className="card-primary p-4 flex items-center gap-3.5 hover:border-gray-700 transition-colors group"
     >
-      <div className="w-12 h-12 rounded-full border border-gray-700 bg-gray-800/80 flex items-center justify-center overflow-hidden shrink-0">
-        {member.avatar && !imgError ? (
-          <img
-            src={member.avatar}
-            alt={member.name}
-            onError={() => setImgError(true)}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <span className="text-sm font-semibold text-gray-300">
-            {getInitials(member.name)}
-          </span>
-        )}
-      </div>
+      <UserAvatar
+        src={member.avatar}
+        name={member.name}
+        size={48}
+        className="w-12 h-12 border border-gray-700"
+      />
 
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-center justify-between gap-2">

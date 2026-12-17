@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import type { VoteAuthor, VotingProject } from "@/api/project-votes_api/types";
+import type { VoteAuthor, VotingProject } from "@/api/project-votes/types";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { formatDate } from "@/helpers/helpers";
 import { VOTE_STATUS_META } from "../constants";
 
@@ -18,22 +18,12 @@ export const AuthorInfo = ({ votingProject, initiator }: AuthorInfoProps) => {
 
   const content = (
     <div className="flex items-center gap-3 min-w-0">
-      <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
-        {initiator?.avatar ? (
-          <Image
-            width={36}
-            height={36}
-            src={initiator.avatar}
-            alt={authorName}
-            className="w-full h-full object-cover"
-            unoptimized
-          />
-        ) : (
-          <span className="text-xs font-semibold text-gray-300">
-            {(authorName[0] || "U").toUpperCase()}
-          </span>
-        )}
-      </div>
+      <UserAvatar
+        src={initiator?.avatar}
+        name={authorName}
+        size={36}
+        className="w-9 h-9 border border-white/10"
+      />
 
       <div className="min-w-0">
         <p className="text-sm font-medium text-white truncate group-hover/author:text-blue-400 transition-colors leading-5">

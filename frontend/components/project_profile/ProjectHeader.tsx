@@ -18,6 +18,7 @@ import {
 } from "react-icons/fi";
 import { formatRuDate, safeHttpHref, STATUS_META } from "../accounts/shared/utils";
 import { AreaIcon } from "../ui/areas/AreaIcon";
+import { UserAvatar } from "../ui/UserAvatar";
 
 
 interface ProjectHeaderProps {
@@ -30,15 +31,6 @@ interface ProjectHeaderProps {
 const ARCHIVED_STATUS_META = {
   label: "Архивирован",
   className: "bg-gray-700/40 text-gray-300 border-gray-600/50",
-};
-
-const getInitials = (name?: string | null) => {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  return parts
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
 };
 
 export const ProjectHeader = ({
@@ -179,17 +171,12 @@ export const ProjectHeader = ({
                 href={`/profile/search/user/${teamlead.user.id}`}
                 className="inline-flex items-center gap-2.5 group min-w-0"
               >
-                {teamlead.user.avatar ? (
-                  <img
-                    src={teamlead.user.avatar}
-                    alt={teamlead.user.name}
-                    className="w-7 h-7 rounded-full object-cover border border-gray-700 shrink-0"
-                  />
-                ) : (
-                  <span className="w-7 h-7 rounded-full bg-gray-800 border border-gray-700 text-[11px] font-medium text-gray-300 flex items-center justify-center shrink-0">
-                    {getInitials(teamlead.user.name)}
-                  </span>
-                )}
+                <UserAvatar
+                  src={teamlead.user.avatar}
+                  name={teamlead.user.name}
+                  size={28}
+                  className="w-7 h-7 border border-gray-700"
+                />
                 <span className="text-xs sm:text-sm text-gray-400 truncate">
                   Тимлид:{" "}
                   <span className="text-gray-200 font-medium group-hover:text-blue-400 transition-colors">

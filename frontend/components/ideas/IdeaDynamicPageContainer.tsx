@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -24,6 +23,7 @@ import { formatDate, getRoleText } from "@/helpers/helpers";
 import { pluralizeRu } from "./constants";
 import { IdeaComments } from "./IdeaComments";
 import { StarRating } from "./StarRating";
+import { UserAvatar } from "../ui/UserAvatar";
 import { PageTechStackList } from "../ui/techStackLists/PageTechStackList";
 import { TechStackTextList } from "../ui/techStackLists/TechStackTextList";
 
@@ -199,22 +199,12 @@ export const IdeaDynamicPageContainer = ({
                 href={`/profile/search/user/${authorProfileId}`}
                 className="flex items-center gap-3 min-w-0 group"
               >
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
-                  {idea.author?.avatar ? (
-                    <Image
-                      src={idea.author.avatar}
-                      alt={authorName}
-                      width={40}
-                      height={40}
-                      className="w-full h-full object-cover"
-                      unoptimized
-                    />
-                  ) : (
-                    <span className="text-sm font-semibold text-gray-300">
-                      {(authorName[0] || "U").toUpperCase()}
-                    </span>
-                  )}
-                </div>
+                <UserAvatar
+                  src={idea.author?.avatar}
+                  name={authorName}
+                  size={40}
+                  className="w-10 h-10 border border-white/10"
+                />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-white truncate group-hover:text-blue-400 transition-colors">
                     {authorName}
@@ -224,22 +214,12 @@ export const IdeaDynamicPageContainer = ({
               </Link>
             ) : (
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
-                  {idea.author?.avatar ? (
-                    <Image
-                      src={idea.author.avatar}
-                      alt={authorName}
-                      width={40}
-                      height={40}
-                      className="w-full h-full object-cover"
-                      unoptimized
-                    />
-                  ) : (
-                    <span className="text-sm font-semibold text-gray-300">
-                      {(authorName[0] || "U").toUpperCase()}
-                    </span>
-                  )}
-                </div>
+                <UserAvatar
+                  src={idea.author?.avatar}
+                  name={authorName}
+                  size={40}
+                  className="w-10 h-10 border border-white/10"
+                />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-white truncate">
                     {authorName}

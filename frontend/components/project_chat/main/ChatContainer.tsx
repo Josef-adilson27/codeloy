@@ -6,7 +6,7 @@ import {
   useToggleReaction,
   useUnpinMessage,
 } from "@/api/project-chat/project_chat.hooks";
-import { MessageResponseDto } from "@/api/project-chat/types";
+import { ChatMessage, MessageResponseDto } from "@/api/project-chat/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useProjectChatContext } from "@/contexts/ProjectChatContext";
 import {
@@ -18,13 +18,16 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
-import { PinnedBar } from "../ui/PinnedBar";
-import { ChatMessage } from "@/components/ui/chat/types";
+
+
 import { getDayKey } from "@/components/ui/chat/input/utils";
-import { DayDivider } from "@/components/ui/chat/input/DayDivider";
-import { MessageBubble } from "@/components/ui/chat/MessageBubble";
-import { ChatEmptyState } from "@/components/ui/chat/ChatEmptyState";
+
+import { ChatEmptyState } from "@/components/ui/chat/empty/ChatEmptyState";
 import { MessageInput } from "@/components/ui/chat/input/MessageInput";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
+import { PinnedBar } from "@/components/ui/chat/messages/PinnedBar";
+import { DayDivider } from "@/components/ui/chat/messages/DayDivider";
+import { MessageBubble } from "@/components/ui/chat/messages/MessageBubble";
 
 const MAX_JUMP_PAGES = 10;
 
@@ -55,7 +58,7 @@ export const ChatContainer = () => {
 
   const { user } = useAppUserData();
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
+  const [replyingTo, setReplyingTo] = useState<ChatMessage| null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
 
@@ -218,12 +221,7 @@ export const ChatContainer = () => {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex-1 flex items-center justify-center text-gray-500">
-        <span className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mr-2" />
-        Загрузка...
-      </div>
-    );
+    return <SkeletonFactory type="chat.messages" />;
   }
 
   return (

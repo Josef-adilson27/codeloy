@@ -31,7 +31,15 @@ export function AccountUploadCaptionModal({
 
     {/* Превью */}
     <div className="relative aspect-square w-full bg-gray-950">
-      <Image src={previewUrl} alt="Превью" fill className="object-cover" />
+      <Image
+        src={previewUrl}
+        alt="Превью"
+        fill
+        unoptimized
+        priority
+        sizes="(max-width: 640px) 100vw, 384px"
+        className="object-cover"
+      />
     </div>
 
     {/* Форма */}

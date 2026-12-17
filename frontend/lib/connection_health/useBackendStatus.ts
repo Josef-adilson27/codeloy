@@ -1,4 +1,4 @@
-import { healthApi } from '@/api/healthApi';
+import { healthApi } from '@/api/health';
 import { useQuery } from '@tanstack/react-query';
 
 

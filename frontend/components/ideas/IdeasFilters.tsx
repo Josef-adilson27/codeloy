@@ -13,9 +13,10 @@ import {
   FiX,
 } from "react-icons/fi";
 import type { IdeaSortField, IdeaSortOrder } from "@/api/ideas/types";
-import ComboBox from "@/components/ui/selects/ComboBox";
+
 import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { IDEA_CATEGORIES, IDEA_TECH_PRESETS } from "./constants";
+import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
 
 const IDEA_CATEGORY_OPTIONS = [
   { value: "", label: "Все категории" },
@@ -132,7 +133,7 @@ export const IdeasFilters = ({
           />
   
 
-        <ComboBox
+        <PrimaryComboBox
           data={IDEA_CATEGORY_OPTIONS}
           value={{ category }}
           onChange={(patch) => onCategoryChange(patch.category ?? "")}
@@ -141,7 +142,7 @@ export const IdeasFilters = ({
           className="flex-1"
         />
 
-        <ComboBox
+        <PrimaryComboBox
           data={IDEA_RATING_OPTIONS}
           value={{ minRating: String(minRating) }}
           onChange={(patch) => onMinRatingChange(Number(patch.minRating ?? 0))}
@@ -151,7 +152,7 @@ export const IdeasFilters = ({
         />
 
         <div className="flex items-center gap-2 lg:col-span-3">
-          <ComboBox
+          <PrimaryComboBox
             data={IDEA_SORT_OPTIONS}
             value={{ sortBy }}
             onChange={(patch) => {

@@ -21,6 +21,7 @@ import { memoryStorage } from 'multer';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { type UserJwtType } from '../auth/user.types.ts/user.types';
 import { CreatePhotoDto } from './dto/create-photo.dto';
+import { UpdatePhotoDescriptionDto } from './dto/update-photo-description.dto';
 import { JwtAuthGuard } from '../auth/guards/jwtAuthGuard';
 
 @UseGuards(JwtAuthGuard)
@@ -101,6 +102,10 @@ export class PhotosController {
       throw new BadRequestException('User not found');
     }
 
+    if (description && description.trim().length > 500) {
+      throw new BadRequestException('Описание не должно превышать 500 символов');
+    }
+
     const avatarUrl = await this.cloudinaryService.uploadProfilePhoto(
       file,
       user.id,
@@ -116,7 +121,7 @@ export class PhotosController {
   async updateDescription(
     @Param('photoId') photoId: string,
     @CurrentUser() user: UserJwtType,
-    @Body() dto: { description: string },
+    @Body() dto: UpdatePhotoDescriptionDto,
   ) {
     return this.photosService.updateDescription(photoId, user.id, dto);
   }

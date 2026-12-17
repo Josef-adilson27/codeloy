@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import React from "react";
@@ -24,20 +22,20 @@ import {
 import {
   projectTaskCreateSchema,
   TaskFormDataValues,
-
 } from "@/schemas/projectTaskCreate.schema";
 import { useCreateTask } from "@/api/taskboard/taskboard.hooks";
 import { PrimaryButton } from "../../ui/PrimaryButton";
 
 import { ModalPropsMap } from "@/contexts/ModalContext";
 import ModalWrapper from "../ModalWrapper";
-import { AssigneeSelect } from "@/components/common/AssigneeSelect";
+import { AssigneeTeamSelect } from "@/components/task_board/AssigneeTeamSelect";
 
 import { AreaIcon } from "@/components/ui/areas/AreaIcon";
 import { UniversalSelectOption } from "@/components/ui/selects/PrimarySearchSelect";
 import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
-import ComboBox from "@/components/ui/selects/ComboBox";
+import PrimarySelect from "@/components/ui/selects/PrimaryComboBox";
+
 
 const PRIORITIES: {
   value: TaskPriority;
@@ -78,16 +76,16 @@ const PRIORITIES: {
 
 type Props = ModalPropsMap["createTask"] & { onClose: () => void };
 
-const TASK_AREA_SELECT_OPTIONS: UniversalSelectOption[] = TASK_AREA_OPTIONS.filter(
-  (option) => option.value !== "ALL",
-).map((option) => ({
-  value: option.value,
-  label: option.label,
-  icon: <AreaIcon area={option.value} size={14} />,
-}));
+const TASK_AREA_SELECT_OPTIONS: UniversalSelectOption[] =
+  TASK_AREA_OPTIONS.filter((option) => option.value !== "ALL").map(
+    (option) => ({
+      value: option.value,
+      label: option.label,
+      icon: <AreaIcon area={option.value} size={14} />,
+    }),
+  );
 
 const TASK_STATUS_SELECT_OPTIONS: UniversalSelectOption[] =
-
   TASK_STATUS_OPTIONS.filter((option) =>
     ["BACKLOG", "TODO"].includes(option.value),
   ).map((option) => ({
@@ -166,6 +164,9 @@ export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
               label="Описание *"
               placeholder="Опишите задачу подробнее..."
               disabled={isSubmitting}
+              maxLength={500}
+              showCharCount
+              value={watch("description") ?? ""}
               error={errors.description?.message}
               rows={6}
               className="min-h-[150px]"
@@ -202,37 +203,36 @@ export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
               </div>
             </div>
 
-             <ComboBox
-                data={TASK_AREA_SELECT_OPTIONS}
-                value={watch()}
-                onChange={(partial) => {
-                  setValue("area", partial.area as TaskFormDataValues["area"], {
+            <PrimarySelect
+              data={TASK_AREA_SELECT_OPTIONS}
+              value={watch()}
+              onChange={(partial) => {
+                setValue("area", partial.area as TaskFormDataValues["area"], {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+              }}
+              fieldName="area"
+              placeholder="Сортировка"
+              className="flex-1"
+            />
+            <PrimarySelect
+              data={TASK_STATUS_SELECT_OPTIONS}
+              value={watch()}
+              onChange={(partial) => {
+                setValue(
+                  "status",
+                  partial.area as TaskFormDataValues["status"],
+                  {
                     shouldValidate: true,
                     shouldDirty: true,
-                  });
-                }}
-                fieldName="area"
-                placeholder="Сортировка"
-                className="flex-1"
-              />
-              <ComboBox
-                data={TASK_STATUS_SELECT_OPTIONS}
-                value={watch()}
-                onChange={(partial) => {
-                  setValue(
-                    "status",
-                    partial.area as TaskFormDataValues["status"],
-                    {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    },
-                  );
-                }}
-                fieldName="status"
-                placeholder="Сортировка"
-                className="flex-1"
-              />
-
+                  },
+                );
+              }}
+              fieldName="status"
+              placeholder="Сортировка"
+              className="flex-1"
+            />
           </div>
         </div>
 
@@ -241,7 +241,7 @@ export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
             name="assigneeId"
             control={control}
             render={({ field }) => (
-              <AssigneeSelect
+              <AssigneeTeamSelect
                 participants={activeProject?.participants}
                 value={field.value ?? null}
                 onChange={field.onChange}
@@ -286,8 +286,3 @@ export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
     </ModalWrapper>
   );
 };
-
-
-
-
-

@@ -40,6 +40,7 @@ interface UniversalSelectBaseProps {
   className?: string;
   triggerClassName?: string;
   dropdownClassName?: string;
+  selectedTechsSize?:number
 }
 
 interface SingleUniversalSelectProps extends UniversalSelectBaseProps {
@@ -59,7 +60,7 @@ export type UniversalSelectProps =
   | SingleUniversalSelectProps
   | MultiUniversalSelectProps;
 
-export const UniversalSelect = memo((props: UniversalSelectProps) => {
+ const PrimarySearchSelect = memo((props: UniversalSelectProps) => {
   const {
     options,
     label,
@@ -73,6 +74,7 @@ export const UniversalSelect = memo((props: UniversalSelectProps) => {
     showSelectedCount = true,
     caseInsensitive = false,
     error,
+    selectedTechsSize=2,
     disabled = false,
     variant = "default",
     className = "",
@@ -202,8 +204,8 @@ export const UniversalSelect = memo((props: UniversalSelectProps) => {
     if (isMultiple) {
       if (selectedMultiOptions.length === 0) return placeholder;
       const labels = selectedMultiOptions.map((item) => item.label);
-      if (labels.length <= 2) return labels.join(", ");
-      return `${labels.slice(0, 2).join(", ")} +${labels.length - 2}`;
+      if (labels.length <= selectedTechsSize) return labels.join(", ");
+      return `${labels.slice(0,selectedTechsSize).join(", ")} +${labels.length - 2}`;
     }
 
     if (selectedSingleOption) return selectedSingleOption.label;
@@ -456,6 +458,6 @@ export const UniversalSelect = memo((props: UniversalSelectProps) => {
   );
 });
 
-UniversalSelect.displayName = "UniversalSelect";
+PrimarySearchSelect.displayName = "UniversalSelect";
 
-export default UniversalSelect;
+export default PrimarySearchSelect;

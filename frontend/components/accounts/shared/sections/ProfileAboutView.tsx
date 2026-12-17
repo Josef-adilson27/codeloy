@@ -11,6 +11,7 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
 
   const languagesDisplay = formatListDisplay(user.languages);
   const techStackList = normalizeTechnolgiesList(user.techStack);
+    const specializationList = normalizeTechnolgiesList(user.specialization);
   const githubHref = safeHttpHref(user.github);
   const websiteHref = safeHttpHref(user.myWebSite);
 
@@ -36,7 +37,13 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
         <div>
           <dt className="text-xs text-gray-500">Специализация</dt>
           <dd className="text-sm text-white font-medium mt-0.5 break-words">
-            {user.specialization || fieldNotDefined}
+            <TechStackTextList
+              techStack={user.specialization }
+              variant="inline"
+              size="sm"
+              emptyText={fieldNotDefined}
+              className="text-white font-medium"
+            />
           </dd>
         </div>
 
@@ -113,7 +120,7 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
           </dd>
         </div>
 
-        <div>
+        {/* <div>
           <dt className="text-xs text-gray-500">Стек</dt>
           <dd className="text-sm text-white font-medium mt-0.5">
             <TechStackTextList
@@ -124,7 +131,7 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
               className="text-white font-medium"
             />
           </dd>
-        </div>
+        </div> */}
       </dl>
     </div>
   );

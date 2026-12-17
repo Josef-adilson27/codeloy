@@ -9,8 +9,8 @@ import {
   FiInfo,
   FiPlus,
 } from "react-icons/fi";
-import { useGetAllVotingProjects } from "@/api/project-votes_api/project_votes.hooks";
-import type { VotingProjectStatus } from "@/api/project-votes_api/types";
+import { useGetAllVotingProjects } from "@/api/project-votes/project_votes.hooks";
+import type { VotingProjectStatus } from "@/api/project-votes/types";
 import ForCertainRole from "@/components/common/ForCertainRole";
 import { VotesGridSkeleton } from "@/components/skeletons/VotesPagesSkeleton";
 import { Pagination } from "@/components/ui/Pagination";

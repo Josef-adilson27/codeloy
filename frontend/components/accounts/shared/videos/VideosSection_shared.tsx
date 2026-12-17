@@ -4,12 +4,12 @@ import { useMemo, useState } from "react";
 import { FaEye, FaPlus, FaThumbsUp, FaVideo } from "react-icons/fa6";
 import { toast } from "sonner";
 import { User } from "@/api/auth/types";
-import { YouTubeVideoResponse } from "@/api/youTube_api/types";
+import { YouTubeVideoResponse } from "@/api/youTube/types";
 import {
   useDeleteUserVideo,
   useGetUserVideos,
   useUpdateUserVideo,
-} from "@/api/youTube_api/youTube.hooks";
+} from "@/api/youTube/youTube.hooks";
 import ModalWrapper from "@/components/modals/ModalWrapper";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { useAppUserData } from "@/contexts/AppUserDataContext";

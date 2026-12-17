@@ -5,7 +5,8 @@ import type {
 } from "./admin/types";
 import type { GetArticlesParams } from "./articles/types";
 import type { GetIdeasParams } from "./ideas/types";
-import { GetVotingProjectsParams } from "./project-votes_api/types";
+import { GetVotingProjectsParams } from "./project-votes/types";
+
 import type { GetFilteredProjects } from "./project/types";
 
 import type { GetFilteredUsers } from "./user/types";
@@ -25,13 +26,16 @@ export const userKeys = {
     limit: number = 10,
   ) => [...userKeys.all(), "filtered", filters ?? {}, page, limit] as const,
   byId: (id: string) => ["find_user_by_id", id] as const,
-  byName: (username: string) => ["find_user_by_name", username] as const,
+  byName: (username: string, role?: string) =>
+    ["find_user_by_name", username, role ?? null] as const,
   dmPeer: (userId: string | null | undefined) =>
     [...userKeys.all(), "dm-peer", userId] as const,
   notifications: () => ["get_user_notifications"] as const,
   experienceAll: () => ["experience"] as const,
   experienceByUser: (userId: string) =>
     [...userKeys.experienceAll(), "user", userId] as const,
+  experienceDetail: (id: string) =>
+    [...userKeys.experienceAll(), "detail", id] as const,
 };
 
 export const projectKeys = {

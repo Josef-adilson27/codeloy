@@ -52,7 +52,7 @@ export type Project = {
   // Статус и уровни
   status: ProjectStatus;
   pauseReason?: string | null;
-  level?: "junior" | "middle" | "senior" | ProjectLevel;
+
 
   // Оценки и рейтинг
   rating: number; // Общий рейтинг проекта

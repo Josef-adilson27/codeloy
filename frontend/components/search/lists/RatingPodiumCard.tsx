@@ -82,7 +82,7 @@ export const RatingPodiumCard = memo(
 
     return (
       <div
-        className={`group h-[196px] flex flex-col justify-between p-4 rounded-2xl border transition-colors duration-200 cursor-pointer overflow-hidden ${styles.card} ${className}`}
+        className={`group min-h-[196px] sm:h-[196px] flex flex-col justify-between p-4 rounded-2xl border transition-colors duration-200 cursor-pointer overflow-hidden ${styles.card} ${className}`}
       >
         {/* Верхняя строка: место и рейтинг */}
         <div className="flex items-center justify-between gap-2 h-6 shrink-0">
@@ -110,6 +110,9 @@ export const RatingPodiumCard = memo(
                 height={48}
                 src={avatarSrc}
                 alt={user.name || "Пользователь"}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
                 onError={() => setFailedAvatarUrl(avatarSrc)}
                 unoptimized

@@ -9,7 +9,7 @@ import { useGetIdeas } from "@/api/ideas/ideas.hooks";
 import { useGetUserPhotos } from "@/api/photos/photos.hooks";
 
 import { useGetExperience } from "@/api/user/user.hooks";
-import { useGetUserVideos } from "@/api/youTube_api/youTube.hooks";
+import { useGetUserVideos } from "@/api/youTube/youTube.hooks";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 
@@ -24,7 +24,7 @@ import { AccountEducationSection } from "./AccountEducationSection";
 import { AccountExperiencesSection } from "./AccountExperiencesSection";
 import { AccountPhotosSection } from "./AccountPhotosSection";
 import { AccountSidebar } from "./AccountSidebar";
-import { ProfileProjectsSection } from "../shared/projects/UserPersonalProjects";
+import { ProfileProjectsSection } from "../shared/userProjects/ProfileProjectsSection";
 
 type AccountTabId =
   | "main"

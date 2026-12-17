@@ -1,6 +1,6 @@
 "use client";
-import Image from "next/image";
 import { FiMessageSquare } from "react-icons/fi";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { formatChatItemTime, getRoleBadgeClass, getRoleLabel, truncateText } from "./utils";
 
 interface ChatSidebarItemProps {
@@ -28,7 +28,6 @@ export const ChatSidebarItem = ({
   lastMessageTime,
   onClick,
 }: ChatSidebarItemProps) => {
-  const initials = title.slice(0, 2).toUpperCase();
   const roleLabel = getRoleLabel(role);
 
   return (
@@ -50,41 +49,21 @@ export const ChatSidebarItem = ({
       )}
 
       <div className="relative shrink-0">
-        {avatarUrl ? (
-          <div
-            className={`
-              w-11 h-11 rounded-full overflow-hidden transition-all duration-300
-              ${
-                isActive
-                  ? "ring-2 ring-blue-500/60 ring-offset-2 ring-offset-gray-950"
-                  : "border border-blue-900/50 group-hover:border-blue-700/60"
-              }
-            `}
-          >
-            <Image
-              src={avatarUrl}
-              alt={title}
-              width={44}
-              height={44}
-              unoptimized
-              className="w-full h-full object-cover"
-            />
-          </div>
-        ) : (
-          <div
-            className={`
-              w-11 h-11 rounded-full flex items-center justify-center
-              text-xs font-semibold transition-all duration-300
-              ${
-                isActive
-                  ? "bg-gradient-to-br from-blue-700 to-blue-900 text-blue-100 ring-2 ring-blue-500/60 ring-offset-2 ring-offset-gray-950"
-                  : "bg-blue-950/60 text-blue-300/80 border border-blue-900/50 group-hover:border-blue-700/60 group-hover:text-blue-200"
-              }
-            `}
-          >
-            {initials}
-          </div>
-        )}
+        <UserAvatar
+          src={avatarUrl}
+          name={title}
+          size={44}
+          className={`w-11 h-11 transition-all duration-300 ${
+            isActive
+              ? "ring-2 ring-blue-500/60 ring-offset-2 ring-offset-gray-950"
+              : "border border-blue-900/50 group-hover:border-blue-700/60"
+          }`}
+          fallbackClassName={
+            isActive
+              ? "bg-gradient-to-br from-blue-700 to-blue-900 text-blue-100"
+              : "bg-blue-950/60 text-blue-300/80 group-hover:text-blue-200"
+          }
+        />
 
         {isOnline && (
           <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-gray-950" />

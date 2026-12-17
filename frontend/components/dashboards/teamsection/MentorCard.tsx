@@ -1,25 +1,21 @@
-
-
+"use client";
 import { ProjectParticipant } from "@/api/project/types";
-import Image from "next/image";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { FiStar } from "react-icons/fi";
 
-function MentorCard({ member }: { member: ProjectParticipant}) {
+function MentorCard({ member }: { member: ProjectParticipant }) {
   return (
     <div className="flex items-center justify-between p-3 bg-emerald-600/5 rounded-lg border border-emerald-500/10  transition-colors">
       <div className="flex items-center gap-3">
         {/* Аватар */}
         <div className="relative">
-          <div className="w-9 h-9 rounded-full bg-emerald-600/20 flex items-center justify-center overflow-hidden">
-            <Image
-              className="w-full h-full object-cover"
-              alt={member.user.name}
-              width={36}
-              height={36}
-              src={member.user.avatar}
-              unoptimized
-            />
-          </div>
+          <UserAvatar
+            size={36}
+            src={member.user.avatar}
+            name={member.user.name}
+            className="w-9 h-9"
+            fallbackClassName="bg-emerald-600/20 text-emerald-200"
+          />
         </div>
 
         {/* Информация */}
@@ -38,6 +34,5 @@ function MentorCard({ member }: { member: ProjectParticipant}) {
     </div>
   );
 }
-
 
 export default MentorCard;

@@ -75,9 +75,9 @@ export const AccountSidebar = ({
         aria-label="Изменить аватар"
         onClick={() => inputRef.current?.click()}
         disabled={uploadAvatar.isPending}
-        className="absolute -bottom-0.5 -right-0.5 p-2 bg-blue-600 rounded-full border-2 border-[#0f131b] hover:bg-blue-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="absolute -bottom-0.5 -right-[-12px] max-sm:-right-[-0px] p-2 bg-blue-600 rounded-full border-2 border-[#0f131b] hover:bg-blue-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <FiCamera className="w-3.5 h-3.5 text-white" />
+        <FiCamera className="w-5 h-5 text-white" />
       </button>
 
       <input
@@ -104,7 +104,7 @@ export const AccountSidebar = ({
         articlesHref={onArticlesClick ? undefined : "/profile/articles"}
         showContactLinks
       />
-      <ProfileTechStackCard user={user} showCompleteness />
+      <ProfileTechStackCard user={user} />
     </div>
   );
 };

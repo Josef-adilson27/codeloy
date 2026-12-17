@@ -1,8 +1,8 @@
-// components/rating/DeveloperCardHeader.tsx
-import { User } from '@/types/user';
-import Image from 'next/image';
+"use client"
 import { FaBriefcase } from 'react-icons/fa';
 import { FaCode, FaStar } from 'react-icons/fa6';
+import { UserAvatar } from '../ui/UserAvatar';
+import { User } from '@/api/auth/types';
 
 
 interface DeveloperCardHeaderProps {
@@ -17,16 +17,13 @@ export const DeveloperCardHeader = ({ user, isSubmitted, averageRating }: Develo
       <div className="flex items-center gap-4">
         {/* Аватар */}
         <div className="relative">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 overflow-hidden">
-            <Image
-              width={64}
-              height={64}
-              src={user.avatar}
-              alt={user.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-    
+          <UserAvatar
+            src={user.avatar}
+            name={user.name}
+            size={64}
+            className="w-16 h-16"
+            fallbackClassName="bg-gradient-to-br from-blue-500 to-purple-600 text-white"
+          />
         </div>
 
         {/* Информация */}

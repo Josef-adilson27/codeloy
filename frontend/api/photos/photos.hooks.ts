@@ -10,8 +10,6 @@ import { photosApi } from "./photo_api";
 import { authKeys, photoKeys } from "../react-query-keys";
 import { PhotoResponse } from "./types";
 
-
-
 export function useUploadUserAvatar() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -45,18 +43,19 @@ export const useAddPhoto = () => {
   });
 };
 
-export const useGetUserPhotos = (  userId?: string): UseQueryResult<PhotoResponse[], Error> => {
+export const useGetUserPhotos = (
+  userId?: string,
+): UseQueryResult<PhotoResponse[], Error> => {
   return useQuery<PhotoResponse[]>({
-      queryKey: photoKeys.byUser(userId),
+    queryKey: photoKeys.byUser(userId),
     queryFn: () => photosApi.getUserPhotosByUserId(userId),
-   staleTime: 5 * 60 * 1000,  
-    gcTime: 30 * 60 * 1000,    
-    refetchOnMount: false,   
+    staleTime: 5 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnMount: false,
     refetchOnWindowFocus: false,
-    refetchOnReconnect: false,  
+    refetchOnReconnect: false,
   });
 };
-
 
 export const useDeletePhoto = () => {
   const queryClient = useQueryClient();

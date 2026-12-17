@@ -1,5 +1,5 @@
+import { ChatMessage } from "@/api/project-chat/types";
 import { FiX } from "react-icons/fi";
-import { ChatMessage } from "../types";
 
 interface ReplyPreviewProps {
   replyingTo: ChatMessage;

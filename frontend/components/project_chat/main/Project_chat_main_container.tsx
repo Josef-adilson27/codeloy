@@ -2,10 +2,9 @@
 import { useProjectChatContext } from "@/contexts/ProjectChatContext";
 import ProjectChatSidebar from "../sidebar/ProjectChatSidebar";
 import { ChatContainer } from "./ChatContainer";
-
 import { DirectChatContainer } from "./DirectChatContainer";
-import { EmptyChatState } from "./EmptyChatState";
 import { CommandChatContainer } from "./CommandChatContainer";
+import { ChatEmptyState } from "@/components/ui/chat/empty/ChatEmptyState";
 
 export default function ProjectChatMainContainer() {
   const { chatMode, selectedProjectId, selectedGroupId, selectedPeerId } =
@@ -18,18 +17,18 @@ export default function ProjectChatMainContainer() {
         selectedPeerId ? (
           <DirectChatContainer />
         ) : (
-          <EmptyChatState />
+          <ChatEmptyState />
         )
       ) : chatMode === "groups" ? (
         selectedGroupId ? (
           <CommandChatContainer />
         ) : (
-          <EmptyChatState />
+          <ChatEmptyState />
         )
       ) : selectedProjectId ? (
         <ChatContainer />
       ) : (
-        <EmptyChatState />
+        <ChatEmptyState />
       )}
     </div>
   );

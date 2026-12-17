@@ -1,7 +1,7 @@
 import React from "react";
 import ModalWrapper from "./ModalWrapper";
 import { PrimaryButton } from "../ui/PrimaryButton";
-import { useDeleteUserVideo } from "@/api/youTube_api/youTube.hooks";
+import { useDeleteUserVideo } from "@/api/youTube/youTube.hooks";
 import { ModalPropsMap } from "@/contexts/ModalContext";
 
 type Props = ModalPropsMap["youTubeVideoDeleteModal"] & { onClose: () => void };

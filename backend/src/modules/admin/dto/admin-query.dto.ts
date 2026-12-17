@@ -12,20 +12,7 @@ import {
   Min,
 } from 'class-validator';
 import { ProjectStatus, UserLevel, UserRole } from '@prisma/client';
-
-const toStringArray = (value: unknown): string[] | undefined => {
-  if (value === undefined || value === null || value === '') return undefined;
-  if (Array.isArray(value)) {
-    return value
-      .flatMap((v) => String(v).split(','))
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }
-  return String(value)
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-};
+import { RemoveDuplicateWords } from '../../utils/dto.utils';
 
 export class GetAdminUsersDto {
   @IsOptional()
@@ -54,8 +41,8 @@ export class GetAdminUsersDto {
   @IsIn(['ALL', 'ACTIVE', 'BLOCKED'])
   status?: 'ALL' | 'ACTIVE' | 'BLOCKED' = 'ALL';
 
+  @RemoveDuplicateWords(',', { emptyAsUndefined: true })
   @IsOptional()
-  @Transform(({ value }) => toStringArray(value))
   @IsArray()
   @IsString({ each: true })
   tech?: string[];
@@ -92,8 +79,8 @@ export class GetAdminProjectsDto {
   @IsEnum(ProjectStatus)
   status?: ProjectStatus;
 
+  @RemoveDuplicateWords(',', { emptyAsUndefined: true })
   @IsOptional()
-  @Transform(({ value }) => toStringArray(value))
   @IsArray()
   @IsString({ each: true })
   tech?: string[];

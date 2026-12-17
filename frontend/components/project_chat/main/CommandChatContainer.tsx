@@ -1,17 +1,11 @@
 "use client";
 
-
-import { ChatMessagesSkeleton } from "@/components/skeletons/ChatPageSkeleton";
-import { ChatEmptyState } from "@/components/ui/chat/ChatEmptyState";
-
-import { MessageInput } from "@/components/ui/chat/input/MessageInput";
-import { MessageBubble } from "@/components/ui/chat/MessageBubble";
-import { ChatMessage } from "@/components/ui/chat/types";
-
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
+import { ChatEmptyState } from "@/components/ui/chat/empty/ChatEmptyState";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useProjectChatContext } from "@/contexts/ProjectChatContext";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useClickOutside } from "@/hooks/dom/useClickOutside";
-import Image from "next/image";
 import Link from "next/link";
 import {
   useCallback,
@@ -30,13 +24,17 @@ import {
 } from "react-icons/fi";
 import { toast } from "sonner";
 
-import { PinnedBar } from "../ui/PinnedBar";
+
 import { CommandMessageResponseDto } from "@/api/comand-chat_api/types";
 import { useCommandChat, useDeleteCommandGroup, useLeaveCommandGroup, usePinCommandMessage, usePinnedCommandMessage, useRemoveCommandMember, useToggleCommandReaction, useUnpinCommandMessage } from "@/api/comand-chat_api/command-chat.hooks";
 import { getRoleLabel } from "@/components/dashboards/admin/constants";
 import { getDayKey, getRoleBadgeClass } from "@/components/ui/chat/input/utils";
-import { DayDivider } from "../messages/DayDivider";
-import { InviteCommandMembersModal } from "@/components/ui/chat/input/InviteCommandMembersModal";
+import { PinnedBar } from "@/components/ui/chat/messages/PinnedBar";
+import { DayDivider } from "@/components/ui/chat/messages/DayDivider";
+import { MessageInput } from "@/components/ui/chat/input/MessageInput";
+import { MessageBubble } from "@/components/ui/chat/messages/MessageBubble";
+import { ChatMessage } from "@/api/project-chat/types";
+
 
 const MAX_JUMP_PAGES = 10;
 
@@ -242,7 +240,7 @@ export const CommandChatContainer = () => {
     : null;
 
   if (isLoading) {
-    return <ChatMessagesSkeleton />;
+    return <SkeletonFactory type="chat.messages" />;
   }
 
   return (
@@ -334,20 +332,13 @@ export const CommandChatContainer = () => {
                           href={`/profile/search/user/${member.userId}`}
                           className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
                         >
-                          {member.user.avatar ? (
-                            <Image
-                              src={member.user.avatar}
-                              alt={member.user.name}
-                              width={28}
-                              height={28}
-                              unoptimized
-                              className="w-7 h-7 rounded-full object-cover shrink-0"
-                            />
-                          ) : (
-                            <div className="w-7 h-7 rounded-full bg-blue-950/70 border border-blue-800/40 flex items-center justify-center text-[10px] font-semibold text-blue-200 shrink-0">
-                              {member.user.name.slice(0, 2).toUpperCase()}
-                            </div>
-                          )}
+                          <UserAvatar
+                            src={member.user.avatar}
+                            name={member.user.name}
+                            size={28}
+                            className="w-7 h-7"
+                            fallbackClassName="bg-blue-950/70 border border-blue-800/40 text-blue-200"
+                          />
 
                           <div className="min-w-0">
                             <div className="flex items-center gap-1">
@@ -558,14 +549,6 @@ export const CommandChatContainer = () => {
         onCancelReply={() => setReplyingTo(null)}
       />
 
-      {selectedGroup && (
-        <InviteCommandMembersModal
-          groupId={selectedGroup.id}
-          groupName={selectedGroup.name}
-          isOpen={inviteOpen}
-          onClose={() => setInviteOpen(false)}
-        />
-      )}
     </div>
   );
 };

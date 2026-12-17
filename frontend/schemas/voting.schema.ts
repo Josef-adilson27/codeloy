@@ -10,7 +10,7 @@ export const votingFormSchema = z.object({
     .string()
     .trim()
     .min(10, "Описание должно содержать минимум 10 символов")
-    .max(2000, "Описание не должно превышать 2000 символов"),
+    .max(500, "Описание не должно превышать 500 символов"),
 });
 
 export type VotingFormValues = z.infer<typeof votingFormSchema>;

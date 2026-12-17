@@ -1,4 +1,3 @@
-// components/tasks/TaskAssigneeSelect.tsx
 "use client";
 
 import {
@@ -7,6 +6,7 @@ import {
 } from "@/api/taskboard/taskboard.hooks";
 import { Task } from "@/api/taskboard/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useState, useRef, useEffect } from "react";
 import { FiChevronDown, FiUser, FiX } from "react-icons/fi";
 import { toast } from "sonner";
@@ -83,10 +83,11 @@ export const TaskAssigneeSelect = ({ task }: TaskAssigneeSelectProps) => {
       >
         {task.assignee ? (
           <>
-            <img
-              src={task.assignee.user.avatar || "/default-avatar.png"}
-              alt={task.assignee.user.name}
-              className="w-4 h-4 rounded-full object-cover"
+            <UserAvatar
+              src={task.assignee.user.avatar}
+              name={task.assignee.user.name}
+              size={16}
+              className="w-4 h-4"
             />
             <span className="max-w-[100px] truncate">
               {task.assignee.user.name}
@@ -149,10 +150,11 @@ export const TaskAssigneeSelect = ({ task }: TaskAssigneeSelectProps) => {
                       }
                     `}
                   >
-                    <img
-                      src={participant.user.avatar || "/default-avatar.png"}
-                      alt={participant.user.name}
-                      className="w-6 h-6 rounded-full object-cover flex-shrink-0"
+                    <UserAvatar
+                      src={participant.user.avatar}
+                      name={participant.user.name}
+                      size={24}
+                      className="w-6 h-6"
                     />
                     <div className="flex-1 min-w-0">
                       <p className="truncate font-medium">

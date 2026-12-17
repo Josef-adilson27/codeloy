@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useRouter } from "next/navigation";
 import {
   FiArrowUpRight,
@@ -27,7 +27,7 @@ import type {
 } from "@/api/admin/types";
 import { ErrorDisplay } from "@/components/common/ErrorDisplay";
 
-import { AdminUsersSkeleton } from "@/components/skeletons/AdminUsersSkeleton";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { Pagination } from "@/components/ui/Pagination";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useDebounce } from "@/hooks/data/useDebounce";
@@ -151,7 +151,7 @@ export const AdminUsersSection = () => {
   };
 
   if (isLoading && !data) {
-    return <AdminUsersSkeleton rows={6} />;
+    return <SkeletonFactory type="admin.users" rows={6} />;
   }
 
   if (isError) {
@@ -322,13 +322,11 @@ export const AdminUsersSection = () => {
                     >
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3 min-w-0">
-                          <Image
-                            width={36}
-                            height={36}
-                            src={item.avatar || "/default-avatar.png"}
-                            alt={item.name}
-                            unoptimized
-                            className="w-9 h-9 rounded-full object-cover shrink-0 bg-white/[0.05]"
+                          <UserAvatar
+                            size={36}
+                            src={item.avatar}
+                            name={item.name}
+                            className="w-9 h-9 bg-white/[0.05]"
                           />
                           <div className="min-w-0">
                             <Link
@@ -485,13 +483,11 @@ export const AdminUsersSection = () => {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <Image
-                        width={40}
-                        height={40}
-                        src={item.avatar || "/default-avatar.png"}
-                        alt={item.name}
-                        unoptimized
-                        className="w-10 h-10 rounded-full object-cover shrink-0 bg-white/[0.05]"
+                      <UserAvatar
+                        size={40}
+                        src={item.avatar}
+                        name={item.name}
+                        className="w-10 h-10 bg-white/[0.05]"
                       />
                       <div className="min-w-0">
                         <Link

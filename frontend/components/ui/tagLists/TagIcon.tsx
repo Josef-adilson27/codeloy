@@ -1,5 +1,6 @@
 "use client";
 import { getTagIcon, shouldInvertTagIcon, TagItem } from "@/constants/tags";
+import Image from "next/image";
 import { useState } from "react";
 import { FiTag } from "react-icons/fi";
 
@@ -23,10 +24,11 @@ export const TagIcon = ({
   const rawName = (typeof tag === "string" ? tag : tag.name).replace(/^#/, "");
   const resolved = getTagIcon(rawName);
   const displayName = resolved?.name ?? rawName;
-  const iconUrl =
+  const rawIconUrl =
     typeof tag === "string"
       ? resolved?.icon ?? ""
       : tag.icon || resolved?.icon || "";
+  const iconUrl = rawIconUrl.trim();
 
   const invertOnDark = shouldInvertTagIcon(displayName);
   const showImage = Boolean(iconUrl) && failedSrc !== iconUrl;
@@ -37,12 +39,12 @@ export const TagIcon = ({
       title={displayName}
     >
       {showImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={iconUrl}
           alt={displayName}
           width={size}
           height={size}
+          unoptimized
           loading="lazy"
           decoding="async"
           onError={() => setFailedSrc(iconUrl)}

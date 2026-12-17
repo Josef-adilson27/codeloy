@@ -33,24 +33,18 @@ import {
   UserSpecialtyFilter,
 } from "@/api/user/types";
 import { UserRole } from "@/api/auth/types";
-import { SEARCH_TECH_FILTERS } from "@/constants/technologies";
+import { SEARCH_TECH_FILTERS, TECHNOLOGIES_WITH_ICONS } from "@/constants/technologies";
 import { USER_SPECIALTY_OPTIONS } from "@/constants/areas";
 import { AreaIcon } from "@/components/ui/areas/AreaIcon";
-import ComboBox, { type Option } from "@/components/ui/selects/ComboBox";
+
 import { useDebounce } from "@/hooks/data/useDebounce";
 import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
-import UniversalSelect, {
-  UniversalSelectOption,
-} from "@/components/ui/selects/PrimarySearchSelect";
-import { TechIcon } from "@/components/ui/techStackLists/TechIcon";
 
-const ALL_TECH_OPTIONS: UniversalSelectOption[] = SEARCH_TECH_FILTERS.map(
-  (tech) => ({
-    value: tech,
-    label: tech,
-    icon: <TechIcon tech={tech} size={16} />,
-  }),
-);
+import { TechIcon } from "@/components/ui/techStackLists/TechIcon";
+import PrimarySearchSelect, { UniversalSelectOption } from "@/components/ui/selects/PrimarySearchSelect";
+import PrimarySelect, { Option } from "@/components/ui/selects/PrimaryComboBox";
+
+
 
 const USER_ROLE_OPTIONS: Option[] = [
   {
@@ -271,7 +265,7 @@ export const UserSearchFilters = memo(
             </div>
 
             <div className="lg:border-l lg:border-white/[0.08] lg:pl-4">
-              <ComboBox
+              <PrimarySelect
                 label="Сортировка"
                 labelIcon={<LuArrowUpDown className="w-4 h-4" />}
                 fieldName="sortBy"
@@ -287,7 +281,7 @@ export const UserSearchFilters = memo(
             </div>
 
             <div className="lg:border-l lg:border-white/[0.08] lg:pl-4">
-              <ComboBox
+              <PrimarySelect
                 label="Направление"
                 labelIcon={<LuArrowLeftRight className="w-4 h-4" />}
                 fieldName="specialty"
@@ -306,7 +300,7 @@ export const UserSearchFilters = memo(
 
           {/* Нижний ряд: Уровень, Роль, Стек технологий, Мин. рейтинг */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
-            <ComboBox
+            <PrimarySelect
               label="Уровень"
               labelIcon={<FiBarChart2 className="w-4 h-4" />}
               fieldName="level"
@@ -319,7 +313,7 @@ export const UserSearchFilters = memo(
             />
 
             <div className="lg:border-l lg:border-white/[0.08] lg:pl-4">
-              <ComboBox
+              <PrimarySelect
                 label="Роль"
                 labelIcon={<FiBriefcase className="w-4 h-4" />}
                 fieldName="role"
@@ -333,12 +327,12 @@ export const UserSearchFilters = memo(
             </div>
 
             <div className="lg:border-l lg:border-white/[0.08] lg:pl-4">
-              <UniversalSelect
+              <PrimarySearchSelect
                 multiple
                 searchable
                 label="Стек технологий"
                 labelIcon={<FiCode className="w-4 h-4" />}
-                options={ALL_TECH_OPTIONS}
+                options={TECHNOLOGIES_WITH_ICONS}
                 value={local.tech}
                 onChange={handleTechChange}
                 placeholder="Все технологии"

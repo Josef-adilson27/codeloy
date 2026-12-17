@@ -19,9 +19,10 @@ import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import ModalWrapper from "../ModalWrapper";
 
 import { AreaIcon } from "@/components/ui/areas/AreaIcon";
-import UniversalSelect, { UniversalSelectOption } from "@/components/ui/selects/PrimarySearchSelect";
+import PrimarySearchSelect, { UniversalSelectOption } from "@/components/ui/selects/PrimarySearchSelect";
 import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 
 type Props = { taskId: string; onClose: () => void };
 
@@ -48,6 +49,7 @@ export const EditTaskModal = ({ taskId, onClose }: Props) => {
   const {
     register,
     handleSubmit,
+    watch,
     control,
     reset,
     formState: { errors },
@@ -84,18 +86,7 @@ export const EditTaskModal = ({ taskId, onClose }: Props) => {
   };
 
   if (isLoading || !task) {
-    return (
-      <ModalWrapper
-        title="Редактирование задачи"
-        icon={FiSave}
-        size="xl"
-        onClose={onClose}
-      >
-        <div className="flex items-center justify-center py-12">
-          <span className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin inline-block" />
-        </div>
-      </ModalWrapper>
-    );
+    return <SkeletonFactory type="taskBoard.editModal" onClose={onClose} />;
   }
 
   return (
@@ -121,6 +112,9 @@ export const EditTaskModal = ({ taskId, onClose }: Props) => {
               label="Описание *"
               placeholder="Опишите задачу подробнее..."
               disabled={isSubmitting}
+              maxLength={500}
+              showCharCount
+              value={watch("description") ?? ""}
               error={errors.description?.message}
               rows={5}
               className="min-h-[140px]"
@@ -133,9 +127,8 @@ export const EditTaskModal = ({ taskId, onClose }: Props) => {
               name="area"
               control={control}
               render={({ field }) => (
-                <UniversalSelect
+                <PrimarySearchSelect
                   variant="form"
-                  searchable
                   label="Область задачи"
                   labelIcon={<FiCompass className="w-4 h-4" />}
                   placeholder="Выберите область"
@@ -153,11 +146,12 @@ export const EditTaskModal = ({ taskId, onClose }: Props) => {
               name="status"
               control={control}
               render={({ field }) => (
-                <UniversalSelect
+                <PrimarySearchSelect
                   variant="form"
                   label="Статус задачи"
                   labelIcon={<FiLayers className="w-4 h-4" />}
                   placeholder="Выберите статус"
+                  
                   options={TASK_STATUS_SELECT_OPTIONS}
                   value={field.value}
                   onChange={field.onChange}

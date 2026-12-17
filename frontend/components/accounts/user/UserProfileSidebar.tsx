@@ -46,7 +46,7 @@ export const UserProfileSidebar = ({
         showContactLinks
         bottomSlot={canInvite ? <InviteUserButton userId={user.id} /> : undefined}
       />
-      <ProfileTechStackCard user={user} showPlatformMeta />
+      {/* <ProfileTechStackCard user={user} showPlatformMeta /> */}
     </div>
   );
 };

@@ -198,12 +198,17 @@ const FULLSTACK_EXPLICIT = [
 ];
 
 const matchesDeveloperSpecialty = (
-  user: { specialization?: string | null; bio?: string | null; techStack?: string[] },
+  user: {
+    specialization?: string | null;
+    bio?: string | null;
+    techStack?: string[];
+  },
   specialty: UserSpecialtyFilter,
 ): boolean => {
   if (specialty === 'ALL') return true;
   const stack = Array.isArray(user.techStack) ? user.techStack.join(' ') : '';
-  const text = `${user.specialization ?? ''} ${user.bio ?? ''} ${stack}`.toLowerCase();
+  const text =
+    `${user.specialization ?? ''} ${user.bio ?? ''} ${stack}`.toLowerCase();
   if (!text.trim()) return false;
 
   if (specialty === 'FULLSTACK') {
@@ -237,11 +242,13 @@ export type PublicFilteredUser = Prisma.UserGetPayload<{
   select: typeof USER_PUBLIC_LIST_SELECT;
 }>;
 
-const PUBLIC_USER_KEYS = Object.keys(
-  USER_PUBLIC_LIST_SELECT,
-) as Array<keyof PublicFilteredUser>;
+const PUBLIC_USER_KEYS = Object.keys(USER_PUBLIC_LIST_SELECT) as Array<
+  keyof PublicFilteredUser
+>;
 
-const pickPublicUserFields = (user: Record<string, any>): PublicFilteredUser => {
+const pickPublicUserFields = (
+  user: Record<string, any>,
+): PublicFilteredUser => {
   const projected: Record<string, any> = {};
   for (const key of PUBLIC_USER_KEYS) {
     if (key in user) {
@@ -1027,7 +1034,13 @@ export class UsersService {
         position: dto.position,
         location: dto.location,
         startDate: dto.startDate ? new Date(dto.startDate) : undefined,
-        endDate: dto.endDate ? new Date(dto.endDate) : undefined,
+        endDate: dto.isCurrent
+          ? null
+          : dto.endDate === null
+            ? null
+            : dto.endDate
+              ? new Date(dto.endDate)
+              : undefined,
         isCurrent: dto.isCurrent,
         description: dto.description,
         techStack: dto.techStack,
@@ -1062,5 +1075,34 @@ export class UsersService {
       },
       orderBy: [{ isCurrent: 'desc' }, { startDate: 'desc' }],
     });
+  }
+
+  async getExperienceById(experienceId: string) {
+    const experience = await this.prisma.userExperience.findUnique({
+      where: { id: experienceId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            avatar: true,
+            role: true,
+            specialization: true,
+            deletedAt: true,
+          },
+        },
+      },
+    });
+
+    if (!experience || experience.user?.deletedAt) {
+      throw new NotFoundException('Запись об опыте не найдена');
+    }
+
+    const { deletedAt: _deletedAt, ...publicUser } = experience.user;
+
+    return {
+      ...experience,
+      user: publicUser,
+    };
   }
 }

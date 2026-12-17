@@ -1,6 +1,6 @@
 "use client";
 import { TeamleadProjectsDetails } from "@/api/auth/types";
-import { YouTubeVideoResponse } from "@/api/youTube_api/types";
+import { YouTubeVideoResponse } from "@/api/youTube/types";
 import { ExperienceFormValues } from "@/schemas/experience.schema";
 
 import {
@@ -13,7 +13,7 @@ import {
 
 
 import { UserExperienceType } from "@/components/accounts/shared/experince/types";
-import { VotingProject } from "@/api/project-votes_api/types";
+import { VotingProject } from "@/api/project-votes/types";
 
 
 export type ModalPropsMap = {

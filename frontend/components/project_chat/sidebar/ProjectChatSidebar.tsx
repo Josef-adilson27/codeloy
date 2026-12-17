@@ -1,8 +1,8 @@
 "use client";
 
 
-import { ChatSidebarSkeleton } from "@/components/skeletons/ChatPageSkeleton";
-import { ChatSidebarItem } from "@/components/ui/chat/ChatSidebarItem";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
+
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useProjectChatContext } from "@/contexts/ProjectChatContext";
 import { useState } from "react";
@@ -15,9 +15,10 @@ import {
   FiX,
 } from "react-icons/fi";
 
-import { ProjectChatItem } from "./ProjectChatItem";
+
 import { useAcceptCommandInvite, useRejectCommandInvite } from "@/api/comand-chat_api/command-chat.hooks";
-import { CreateCommandGroupModal } from "@/components/ui/chat/CreateCommandGroupModal";
+import { ProjectChatItem } from "./ChatSidebarItem";
+import { ChatSidebarItem } from "@/components/ui/chat/input/ChatSidebarItem";
 
 const ProjectChatSidebar = () => {
   const { user } = useAppUserData();
@@ -117,7 +118,7 @@ const ProjectChatSidebar = () => {
       <div className="flex-1 overflow-y-auto custom-scroll p-1.5 space-y-1">
         {chatMode === "projects" && (
           <>
-            {isLoading && <ChatSidebarSkeleton count={5} />}
+            {isLoading && <SkeletonFactory type="chat.sidebar" count={5} />}
 
             {!isLoading && projects.length === 0 && (
               <div className="p-4 text-sm text-gray-500 text-center">
@@ -204,7 +205,7 @@ const ProjectChatSidebar = () => {
             )}
 
             {isGroupsLoading && groups.length === 0 && (
-              <ChatSidebarSkeleton count={4} />
+              <SkeletonFactory type="chat.sidebar" count={4} />
             )}
 
             {!isGroupsLoading && groups.length === 0 && (
@@ -232,7 +233,7 @@ const ProjectChatSidebar = () => {
         {chatMode === "direct" && (
           <>
             {isConversationsLoading && conversations.length === 0 && (
-              <ChatSidebarSkeleton count={5} />
+              <SkeletonFactory type="chat.sidebar" count={5} />
             )}
 
             {!isConversationsLoading && conversations.length === 0 && (
@@ -260,11 +261,7 @@ const ProjectChatSidebar = () => {
         )}
       </div>
 
-      <CreateCommandGroupModal
-        isOpen={createOpen}
-        onClose={() => setCreateOpen(false)}
-        onCreated={(groupId) => selectGroupById(groupId)}
-      />
+
     </div>
   );
 };

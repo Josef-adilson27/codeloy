@@ -8,9 +8,10 @@ import { useTaskboardStream, useTasks } from "@/api/taskboard/taskboard.hooks";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { TASK_AREA_OPTIONS } from "@/api/taskboard/types";
 import { useTaskUnreadCount } from "@/api/task_chat/task_chat.hooks";
-import ComboBox from "../ui/selects/ComboBox";
+
 import { TASK_STATUS_ORDER } from "./taskCard/constants";
 import { TaskBoardSkeleton } from "@/components/skeletons/TaskBoardSkeleton";
+import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
 
 export const TaskBoardMainContainer = () => {
   const { activeProject } = useAppUserData();
@@ -74,7 +75,7 @@ const filteredTasks = useMemo(() => {
           <div className="flex items-center gap-2">
             <FiFolder className="w-4 h-4 text-gray-400 shrink-0" />
             <div className="min-w-[160px]">
-              <ComboBox
+              <PrimaryComboBox
                 fieldName="boardArea"
                 data={TASK_AREA_OPTIONS}
                 value={{ boardArea }}

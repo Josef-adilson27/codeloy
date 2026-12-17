@@ -1,7 +1,7 @@
 import type {
   VotingProject,
   VotingProjectStatus,
-} from "@/api/project-votes_api/types";
+} from "@/api/project-votes/types";
 
 export { TECH_STACK_PRESETS as VOTE_TECH_PRESETS } from "@/constants/technologies";
 

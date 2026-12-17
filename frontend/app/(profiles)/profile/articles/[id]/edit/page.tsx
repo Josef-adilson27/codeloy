@@ -1,4 +1,4 @@
-import { ArticleEditorPageContainer } from "@/components/aricles/ArticleEditorPageContainer";
+import { ArticleEditorPageContainer } from "@/components/articles/ArticleEditorPageContainer";
 
 interface EditArticlePageProps {
   params: Promise<{ id: string }>;

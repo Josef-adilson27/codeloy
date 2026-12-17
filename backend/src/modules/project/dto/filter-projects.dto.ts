@@ -13,6 +13,7 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { ProjectLevel, ProjectStatus } from '@prisma/client';
+import { RemoveDuplicateWords } from '../../utils/dto.utils';
 
 export class FilterProjectsDto {
   @IsOptional()
@@ -30,14 +31,10 @@ export class FilterProjectsDto {
   @IsNumber()
   rating?: number;
 
+  @RemoveDuplicateWords(',', { emptyAsUndefined: true })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  @Transform(({ value }) => {
-    if (typeof value === 'string') return [value];
-    if (!value) return undefined;
-    return value;
-  })
   tech?: string[];
 
   @IsOptional()

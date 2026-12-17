@@ -18,7 +18,10 @@ import {
 
 import { Transform, Type } from 'class-transformer';
 import { ProjectReqiuredRoleDto } from './project-reqiured-role-dto';
-import { StringToArrayWithCapitalize } from '../../utils/dto.utils';
+import {
+  RemoveDuplicateWords,
+  StringToArrayWithCapitalize,
+} from '../../utils/dto.utils';
 
 const trimString = () =>
   Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
@@ -35,8 +38,9 @@ export class CreateProjectDto {
   @IsString()
   @IsNotEmpty({ message: 'Описание проекта обязательно' })
   @MinLength(10, { message: 'Описание должно содержать минимум 10 символов' })
-  @MaxLength(8000, { message: 'Описание не должно превышать 8000 символов' })
+  @MaxLength(500, { message: 'Описание не должно превышать 500 символов' })
   description: string;
+
 
   @StringToArrayWithCapitalize()
   @IsArray({ message: 'Технологии должны быть массивом' })
@@ -60,7 +64,9 @@ export class CreateProjectDto {
         : value,
   )
   @IsOptional()
-  @ValidateIf((o) => o.liveUrl !== null && o.liveUrl !== undefined && o.liveUrl !== '')
+  @ValidateIf(
+    (o) => o.liveUrl !== null && o.liveUrl !== undefined && o.liveUrl !== '',
+  )
   @IsUrl(
     { require_protocol: true, protocols: ['http', 'https'] },
     { message: 'Введите корректный URL (http:// или https://)' },

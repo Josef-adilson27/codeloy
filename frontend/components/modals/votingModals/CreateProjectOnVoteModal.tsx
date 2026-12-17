@@ -1,18 +1,17 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Image from "next/image";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FiCheck, FiLink, FiUsers } from "react-icons/fi";
 import { z } from "zod";
-import { useLaunchProjectFromVote } from "@/api/project-votes_api/project_votes.hooks";
-import type { VotingProject } from "@/api/project-votes_api/types";
+import { useLaunchProjectFromVote } from "@/api/project-votes/project_votes.hooks";
+import type { VotingProject } from "@/api/project-votes/types";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import ModalWrapper from "../ModalWrapper";
-import Link from "next/link";
 import { useModal } from "@/contexts/ModalContext";
 import { useRouter } from "next/navigation";
 
@@ -194,22 +193,12 @@ export const CreateProjectOnVoteModal = ({ votingProject, onClose }: Props) => {
                         : "bg-white/[0.02] border-white/[0.08] hover:border-white/20"
                     }`}
                   >
-                    <div className="w-7 h-7 rounded-full overflow-hidden bg-gray-800 border border-white/10 shrink-0 flex items-center justify-center">
-                      {p.user?.avatar ? (
-                        <Image
-                          src={p.user.avatar}
-                          alt={name}
-                          width={28}
-                          height={28}
-                          className="w-full h-full object-cover"
-                          unoptimized
-                        />
-                      ) : (
-                        <span className="text-[10px] font-semibold text-gray-300">
-                          {(name[0] || "U").toUpperCase()}
-                        </span>
-                      )}
-                    </div>
+                    <UserAvatar
+                      src={p.user?.avatar}
+                      name={name}
+                      size={28}
+                      className="w-7 h-7 border border-white/10"
+                    />
                     <span className="flex-1 text-sm text-gray-200 truncate">
                       {name}
                     </span>

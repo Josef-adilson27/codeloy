@@ -19,7 +19,7 @@ import { UserExperiencesSection } from "./UserExperiencesSection";
 import { UserPhotosSection } from "./UserPhotosSection";
 import { ArticlesSection } from "../shared/articles/ArticlesSection";
 import { IdeasSection } from "../shared/ideas/IdeasSection";
-import { ProfileProjectsSection } from "../shared/projects/UserPersonalProjects";
+import { ProfileProjectsSection } from "../shared/userProjects/ProfileProjectsSection";
 import { VideosSection_shared } from "../shared/videos/VideosSection_shared";
 import { UserProfileSidebar } from "./UserProfileSidebar";
 

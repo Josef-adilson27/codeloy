@@ -1,10 +1,9 @@
 "use client";
 
 import { Reviewer } from "@/api/project/types";
-import { BackButton } from "@/components/ui/BackButton";
 
 import Link from "next/link";
-import { ComponentType, ReactNode, useState } from "react";
+import { ComponentType, ReactNode } from "react";
 import {
   FiCalendar,
   FiCheckCircle,
@@ -16,6 +15,7 @@ import {
 } from "react-icons/fi";
 import { formatRuDate, safeHttpHref, STATUS_META } from "../utils";
 import { PageTechStackList } from "@/components/ui/techStackLists/PageTechStackList";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 interface StatusTag {
   label: string;
@@ -66,7 +66,6 @@ export const CompletedProjectHero = ({
   return (
     <header className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-
         {projectId ? (
           <Link
             href={`/profile/search/project/${projectId}`}
@@ -83,7 +82,9 @@ export const CompletedProjectHero = ({
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border ${statusMeta.className}`}
           >
-            {status === "COMPLETED" && <FiCheckCircle className="w-3.5 h-3.5" />}
+            {status === "COMPLETED" && (
+              <FiCheckCircle className="w-3.5 h-3.5" />
+            )}
             {statusMeta.label}
           </span>
 
@@ -228,7 +229,9 @@ export const MetricTile = ({
     <p className="text-lg font-semibold text-white mt-1 tabular-nums">
       {value}
       {suffix && (
-        <span className="text-xs font-normal text-gray-400 ml-0.5">{suffix}</span>
+        <span className="text-xs font-normal text-gray-400 ml-0.5">
+          {suffix}
+        </span>
       )}
     </p>
   </div>
@@ -270,34 +273,22 @@ export const EmptyFeedbackNotice = ({ message }: { message: string }) => (
   </div>
 );
 
-const ReviewerAvatar = ({ src, name }: { src?: string | null; name: string }) => {
-  const [failed, setFailed] = useState(false);
-  const initial = (name.trim()[0] || "У").toUpperCase();
-
-  if (!src || failed) {
-    return (
-      <div className="w-9 h-9 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center text-xs font-semibold text-gray-300 shrink-0">
-        {initial}
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={src}
-      alt={name}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className="w-9 h-9 rounded-full bg-gray-800 object-cover shrink-0"
-    />
-  );
-};
-
-export const ReviewItemCard = ({
-  review,
+const ReviewerAvatar = ({
+  src,
+  name,
 }: {
-  review: Partial<Reviewer>;
-}) => {
+  src?: string | null;
+  name: string;
+}) => (
+  <UserAvatar
+    src={src}
+    name={name}
+    size={36}
+    className="w-9 h-9 border border-gray-700"
+  />
+);
+
+export const ReviewItemCard = ({ review }: { review: Partial<Reviewer> }) => {
   const displayName = review.name?.trim() || "Участник команды";
   const numericRating =
     typeof review.rating === "number"
@@ -306,7 +297,9 @@ export const ReviewItemCard = ({
         ? review.mark
         : null;
   const roundedStars =
-    numericRating !== null ? Math.max(0, Math.min(5, Math.round(numericRating))) : 0;
+    numericRating !== null
+      ? Math.max(0, Math.min(5, Math.round(numericRating)))
+      : 0;
 
   return (
     <div className="rounded-lg bg-gray-900/50 border border-gray-800/90 p-3.5">

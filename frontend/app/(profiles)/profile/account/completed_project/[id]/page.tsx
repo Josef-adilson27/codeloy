@@ -8,8 +8,9 @@ import {
   useGetDetailedProjectById,
   useGetProjectById,
 } from "@/api/project/project.hooks";
-import { DeveloperCompletedProjectDynamicPage } from "@/components/accounts/shared/userProjects/DeveloperCompletedProjectDynamicPage";
-import { TeamleadCompletedProjectDynamicPage } from "@/components/accounts/shared/userProjects/TeamleadCompletedProjectDynamicPage";
+import { DeveloperCompletedProjectDynamicPage } from "@/components/accounts/shared/userProjects/dynamicPages/DeveloperCompletedProjectDynamicPage";
+import { TeamleadCompletedProjectDynamicPage } from "@/components/accounts/shared/userProjects/dynamicPages/TeamleadCompletedProjectDynamicPage";
+
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 
 import { useAppUserData } from "@/contexts/AppUserDataContext";

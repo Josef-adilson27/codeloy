@@ -1,13 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import Image from "next/image";
 import { FaCheck, FaYoutube } from "react-icons/fa6";
 import ModalWrapper from "@/components/modals/ModalWrapper";
 
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { YouTubeVideoResponse } from "@/api/youTube_api/types";
+import { YouTubeVideoResponse } from "@/api/youTube/types";
 import {
   extractYoutubeId,
   getThumbnailUrl,
@@ -17,16 +18,16 @@ import { VIDEO_TYPE_OPTIONS } from "../accounts/shared/videos/constants";
 import {
   useAddUserVideo,
   useUpdateUserVideo,
-} from "@/api/youTube_api/youTube.hooks";
+} from "@/api/youTube/youTube.hooks";
 import { ModalPropsMap } from "@/contexts/ModalContext";
 import {
   videoFormSchema,
   VideoFormValues,
 } from "@/schemas/youTubevideoFormSchema";
 import { PrimaryInput } from "../ui/inputs/PrimaryInput";
-import ComboBox from "../ui/selects/ComboBox";
-import { PrimaryTextarea } from "../ui/inputs/PrimaryTextarea";
 
+import { PrimaryTextarea } from "../ui/inputs/PrimaryTextarea";
+import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
 
 const toDefaultValues = (
   video?: YouTubeVideoResponse | null,
@@ -56,6 +57,7 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
   const updateVideo = useUpdateUserVideo();
 
   const isSaving = addVideo.isPending || updateVideo.isPending;
+  const [failedThumbUrl, setFailedThumbUrl] = useState<string | null>(null);
 
   const {
     register,
@@ -96,6 +98,10 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
   };
 
   const youtubeId = extractYoutubeId(watch("url") ?? "");
+  const editingThumbUrl = editingVideo
+    ? (editingVideo.thumbnail || getThumbnailUrl(editingVideo.youtubeId)).trim()
+    : "";
+  const previewThumbUrl = youtubeId ? getThumbnailUrl(youtubeId).trim() : "";
 
   return (
     <ModalWrapper
@@ -114,16 +120,23 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {editingVideo ? (
           <div className="flex items-center gap-3 p-2.5 rounded-xl bg-gray-800/40 border border-gray-700/50">
-            <Image
-              width={120}
-              height={68}
-              src={
-                editingVideo.thumbnail ||
-                getThumbnailUrl(editingVideo.youtubeId)
-              }
-              alt=""
-              className="w-24 aspect-video object-cover rounded-lg shrink-0"
-            />
+            {editingThumbUrl && failedThumbUrl !== editingThumbUrl ? (
+              <Image
+                width={120}
+                height={68}
+                unoptimized
+                loading="lazy"
+                decoding="async"
+                src={editingThumbUrl}
+                alt={editingVideo.title}
+                onError={() => setFailedThumbUrl(editingThumbUrl)}
+                className="w-24 aspect-video object-cover rounded-lg shrink-0"
+              />
+            ) : (
+              <div className="w-24 aspect-video rounded-lg shrink-0 bg-gray-800 border border-gray-700/50 flex items-center justify-center text-rose-400">
+                <FaYoutube className="w-6 h-6" />
+              </div>
+            )}
             <div className="min-w-0 text-xs text-gray-400">
               <p>Ссылку на видео изменить нельзя</p>
               <a
@@ -145,12 +158,16 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
               error={errors.url?.message}
               {...register("url")}
             />
-            {youtubeId && (
+            {previewThumbUrl && failedThumbUrl !== previewThumbUrl && (
               <Image
                 width={480}
                 height={270}
-                src={getThumbnailUrl(youtubeId)}
+                unoptimized
+                loading="lazy"
+                decoding="async"
+                src={previewThumbUrl}
                 alt="Превью видео"
+                onError={() => setFailedThumbUrl(previewThumbUrl)}
                 className="w-full max-h-48 object-cover rounded-xl border border-gray-700/50"
               />
             )}
@@ -166,9 +183,8 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
             {...register("title")}
           />
 
-          <ComboBox
+          <PrimaryComboBox
             label="Тип видео"
-     
             data={VIDEO_TYPE_OPTIONS}
             value={{ videoType: watch("videoType") }}
             onChange={(partial) => {
@@ -184,7 +200,7 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
             fieldName="videoType"
             placeholder="Выберите тип"
             disabled={isSaving}
-             />
+          />
         </div>
 
         <PrimaryTextarea
@@ -199,7 +215,6 @@ export const YouTubeVideoAddModal = ({ onClose, editingVideo }: Props) => {
         <PrimaryInput
           label="Теги"
           placeholder="react, typescript, interview"
-          hint="Через запятую, не более 5"
           disabled={isSaving}
           error={errors.tags?.message}
           {...register("tags")}

@@ -1,7 +1,7 @@
 "use client";
 
 import type { User } from "@/api/auth/types";
-import type { VotingProject } from "@/api/project-votes_api/types";
+import type { VotingProject } from "@/api/project-votes/types";
 
 interface ActionButtonsProps {
   createProjectModal: () => void;

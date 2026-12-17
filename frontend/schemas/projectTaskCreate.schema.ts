@@ -49,7 +49,7 @@ export const projectTaskCreateSchema = z.object({
   description: z
     .string()
     .min(10, "Описание должно содержать минимум 10 символов")
-    .max(1000, "Описание не должно превышать 1000 символов"),
+    .max(500, "Описание не должно превышать 500 символов"),
 
   priority: TaskPriorityEnum,
 

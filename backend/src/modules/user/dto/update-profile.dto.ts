@@ -15,7 +15,7 @@ import {
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { UserLevel, UserRole } from '@prisma/client';
-import { StringToArrayWithCapitalize } from '../../utils/dto.utils';
+import { RemoveDuplicateWords, StringToArrayWithCapitalize } from '../../utils/dto.utils';
 
 export class UserUpdateDto {
   @IsOptional()
@@ -51,6 +51,7 @@ export class UserUpdateDto {
   @Min(0, { message: 'Опыт не может быть отрицательным' })
   @Max(50, { message: 'Опыт не может превышать 50 лет' })
   experience?: number;
+
 
   @StringToArrayWithCapitalize()
   @IsOptional()

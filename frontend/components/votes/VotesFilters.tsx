@@ -11,10 +11,11 @@ import {
   FiUser,
   FiX,
 } from "react-icons/fi";
-import type { VotingProjectStatus } from "@/api/project-votes_api/types";
-import ComboBox from "@/components/ui/selects/ComboBox";
+import type { VotingProjectStatus } from "@/api/project-votes/types";
+
 import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { VOTE_TECH_PRESETS } from "./constants";
+import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
 
 export type VoteSortField = "votes" | "createdAt" | "updatedAt" | "name";
 export type VoteSortOrder = "asc" | "desc";
@@ -114,7 +115,7 @@ export const VotingFilters = ({
           className=" w-100"
         />
 
-        <ComboBox
+        <PrimaryComboBox
           data={VOTE_STATUS_OPTIONS}
           value={{ status: status ?? "" }}
           onChange={(patch) =>
@@ -125,7 +126,7 @@ export const VotingFilters = ({
           className="flex-1"
         />
 
-        <ComboBox
+        <PrimaryComboBox
           data={VOTE_SORT_OPTIONS}
           value={{ sortBy }}
           onChange={(patch) => {

@@ -22,7 +22,7 @@ import {
   useUpdateIdea,
 } from "@/api/ideas/ideas.hooks";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
-import ComboBox from "@/components/ui/selects/ComboBox";
+
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
@@ -30,6 +30,7 @@ import { useAppUserData } from "@/contexts/AppUserDataContext";
 
 import { IDEA_CATEGORIES, IDEA_TECH_PRESETS, pluralizeRu } from "./constants";
 import { ideaFormSchema, IdeaFormValues } from "@/schemas/ideaFormSchema";
+import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
 
 const IDEA_CATEGORY_OPTIONS = [
   { value: "", label: "Без категории" },
@@ -380,18 +381,19 @@ export const IdeaEditorPageContainer = ({
                 </label>
                 <span
                   className={`text-xs tabular-nums ${
-                    watchedDescription.length > 5000
+                    watchedDescription.length > 500
                       ? "text-rose-400"
                       : "text-gray-500"
                   }`}
                 >
-                  {watchedDescription.length}/5000
+                  {watchedDescription.length}/500
                 </span>
               </div>
 
               <PrimaryTextarea
                 id="idea-description"
                 rows={9}
+                maxLength={500}
                 disabled={isPending}
                 aria-invalid={Boolean(errors.description)}
                 error={errors.description?.message}
@@ -545,7 +547,7 @@ export const IdeaEditorPageContainer = ({
                 control={control}
                 name="category"
                 render={({ field }) => (
-                  <ComboBox
+                  <PrimaryComboBox
                     data={IDEA_CATEGORY_OPTIONS}
                     value={{ category: field.value ?? "" }}
                     onChange={(patch) => field.onChange(patch.category ?? "")}

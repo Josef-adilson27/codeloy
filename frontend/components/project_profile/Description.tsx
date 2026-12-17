@@ -4,7 +4,7 @@ import { useState } from "react";
 import { FaChevronDown } from "react-icons/fa6";
 
 
-import { MarkdownContent } from "../aricles/MarkdownContent";
+import { MarkdownContent } from "../articles/MarkdownContent";
 import { PageTechStackList } from "../ui/techStackLists/PageTechStackList";
 
 interface ProjectDescriptionProps {

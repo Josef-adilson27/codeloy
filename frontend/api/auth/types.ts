@@ -11,7 +11,7 @@ import { JoinRequestResponce } from "../join_requests/types";
 
 import { PhotoResponse } from "../photos/types";
 import { Article } from "../articles/types";
-import { YouTubeVideoResponse } from "../youTube_api/types";
+import { YouTubeVideoResponse } from "../youTube/types";
 
 import { IdeaProject } from "../ideas/types";
 import { UserExperienceType } from "@/components/accounts/shared/experince/types";

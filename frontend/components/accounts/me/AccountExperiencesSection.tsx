@@ -1,19 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { FiBriefcase, FiPlus } from "react-icons/fi";
 import { toast } from "sonner";
 import {
-  useCreateExperience,
   useDeleteExperience,
   useGetExperience,
-  useUpdateExperience,
 } from "@/api/user/user.hooks";
 import ModalWrapper from "@/components/modals/ModalWrapper";
-import { AccountExperienceSkeleton } from "@/components/skeletons/AccountSectionSkeletons";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { useModal } from "@/contexts/ModalContext";
-import { ExperienceFormValues } from "@/schemas/experience.schema";
 
 import { ProfileEmptyState } from "../shared/layout/ProfileEmptyState";
 import { ProfileErrorState } from "../shared/layout/ProfileErrorState";
@@ -22,6 +19,7 @@ import { ExperienceList } from "../shared/experince/ExperienceList";
 import { UserExperienceType } from "../shared/experince/types";
 
 export const AccountExperiencesSection = () => {
+  const router = useRouter();
 
   const {
     data: experiences = [],
@@ -31,61 +29,18 @@ export const AccountExperiencesSection = () => {
     isError,
   } = useGetExperience();
 
-  const createExperience = useCreateExperience();
-  const updateExperience = useUpdateExperience();
   const deleteExperience = useDeleteExperience();
 
-  const { openModal, closeModal } = useModal();
   const [pendingDelete, setPendingDelete] = useState<UserExperienceType | null>(
     null,
   );
 
-  const handleSave = async (data: ExperienceFormValues, targetId?: string) => {
-    const payload: UserExperienceType = {
-      id: targetId,
-      companyName: data.companyName,
-      companyUrl: data.companyUrl || undefined,
-      companyLogo: data.companyLogo || undefined,
-      position: data.position,
-      location: data.location || undefined,
-      startDate: data.startDate,
-      endDate: data.isCurrent ? undefined : data.endDate || undefined,
-      isCurrent: data.isCurrent,
-      description: data.description || undefined,
-      techStack: data.techStack
-        ? data.techStack
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean)
-        : [],
-    };
-
-    try {
-      if (targetId) {
-        await updateExperience.mutateAsync(payload);
-        toast.success("Опыт работы обновлён");
-      } else {
-        await createExperience.mutateAsync(payload);
-        toast.success("Опыт работы добавлен");
-      }
-      closeModal("experienceFormModal");
-    } catch {
-      toast.error("Не удалось сохранить запись об опыте");
-    }
+  const openCreatePage = () => {
+    router.push("/profile/experience/create");
   };
 
-  const handleEdit = (exp: UserExperienceType, id: string) => {
-    openModal("experienceFormModal", {
-      experience: { ...exp, id },
-      onSave: (data) => handleSave(data, id),
-    });
-  };
-
-  const handleAdd = () => {
-    openModal("experienceFormModal", {
-      experience: null,
-      onSave: (data) => handleSave(data),
-    });
+  const openEditPage = (_exp: UserExperienceType, id: string) => {
+    router.push(`/profile/experience/${id}/edit`);
   };
 
   const confirmDelete = async () => {
@@ -103,7 +58,7 @@ export const AccountExperiencesSection = () => {
     <PrimaryButton
       type="button"
       variant="primary"
-      onClick={handleAdd}
+      onClick={openCreatePage}
       className="!py-1.5 !px-3 text-xs sm:text-sm"
     >
       <FiPlus className="w-3.5 h-3.5" />
@@ -123,7 +78,7 @@ export const AccountExperiencesSection = () => {
       headerAction={addButton}
     >
       {isLoading ? (
-        <AccountExperienceSkeleton />
+        <SkeletonFactory type="account.experience" />
       ) : isError || error ? (
         <ProfileErrorState
           onRetry={() => refetch()}
@@ -133,11 +88,21 @@ export const AccountExperiencesSection = () => {
           icon={FiBriefcase}
           title="Опыт пока не добавлен"
           subtitle="Расскажите о местах работы, позициях и технологиях"
+          action={
+            <PrimaryButton
+              type="button"
+              variant="primary"
+              onClick={openCreatePage}
+            >
+              <FiPlus className="w-3.5 h-3.5" />
+              <span>Добавить опыт</span>
+            </PrimaryButton>
+          }
         />
       ) : (
         <ExperienceList
           experiences={experiences}
-          onEdit={handleEdit}
+          onEdit={openEditPage}
           onDelete={(id) => {
             const target = experiences.find((e) => e.id === id) ?? null;
             setPendingDelete(target);

@@ -124,20 +124,31 @@ export class ProjectService {
 
       const updateData: Prisma.ProjectUpdateInput = {};
 
-      if (data.name !== undefined) updateData.name = data.name;
-      if (data.description !== undefined)
+      if (data.name !== undefined && data.name !== '') {
+        updateData.name = data.name;
+      }
+      if (data.description !== undefined) {
         updateData.description = data.description;
-      if (data.techStack !== undefined) updateData.techStack = data.techStack;
-      if (data.githubUrl !== undefined) updateData.githubUrl = data.githubUrl;
+      }
+      if (data.techStack !== undefined) {
+        updateData.techStack = data.techStack;
+      }
+      if (data.githubUrl !== undefined) {
+        updateData.githubUrl = data.githubUrl;
+      }
       if (data.liveUrl !== undefined) {
         updateData.liveUrl = data.liveUrl ? data.liveUrl : null;
       }
-      if (data.area !== undefined) updateData.area = data.area;
+      if (data.area !== undefined) {
+        updateData.area = data.area;
+      }
 
-      await tx.project.update({
-        where: { id: projectId },
-        data: updateData,
-      });
+      if (Object.keys(updateData).length > 0) {
+        await tx.project.update({
+          where: { id: projectId },
+          data: updateData,
+        });
+      }
 
       if (Array.isArray(data.requiredRoles)) {
         await tx.projectRequiredRole.deleteMany({
@@ -170,7 +181,9 @@ export class ProjectService {
               user: true,
             },
           },
-          requiredRoles: true,
+          requiredRoles: {
+            orderBy: { createdAt: 'asc' },
+          },
           links: true,
         },
       });
@@ -938,6 +951,17 @@ export class ProjectService {
     const project = await this.prisma.project.findUnique({
       where: {
         id: projectId,
+      },
+      include: {
+        participants: {
+          include: {
+            user: true,
+          },
+        },
+        requiredRoles: {
+          orderBy: { createdAt: 'asc' },
+        },
+        links: true,
       },
     });
     if (!project) {

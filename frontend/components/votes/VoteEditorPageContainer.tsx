@@ -18,7 +18,7 @@ import {
   useDeleteVotingProject,
   useGetVotingProjectById,
   useUpdateVote,
-} from "@/api/project-votes_api/project_votes.hooks";
+} from "@/api/project-votes/project_votes.hooks";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";

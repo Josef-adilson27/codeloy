@@ -1,17 +1,19 @@
 "use client";
-
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ChatMessage, SendChatMessagePayload } from "../types";
-import { ALLOWED_EXTENSIONS } from "./constants";
+import { ALLOWED_EXTENSIONS } from "../constants";
 import { MessageField } from "./MessageField";
 
 import { ReplyPreview } from "./ReplyPreview";
-import { PendingImage } from "./types";
+
 import { SendButton } from "./SendButton";
 import { PendingFilePreview } from "./PendingFilePreview";
-import { PendingImagePreview } from "../PendingImagePreview";
-
+import { PendingImagePreview } from "./PendingImagePreview";
+import {
+  ChatMessage,
+  PendingImage,
+  SendChatMessagePayload,
+} from "@/api/project-chat/types";
 
 interface MessageInputProps {
   onSendMessage: (data: SendChatMessagePayload) => void;

@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { FiArrowUpRight, FiFolder, FiStar, FiUsers } from "react-icons/fi";
 import type { AdminDashboardStatsResponse } from "@/api/admin/types";
 import {
@@ -195,13 +195,11 @@ export const AdminOverviewSection = ({
                     className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-white/[0.03] transition-colors group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <Image
-                        width={36}
-                        height={36}
-                        src={user.avatar || "/default-avatar.png"}
-                        alt={user.name}
-                        unoptimized
-                        className="w-9 h-9 rounded-full object-cover shrink-0 bg-white/[0.05]"
+                      <UserAvatar
+                        size={36}
+                        src={user.avatar}
+                        name={user.name}
+                        className="w-9 h-9 bg-white/[0.05]"
                       />
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-white truncate group-hover:text-blue-400 transition-colors">

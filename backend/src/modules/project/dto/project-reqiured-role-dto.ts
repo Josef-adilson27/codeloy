@@ -12,6 +12,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { RemoveDuplicateWords } from '../../utils/dto.utils';
 
 export class ProjectReqiuredRoleDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -23,6 +24,7 @@ export class ProjectReqiuredRoleDto {
   @IsNotEmpty({ message: 'Уровень обязателен' })
   level: UserLevel;
 
+  @RemoveDuplicateWords()
   @IsArray({ message: 'Технологии должны быть массивом' })
   @IsString({ each: true })
   @ArrayMinSize(1, { message: 'Выберите хотя бы одну технологию' })

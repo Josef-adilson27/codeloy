@@ -17,8 +17,14 @@ import { ProfileSection } from "../shared/layout/ProfileSection";
 import { ProfileAboutView } from "../shared/sections/ProfileAboutView";
 import { formatListDisplay } from "../shared/utils";
 import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
-import ComboBox from "@/components/ui/selects/ComboBox";
-import { SPECIALIZATION_PRESETS } from "@/constants/areas";
+
+import {
+  SPECIALIZATION_PRESETS,
+  USER_SPECIALTY_OPTIONS,
+} from "@/constants/areas";
+
+import MultiComboBox from "@/components/ui/selects/MultiComboBox";
+import PrimaryComboBox from "@/components/ui/selects/PrimaryComboBox";
 
 const LEVEL_OPTIONS: { value: string; label: string }[] = [
   { value: "JUNIOR", label: "Junior" },
@@ -50,7 +56,6 @@ const toDefaults = (
 });
 
 export const AccountAboutSection = () => {
-  
   const { user } = useAppUserData();
   const [isEditing, setIsEditing] = useState(false);
   const updateUserProfile = useUpdateUserProfile();
@@ -74,26 +79,6 @@ export const AccountAboutSection = () => {
     }
   }, [user, isEditing, reset]);
 
-  const specializationValue = watch("specialization") ?? "";
-  const selectedSpecializations = specializationValue
-    .split(/[,/]/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  const handleToggleSpecialization = (direction: string) => {
-    const lower = direction.toLowerCase();
-    const exists = selectedSpecializations.some(
-      (item) => item.toLowerCase() === lower,
-    );
-    const nextList = exists
-      ? selectedSpecializations.filter((item) => item.toLowerCase() !== lower)
-      : [...selectedSpecializations, direction];
-
-    setValue("specialization", nextList.join(" / "), {
-      shouldValidate: true,
-      shouldDirty: true,
-    });
-  };
 
   const handleCancel = () => {
     reset(toDefaults(user));
@@ -160,36 +145,27 @@ export const AccountAboutSection = () => {
             />
 
             <div className="space-y-2">
-              <PrimaryInput
+              <MultiComboBox
                 label="Специализация"
+                fieldName="specialization"
+                value={watch()}
+                data={USER_SPECIALTY_OPTIONS}
                 placeholder="Frontend / Fullstack"
                 error={errors.specialization?.message}
-                {...register("specialization")}
+                onChange={(partial) => {
+                  setValue(
+                    "specialization",
+                    partial.specialization as ProfileFormValues["specialization"],
+                    {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    },
+                  );
+                }}
               />
-              <div className="flex flex-wrap gap-1.5">
-                {SPECIALIZATION_PRESETS.map((direction) => {
-                  const isActive = selectedSpecializations.some(
-                    (item) => item.toLowerCase() === direction.toLowerCase(),
-                  );
-                  return (
-                    <button
-                      key={direction}
-                      type="button"
-                      onClick={() => handleToggleSpecialization(direction)}
-                      className={`px-2 py-0.5 text-[11px] rounded-md border transition-colors cursor-pointer ${
-                        isActive
-                          ? "bg-blue-500/20 text-blue-300 border-blue-500/40"
-                          : "bg-white/[0.03] text-gray-400 border-white/[0.08] hover:text-white hover:border-white/[0.18]"
-                      }`}
-                    >
-                      {isActive ? `✓ ${direction}` : `+ ${direction}`}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
-            <ComboBox
+            <PrimaryComboBox
               label="Уровень"
               fieldName="level"
               value={watch()}
@@ -201,7 +177,6 @@ export const AccountAboutSection = () => {
                 });
               }}
             />
-     
 
             <PrimaryInput
               type="number"
@@ -257,7 +232,7 @@ export const AccountAboutSection = () => {
 
             <div className="md:col-span-2">
               <PrimaryTextarea
-                label="Биография"
+                label="О себе"
                 placeholder="Расскажите о себе, своих целях и опыте..."
                 {...register("bio")}
               />

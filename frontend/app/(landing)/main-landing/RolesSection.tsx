@@ -58,7 +58,7 @@ const roles = [
 export function RolesSection() {
   return (
     <section id="roles" className="py-16 ">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl  mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-10 lg:mb-12">
           <p className="text-xs font-semibold text-sky-400 tracking-wide mb-2">
             02. Участники

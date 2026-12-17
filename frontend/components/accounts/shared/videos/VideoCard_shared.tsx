@@ -1,6 +1,6 @@
 "use client";
 
-import { YouTubeVideoResponse } from "@/api/youTube_api/types";
+import { YouTubeVideoResponse } from "@/api/youTube/types";
 import { memo, useState } from "react";
 import {
   FaYoutube,
@@ -20,6 +20,8 @@ import { VIDEO_TYPE_COLORS, VIDEO_TYPE_LABELS } from "./constants";
 import { formatDate } from "@/helpers/helpers";
 import Image from "next/image";
 import CardTagsList from "@/components/ui/tagLists/CardTagsList";
+import { SkeletonBlock } from "@/components/skeletons/SkeletonBase";
+import { useInView } from "@/hooks/dom/useInViews";
 
 
 interface VideoCardProps {
@@ -42,7 +44,18 @@ export const VideoCard_shared = memo(function VideoCard({
   onToggleVisibility,
   isOwner,
 }: VideoCardProps) {
-  const [thumbnailFailed, setThumbnailFailed] = useState(false);
+
+  const { ref: cardRef, isInView } = useInView<HTMLDivElement>({
+    rootMargin: "150px 0px",
+  });
+  
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  const normalizedThumb =
+    typeof video.thumbnail === "string" ? video.thumbnail.trim() : "";
+  const thumbnailFailed = !normalizedThumb || failedSrc === normalizedThumb;
+  const isThumbLoaded = loadedSrc === normalizedThumb;
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -58,6 +71,7 @@ export const VideoCard_shared = memo(function VideoCard({
 
   return (
     <div
+      ref={cardRef}
       role="button"
       tabIndex={0}
       aria-label={`Смотреть: ${video.title}`}
@@ -73,20 +87,34 @@ export const VideoCard_shared = memo(function VideoCard({
     >
       {/* Превью */}
       <div className="relative aspect-video bg-gray-950 overflow-hidden">
-        {thumbnailFailed || !video.thumbnail ? (
+        {!isInView ? (
+          <SkeletonBlock radius="none" className="w-full h-full" />
+        ) : thumbnailFailed ? (
           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
             <FaYoutube className="w-10 h-10 text-gray-700" />
           </div>
         ) : (
-          <Image
-          width={100}
-          height={100}
-            src={video.thumbnail}
-            alt={video.title}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            onError={() => setThumbnailFailed(true)}
-          />
+          <>
+            {!isThumbLoaded && (
+              <SkeletonBlock
+                radius="none"
+                className="absolute inset-0 w-full h-full"
+              />
+            )}
+            <Image
+              fill
+              src={normalizedThumb}
+              alt={video.title}
+              loading="lazy"
+              decoding="async"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className={`object-cover transition-all duration-300 group-hover:scale-105 ${
+                isThumbLoaded ? "opacity-100" : "opacity-0"
+              }`}
+              onLoad={() => setLoadedSrc(normalizedThumb)}
+              onError={() => setFailedSrc(normalizedThumb)}
+            />
+          </>
         )}
 
         {/* Оверлей с кнопкой Play */}

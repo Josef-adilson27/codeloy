@@ -8,7 +8,7 @@ import {
 } from "react-icons/fa6";
 
 
-import { YouTubeVideoResponse } from "@/api/youTube_api/types";
+import { YouTubeVideoResponse } from "@/api/youTube/types";
 import { formatDate } from "@/helpers/helpers";
 import PageTagsList from "@/components/ui/tagLists/PageTagsList";
 

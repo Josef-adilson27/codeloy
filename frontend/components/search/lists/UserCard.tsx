@@ -85,6 +85,9 @@ export const UserCard = memo(
                 height={56}
                 src={avatarSrc}
                 alt={user.name || "Пользователь"}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
                 onError={() => setFailedAvatarUrl(avatarSrc)}
                 unoptimized

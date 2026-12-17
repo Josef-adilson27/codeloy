@@ -1,10 +1,10 @@
-"use client"
+"use client";
 import { useState } from "react";
 import { FiCornerUpLeft } from "react-icons/fi";
 import type { CommentNode } from "./types";
 import { countComments, formatFullDate, getTimeAgo, wasEdited } from "./utils";
 import { toast } from "sonner";
-
+import { UserAvatar } from "../UserAvatar";
 
 export const MAX_INDENT = 1;
 
@@ -30,7 +30,6 @@ interface CommentItemProps {
 }
 
 export const CommentItem = ({ comment, depth, controls }: CommentItemProps) => {
-  
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -45,14 +44,7 @@ export const CommentItem = ({ comment, depth, controls }: CommentItemProps) => {
 
   const handleDelete = async () => {
     setIsDeleting(true);
-    try {
-      await controls.onDelete(comment.id);
-      // Комментарий исчезнет после обновления списка
-    } catch (error: any) {
-      toast.error(error?.message || "Не удалось удалить комментарий");
-      setIsDeleting(false);
-      setConfirmingDelete(false);
-    }
+    await controls.onDelete(comment.id);
   };
 
   return (
@@ -63,10 +55,12 @@ export const CommentItem = ({ comment, depth, controls }: CommentItemProps) => {
           isHighlighted ? "bg-blue-500/10" : isActive ? "bg-gray-800/40" : ""
         }`}
       >
-        <img
-          src={comment.user?.avatar || "/default-avatar.png"}
+        <UserAvatar
+          src={comment.user?.avatar}
+          name={comment.user?.name || "Аноним"}
           alt=""
-          className={`mt-0.5 shrink-0 rounded-full border border-gray-600 object-cover ${
+          size={depth > 0 ? 28 : 32}
+          className={`mt-0.5 border border-gray-600 ${
             depth > 0 ? "h-7 w-7" : "h-8 w-8"
           }`}
         />
