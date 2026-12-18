@@ -38,7 +38,7 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
           <dt className="text-xs text-gray-500">Специализация</dt>
           <dd className="text-sm text-white font-medium mt-0.5 break-words">
             <TechStackTextList
-              techStack={user.specialization }
+              techStack={specializationList}
               variant="inline"
               size="sm"
               emptyText={fieldNotDefined}
@@ -120,18 +120,19 @@ export const ProfileAboutView = ({ user }: { user: User }) => {
           </dd>
         </div>
 
-        {/* <div>
-          <dt className="text-xs text-gray-500">Стек</dt>
-          <dd className="text-sm text-white font-medium mt-0.5">
+        <div>
+          <dt className="text-xs text-gray-500">Стек технологий</dt>
+          <dd className="text-sm text-white font-medium mt-0.5 break-words">
             <TechStackTextList
               techStack={techStackList}
               variant="inline"
+              maxVisible={5}
               size="sm"
               emptyText={fieldNotDefined}
               className="text-white font-medium"
             />
           </dd>
-        </div> */}
+        </div>
       </dl>
     </div>
   );

@@ -6,21 +6,25 @@ import {
 } from "@/api/auth/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { LuFolderGit } from "react-icons/lu";
-import { useRoleProjects } from "@/hooks/useRoleProjects";
+
 import { usePagination } from "@/hooks/usePagination";
 import { useEffect } from "react";
 import { ProfileSection } from "../layout/ProfileSection";
 import { ProfileEmptyState } from "../layout/ProfileEmptyState";
 import { FiGitPullRequest } from "react-icons/fi";
-import { DeveloperProjectDetailsCard } from "./cards/DeveloperProjectDetailsCard";
+import {
+  ProjectDetailsCard,
+} from "./cards/ProjectDetailsCard";
 import { Pagination } from "@/components/ui/Pagination";
+import { Project } from "@/api/project/types";
+import { useGetUserProjects } from "@/api/project/project.hooks";
 
 export const ProfileProjectsSection = ({ user }: { user?: User }) => {
-  
+
   const { user: currentUser } = useAppUserData();
   const targetUser = user ?? currentUser;
-
-  const { detailedProjects } = useRoleProjects(targetUser);
+  const { data } = useGetUserProjects(targetUser.id);
+  const detailedProjects =  data?.projects || []
 
   const { page, limit, totalPages, goToPage, setTotalItems, resetPage } =
     usePagination({ initialLimit: 2 });
@@ -50,19 +54,9 @@ export const ProfileProjectsSection = ({ user }: { user?: User }) => {
       ) : (
         <div className="space-y-3">
           <div className="space-y-3">
-            {targetUser.role === "DEVELOPER" &&
-              (visibleProjects as DeveloperProjectsDetails[]).map((item) => (
-                <DeveloperProjectDetailsCard
-                  key={item.id}
-                  role="DEVELOPER"
-                  item={item}
-                />
-              ))}
-
-            {targetUser.role === "TEAMLEAD" &&
-              (visibleProjects as TeamleadProjectsDetails[]).map((item) => (
-                <DeveloperProjectDetailsCard key={item.id} role="TEAMLEAD" item={item} />
-              ))}
+            {(visibleProjects as Project[]).map((project) => (
+              <ProjectDetailsCard key={project.id} project={project} />
+            ))}
           </div>
 
           {totalPages > 1 && (

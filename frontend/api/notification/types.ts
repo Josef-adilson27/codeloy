@@ -57,7 +57,13 @@ export type typeOfNotification =
   // Командные групповые чаты
   | "COMMAND_CHAT_INVITE"
   | "COMMAND_CHAT_INVITE_ACCEPTED"
-  | "COMMAND_CHAT_INVITE_REJECTED";
+  | "COMMAND_CHAT_INVITE_REJECTED"
+  // Команды
+  | "TEAM_INVITE"
+  | "TEAM_INVITE_ACCEPTED"
+  | "TEAM_INVITE_REJECTED"
+  | "TEAM_MEMBER_KICKED"
+  | "TEAM_MEMBER_LEFT";
 
 export type NotificationResponce =  {
   id: string;

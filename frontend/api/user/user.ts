@@ -114,13 +114,13 @@ class UsersApi {
     });
   };
 
-  getExperience = async (): Promise<UserExperienceType[]> => {
+  getCurrentUserExperienceList = async (): Promise<UserExperienceType[]> => {
     return this.baseApi.request(`/api/users/experience`, {
       method: "GET",
     });
   };
 
-  getUserExperience = async (userId: string): Promise<UserExperienceType[]> => {
+  getUserExperienceList = async (userId: string): Promise<UserExperienceType[]> => {
     return this.baseApi.request(`/api/users/experience/${userId}`, {
       method: "GET",
     });

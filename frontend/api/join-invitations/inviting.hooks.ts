@@ -19,7 +19,7 @@ export function useAcceptInvitationByDeveloper() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: joinInvitationKeys.all() });
       queryClient.invalidateQueries({
-        queryKey: projectKeys.currentUserProjects(),
+        queryKey: projectKeys.userProjects(),
       });
       toast.success("Вы в проекте!");
     },

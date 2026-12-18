@@ -6,12 +6,15 @@ import Search from "../../../public/header_svg/search.svg";
 import Voting from "../../../public/header_svg/voting.svg";
 import Ideas from "../../../public/header_svg/ideas.svg";
 import Articles from "../../../public/header_svg/articles.svg";
+import Teams from "../../../public/header_svg/teams.svg";
+
 export type SidebarBadgeKey =
   | "unreadMessagesCount"
   | "vacanciesCount"
   | "polygonCount"
   | "votesCount"
-  | "allNotificationsCount";
+  | "allNotificationsCount"
+  | "teamInvitationsCount";
 
 export interface SidebarNavItemConfig {
   href: string;
@@ -40,6 +43,12 @@ export const SIDEBAR_NAV_ITEMS: SidebarNavItemConfig[] = [
     label: "Сообщения",
     iconSrc: Message.src,
     badgeKey: "unreadMessagesCount",
+  },
+  {
+    href: "/profile/teams",
+    label: "Команды",
+    iconSrc: Teams.src,
+    badgeKey: "teamInvitationsCount",
   },
   {
     href: "/profile/ratings",

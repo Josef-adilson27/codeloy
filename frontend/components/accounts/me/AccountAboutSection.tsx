@@ -18,13 +18,11 @@ import { ProfileAboutView } from "../shared/sections/ProfileAboutView";
 import { formatListDisplay } from "../shared/utils";
 import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
 
-import {
-  SPECIALIZATION_PRESETS,
-  USER_SPECIALTY_OPTIONS,
-} from "@/constants/areas";
-
+import { USER_SPECIALTY_OPTIONS } from "@/constants/areas";
+import { TECHNOLOGIES_WITH_ICONS } from "@/constants/technologies";
+import { TechIcon } from "@/components/ui/techStackLists/TechIcon";
 import MultiComboBox from "@/components/ui/selects/MultiComboBox";
-import PrimaryComboBox from "@/components/ui/selects/PrimaryComboBox";
+import PrimaryComboBox, { Option } from "@/components/ui/selects/PrimaryComboBox";
 
 const LEVEL_OPTIONS: { value: string; label: string }[] = [
   { value: "JUNIOR", label: "Junior" },
@@ -32,6 +30,12 @@ const LEVEL_OPTIONS: { value: string; label: string }[] = [
   { value: "SENIOR", label: "Senior" },
   { value: "LEAD", label: "Lead" },
 ];
+
+const TECH_STACK_OPTIONS: Option[] = TECHNOLOGIES_WITH_ICONS.map((item) => ({
+  value: item.name,
+  label: item.name,
+  icon: <TechIcon tech={item} size={16} />,
+}));
 
 const toNumericExperience = (value?: string | number | null): number => {
   if (typeof value === "number" && Number.isFinite(value)) return value;
@@ -98,7 +102,7 @@ export const AccountAboutSection = () => {
         bio: data.bio?.trim() ?? "",
         location: data.location?.trim() ?? "",
         experience: normalizedExperience,
-        techStack: data.techStack?.toString(),
+        techStack: data.techStack?.toString() ?? "",
         level: data.level || undefined,
         languages: data.languages?.toString(),
         age: data.age?.trim() ?? "",
@@ -150,6 +154,7 @@ export const AccountAboutSection = () => {
                 fieldName="specialization"
                 value={watch()}
                 data={USER_SPECIALTY_OPTIONS}
+                separator=", "
                 placeholder="Frontend / Fullstack"
                 error={errors.specialization?.message}
                 onChange={(partial) => {
@@ -216,12 +221,27 @@ export const AccountAboutSection = () => {
               {...register("myWebSite")}
             />
 
-            <PrimaryInput
-              label="Стек технологий"
-              placeholder="React, TypeScript, Next.js"
-              error={errors.techStack?.message}
-              {...register("techStack")}
-            />
+            <div className="space-y-2">
+              <MultiComboBox
+                label="Стек технологий"
+                fieldName="techStack"
+                value={watch()}
+                data={TECH_STACK_OPTIONS}
+                separator=", "
+                placeholder="React, TypeScript, Next.js"
+                error={errors.techStack?.message}
+                onChange={(partial) => {
+                  setValue(
+                    "techStack",
+                    partial.techStack as ProfileFormValues["techStack"],
+                    {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    },
+                  );
+                }}
+              />
+            </div>
 
             <PrimaryInput
               label="Языки"

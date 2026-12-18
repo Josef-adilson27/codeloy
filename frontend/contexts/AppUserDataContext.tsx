@@ -20,7 +20,7 @@ import {
   User,
 } from "@/api/auth/types";
 import { Project } from "@/api/project/types";
-import { useGetCurrentUserProjects } from "@/api/project/project.hooks";
+import { useGetUserProjects } from "@/api/project/project.hooks";
 import DashboardSkeleton from "@/components/skeletons/DashboardSkeletons";
 import { ErrorDisplay } from "@/components/common/ErrorDisplay";
 
@@ -60,7 +60,7 @@ export const AppUserDataProvider = ({ children }: { children: ReactNode }) => {
     error: projectsError,
     refetch: projectsRefetch,
     isFetched: isProjectsFetched,
-  } = useGetCurrentUserProjects();
+  } = useGetUserProjects();
 
   const refreshToken = useRefreshToken();
 

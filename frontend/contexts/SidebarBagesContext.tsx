@@ -13,8 +13,10 @@ import {
 import { useGetJoinRequests } from "@/api/join_requests/requests.hooks";
 import { useGetJoinInvitations } from "@/api/join-invitations/inviting.hooks";
 import { useGetUserNotifications } from "@/api/notification/notification.hooks";
+
 import { useAppUserData } from "./AppUserDataContext";
 import { useProjectChat, useProjectsChatCounts } from "@/api/project-chat/project_chat.hooks";
+import { useTeamInvitations } from "@/api/team/team.hooks";
 
 // ============================================
 // ТИПЫ
@@ -24,6 +26,7 @@ interface SidebarData {
   notificationsCount: number;
   joinRequestsCount: number;
   joinInvitationsCount: number;
+  teamInvitationsCount: number;
   allNotificationsCount: number;
 
   // Вакансии
@@ -65,6 +68,8 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
     useGetJoinInvitations();
   const { data: notificationsData, refetch: refetchNotifications } =
     useGetUserNotifications();
+  const { data: teamInvitationsData, refetch: refetchTeamInvitations } =
+    useTeamInvitations();
 
   // ---------- Состояние для ручных счетчиков ----------
   const [polygonCount, setPolygonCount] = useState(0);
@@ -90,6 +95,11 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
     // 2. Приглашения (PENDING из бека)
     const invitations = Array.isArray(invitationsData) ? invitationsData : [];
     const joinInvitationsCount = invitations.length;
+    // 2.1 Приглашения в команды
+    const teamInvitations = Array.isArray(teamInvitationsData)
+      ? teamInvitationsData
+      : [];
+    const teamInvitationsCount = teamInvitations.length;
     // 3. Уведомления
     const notifications = Array.isArray(notificationsData)
       ? notificationsData
@@ -104,6 +114,7 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
       notificationsCount,
       joinRequestsCount,
       joinInvitationsCount,
+      teamInvitationsCount,
       allNotificationsCount,
       vacanciesCount,
       polygonCount,
@@ -112,6 +123,7 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   }, [
     joinRequestsData,
     invitationsData,
+    teamInvitationsData,
     notificationsData,
     vacanciesCount,
     polygonCount,
@@ -123,6 +135,7 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
     refetchJoinRequests();
     refetchInvitations();
     refetchNotifications();
+    refetchTeamInvitations();
   };
 
   // ---------- Значение контекста ----------

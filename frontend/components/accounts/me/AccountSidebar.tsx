@@ -100,11 +100,7 @@ export const AccountSidebar = ({
         topRightAction={<AccountActionsButtons />}
         avatarBadgeSlot={avatarUploadSlot}
         avatarPreviewUrl={previewAvatar}
-        onArticlesClick={onArticlesClick}
-        articlesHref={onArticlesClick ? undefined : "/profile/articles"}
-        showContactLinks
       />
-      <ProfileTechStackCard user={user} />
     </div>
   );
 };

@@ -190,7 +190,7 @@ export class ProjectService {
     });
   }
 
-  async getCurrentUserProjects(userId: string): Promise<{
+  async getUserProjects(userId: string): Promise<{
     projects: Project[];
     detailedProjects:
       | DeveloperProjectsDetails

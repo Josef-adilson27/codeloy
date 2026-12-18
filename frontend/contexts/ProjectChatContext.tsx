@@ -1,9 +1,6 @@
 // contexts/ProjectChatContext.tsx
 "use client";
 
-
-import { useCommandChatGroups, useCommandChatInvitations } from "@/api/comand-chat_api/command-chat.hooks";
-import { CommandChatGroupDto, CommandChatInvitationDto } from "@/api/comand-chat_api/types";
 import {
   useDirectConversations,
   useDirectUnreadCount,
@@ -11,6 +8,8 @@ import {
 import { DirectConversationDto } from "@/api/direct_chat/types";
 import { useProjectsWithChats } from "@/api/project-chat/project_chat.hooks";
 import { ProjectWithChatDto } from "@/api/project-chat/types";
+import { useMyTeams, useTeamInvitations } from "@/api/team/team.hooks";
+import { TeamDto, TeamInvitationDto } from "@/api/team/types";
 
 import { usersApi } from "@/api/user/user";
 import ChatPageSkeleton from "@/components/skeletons/ChatPageSkeleton";
@@ -26,7 +25,7 @@ import {
   ReactNode,
 } from "react";
 
-export type ChatMode = "projects" | "groups" | "direct";
+export type ChatMode = "projects" | "teams" | "direct";
 
 interface ProjectChatContextType {
   chatMode: ChatMode;
@@ -43,14 +42,14 @@ interface ProjectChatContextType {
   selectFirstProject: () => void;
   refetchProjects: () => void;
 
-  // Командные групповые чаты (созданные тимлидом)
-  groups: CommandChatGroupDto[];
-  commandInvitations: CommandChatInvitationDto[];
-  selectedGroupId: string | null;
-  selectedGroup: CommandChatGroupDto | null;
-  isGroupsLoading: boolean;
-  selectGroupById: (id: string) => void;
-  refetchGroups: () => void;
+  // Чаты команд
+  teams: TeamDto[];
+  teamInvitations: TeamInvitationDto[];
+  selectedTeamId: string | null;
+  selectedTeam: TeamDto | null;
+  isTeamsLoading: boolean;
+  selectTeamById: (id: string) => void;
+  refetchTeams: () => void;
 
   // Личные чаты
   conversations: DirectConversationDto[];
@@ -69,18 +68,18 @@ const ProjectChatContext = createContext<ProjectChatContextType | undefined>(
 export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
   const searchParams = useSearchParams();
   const dmParam = searchParams.get("dm");
+  const teamIdParam = searchParams.get("teamId");
   const modeParam = searchParams.get("mode") || searchParams.get("tab");
 
   const { user, projects: userProjects, activeProject } = useAppUserData();
 
   const { data: projects, isLoading, error, refetch } = useProjectsWithChats();
   const {
-    data: groupsData,
-    isLoading: isGroupsLoading,
-    refetch: refetchGroups,
-  } = useCommandChatGroups();
-  
-  const { data: commandInvitationsData } = useCommandChatInvitations();
+    data: teamsData,
+    isLoading: isTeamsLoading,
+    refetch: refetchTeams,
+  } = useMyTeams();
+  const { data: teamInvitationsData } = useTeamInvitations();
 
   const {
     data: rawConversations,
@@ -89,10 +88,12 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
   } = useDirectConversations();
   const { data: directUnread } = useDirectUnreadCount();
 
+  const isTeamsParam = modeParam === "teams" || modeParam === "groups" || Boolean(teamIdParam);
+
   const initialMode: ChatMode = dmParam
     ? "direct"
-    : modeParam === "groups"
-      ? "groups"
+    : isTeamsParam
+      ? "teams"
       : modeParam === "direct"
         ? "direct"
         : "projects";
@@ -101,22 +102,29 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     null,
   );
-  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+  const [selectedTeamId, setSelectedTeamId] = useState<string | null>(
+    teamIdParam,
+  );
   const [selectedPeerId, setSelectedPeerId] = useState<string | null>(dmParam);
 
-  // Реагируем на ?dm=<userId> или ?mode=groups в URL
+  // Реагируем на ?dm=<userId>, ?mode=teams|groups или ?teamId=<id> в URL
   useEffect(() => {
     if (dmParam && dmParam !== user?.id) {
       setChatMode("direct");
       setSelectedPeerId(dmParam);
       return;
     }
-    if (modeParam === "groups") {
-      setChatMode("groups");
+    if (teamIdParam) {
+      setChatMode("teams");
+      setSelectedTeamId(teamIdParam);
+      return;
+    }
+    if (modeParam === "teams" || modeParam === "groups") {
+      setChatMode("teams");
     } else if (modeParam === "direct") {
       setChatMode("direct");
     }
-  }, [dmParam, modeParam, user?.id]);
+  }, [dmParam, teamIdParam, modeParam, user?.id]);
 
   // Ищем данные нового собеседника локально в командах проектов, если с ним ещё нет истории переписки
   const peerFromProjects = useMemo(() => {
@@ -205,17 +213,16 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
     fetchedPeerUser,
   ]);
 
-  const groups = useMemo(() => groupsData || [], [groupsData]);
-  const commandInvitations = useMemo(
-    () => commandInvitationsData || [],
-    [commandInvitationsData],
+  const teams = useMemo(() => teamsData || [], [teamsData]);
+  const teamInvitations = useMemo(
+    () => teamInvitationsData || [],
+    [teamInvitationsData],
   );
 
   const selectedProject =
     projects?.find((p) => p.id === selectedProjectId) || null;
 
-  const selectedGroup =
-    groups.find((g) => g.id === selectedGroupId) || null;
+  const selectedTeam = teams.find((t) => t.id === selectedTeamId) || null;
 
   const selectedPeer =
     conversations.find((c) => c.peer.id === selectedPeerId)?.peer || null;
@@ -236,21 +243,21 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [projects, selectedProjectId]);
 
-  // Автовыбор первой командной группы
+  // Автовыбор первой команды
   useEffect(() => {
-    if (chatMode === "groups" && groups.length > 0 && !selectedGroupId) {
-      setSelectedGroupId(groups[0].id);
+    if (chatMode === "teams" && teams.length > 0 && !selectedTeamId) {
+      setSelectedTeamId(teams[0].id);
     }
-  }, [chatMode, groups, selectedGroupId]);
+  }, [chatMode, teams, selectedTeamId]);
 
   useEffect(() => {
-    if (selectedGroupId && groups.length >= 0) {
-      const exists = groups.some((g) => g.id === selectedGroupId);
+    if (selectedTeamId && teams.length > 0) {
+      const exists = teams.some((t) => t.id === selectedTeamId);
       if (!exists) {
-        setSelectedGroupId(groups[0]?.id ?? null);
+        setSelectedTeamId(teams[0]?.id ?? null);
       }
     }
-  }, [groups, selectedGroupId]);
+  }, [teams, selectedTeamId]);
 
   // Автовыбор первого диалога в режиме личных сообщений
   useEffect(() => {
@@ -275,9 +282,9 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const selectGroupById = (id: string) => {
-    setChatMode("groups");
-    setSelectedGroupId(id);
+  const selectTeamById = (id: string) => {
+    setChatMode("teams");
+    setSelectedTeamId(id);
   };
 
   const selectPeerById = (peerId: string) => {
@@ -302,13 +309,13 @@ export const ProjectChatProvider = ({ children }: { children: ReactNode }) => {
     selectFirstProject,
     refetchProjects: refetch,
 
-    groups,
-    commandInvitations,
-    selectedGroupId,
-    selectedGroup,
-    isGroupsLoading,
-    selectGroupById,
-    refetchGroups,
+    teams,
+    teamInvitations,
+    selectedTeamId,
+    selectedTeam,
+    isTeamsLoading,
+    selectTeamById,
+    refetchTeams,
 
     conversations,
     selectedPeerId,
@@ -334,4 +341,4 @@ export const useProjectChatContext = () => {
     );
   }
   return context;
-}
+};

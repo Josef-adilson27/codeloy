@@ -1,4 +1,3 @@
-
 import {
   AccountExperienceSkeleton,
   AccountPhotosSkeleton,
@@ -19,10 +18,7 @@ import ChatPageSkeleton, {
 import CommentThreadSkeleton from "./CommentThreadSkeleton";
 import DashboardSkeleton from "./DashboardSkeletons";
 import { IdeaDetailSkeleton, IdeaEditorSkeleton } from "./IdeasGridSkeleton";
-import IdeasPageSkeleton, {
-
-  IdeasGridSkeleton,
-} from "./IdeasSkeleton";
+import IdeasPageSkeleton, { IdeasGridSkeleton } from "./IdeasSkeleton";
 import JoinRequestsSkeleton from "./JoinRequestsSkeleton";
 import PolygonPagesSkeleton from "./PolygonPagesSkeleton";
 import { ProjectDetailSkeleton } from "./ProjectDetailSkeleton";
@@ -36,6 +32,8 @@ import {
   TaskBoardSkeleton,
   TaskHistorySkeleton,
 } from "./TaskBoardSkeleton";
+import { TeamDetailSkeleton, TeamsListSkeleton } from "./TeamsListSkeleton";
+
 import UserAccountPageSkeleton from "./UserAccountPageSkeleton";
 import UsersRatingPageGrid, {
   RatingsFiltersSkeleton,
@@ -51,7 +49,7 @@ import VotesPagesSkeleton, {
 export const SKELETON_REGISTRY = {
   dashboard: DashboardSkeleton,
 
-  "account.user": UserAccountPageSkeleton,//
+  "account.user": UserAccountPageSkeleton, //
   "account.experience": AccountExperienceSkeleton,
   "account.projects": AccountProjectsSkeleton,
   "account.videos": AccountVideosSkeleton,
@@ -61,9 +59,9 @@ export const SKELETON_REGISTRY = {
   "admin.dashboard": AdminDashboardSkeleton,
   "admin.users": AdminUsersSkeleton,
 
-  "articles.page": ArticlesPageSkeleton,//
-  "articles.grid": ArticlesSkeleton,//
-  "articles.detail": ArticleDetailSkeleton,//
+  "articles.page": ArticlesPageSkeleton, //
+  "articles.grid": ArticlesSkeleton, //
+  "articles.detail": ArticleDetailSkeleton, //
   "articles.editor": ArticleEditorSkeleton,
 
   "chat.page": ChatPageSkeleton,
@@ -97,6 +95,9 @@ export const SKELETON_REGISTRY = {
   "taskBoard.grid": TaskBoardSkeleton,
   "taskBoard.history": TaskHistorySkeleton,
   "taskBoard.editModal": EditTaskModalSkeleton,
+
+  "teams.list": TeamsListSkeleton,
+  "teams.detail": TeamDetailSkeleton,
 
   "votes.page": VotesPagesSkeleton,
   "votes.grid": VotesGridSkeleton,

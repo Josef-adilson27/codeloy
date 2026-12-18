@@ -34,7 +34,11 @@ export const DesktopSideBar = () => {
             label={item.label}
             external={item.external}
             isActive={isSidebarRouteActive(pathname, item)}
-
+            badge={
+              item.badgeKey === "teamInvitationsCount"
+                ? data.teamInvitationsCount
+                : undefined
+            }
           />
         ))}
       </nav>

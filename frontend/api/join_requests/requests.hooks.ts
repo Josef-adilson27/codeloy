@@ -27,7 +27,7 @@ export function useAcceptJoinRequest() {
       });
       queryClient.invalidateQueries({ queryKey: projectKeys.participants() });
       queryClient.invalidateQueries({
-        queryKey: projectKeys.currentUserProjects(),
+        queryKey: projectKeys.userProjects(),
       });
       toast.success("Пользоаватель принят!");
     },

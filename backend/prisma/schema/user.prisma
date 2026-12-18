@@ -41,7 +41,6 @@ model User {
   userYoutubeVideo    UserYoutubeVideo[]
   userExperience      UserExperience[]
   taskCommentRead     TaskCommentRead[]
- 
 
   //таскборд
   taskMessage  TaskMessage[]
@@ -94,6 +93,14 @@ model User {
   receivedCommandChatInvitations CommandChatInvitation[] @relation("ReceivedCommandChatInvitations")
   commandChatMessages          CommandChatMessage[]
   commandChatReactions         CommandChatReaction[]
+
+  // Команды
+  ownedTeams            Team[]                @relation("TeamOwner")
+  teamMemberships       TeamMember[]
+  sentTeamInvitations   TeamInvitation[]      @relation("SentTeamInvitations")
+  receivedTeamInvitations TeamInvitation[]    @relation("ReceivedTeamInvitations")
+  teamMessages          TeamMessage[]
+  teamMessageReactions  TeamMessageReaction[]
   @@map("users")
 }
 

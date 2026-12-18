@@ -129,19 +129,19 @@ export function useDeleteExperience() {
   });
 }
 
-export function useGetExperience() {
+export function useGetCurrentUserExperienceList() {
   return useQuery({
     queryKey: userKeys.experienceAll(),
-    queryFn: () => usersApi.getExperience(),
+    queryFn: () => usersApi.getCurrentUserExperienceList(),
     staleTime: 5 * 60 * 1000,
     gcTime: 60 * 1000,
   });
 }
 
-export function useGetUserExperience(userId: string) {
+export function useGetUserExperienceList(userId: string) {
   return useQuery({
     queryKey: userKeys.experienceByUser(userId),
-    queryFn: () => usersApi.getUserExperience(userId),
+    queryFn: () => usersApi.getUserExperienceList(userId),
     enabled: Boolean(userId),
     staleTime: 5 * 60 * 1000,
     gcTime: 60 * 1000,

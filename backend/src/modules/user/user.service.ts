@@ -522,9 +522,7 @@ export class UsersService {
         userExperience: {
           orderBy: [{ isCurrent: 'desc' }, { startDate: 'desc' }],
         },
-        personalProjects: {
-          orderBy: { createdAt: 'desc' },
-        },
+
         photos: {
           select: {
             id: true,
@@ -601,10 +599,7 @@ export class UsersService {
       Array.isArray(userAny.personalProject) &&
       userAny.personalProject.length > 0
         ? Promise.resolve(userAny.personalProject)
-        : this.prisma.personalProject.findMany({
-            where: { userId: id },
-            orderBy: { createdAt: 'desc' },
-          }),
+        : Promise.resolve([]),
       Array.isArray(userAny.photos) && userAny.photos.length > 0
         ? Promise.resolve(userAny.photos)
         : this.prisma.photo.findMany({

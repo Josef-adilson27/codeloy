@@ -35,9 +35,6 @@ export const useGetIdeas = (
     // Не делать повторный запрос при фокусе окна
     refetchOnWindowFocus: false,
 
-    //  Не делать повторный запрос при монтировании, если данные свежие
-    refetchOnMount: false,
-
     // Повторять при ошибке 1 раз
     retry: 1,
   });

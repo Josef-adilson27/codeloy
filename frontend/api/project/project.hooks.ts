@@ -23,7 +23,7 @@ export function useCreateProject() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       queryClient.invalidateQueries({
-        queryKey: projectKeys.currentUserProjects(),
+        queryKey: projectKeys.userProjects(),
       });
       queryClient.invalidateQueries({ queryKey: projectKeys.all() });
       toast.success("Проект успешно создан!");
@@ -56,7 +56,7 @@ export function useUpdateProject() {
       );
       queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       queryClient.invalidateQueries({
-        queryKey: projectKeys.currentUserProjects(),
+        queryKey: projectKeys.userProjects(),
       });
       queryClient.invalidateQueries({ queryKey: projectKeys.all() });
       queryClient.invalidateQueries({
@@ -89,14 +89,14 @@ export function useTeamleadSetRatingForDeveloper() {
   });
 }
 
-export function useGetCurrentUserProjects() {
+export function useGetUserProjects( userId?: string,) {
   return useQuery({
-    queryKey: projectKeys.currentUserProjects(),
-    queryFn: projectsApi.getCurrentUserProjects,
-    staleTime: 0, //
-    gcTime: 0, //
-    refetchOnMount: true, //
-    refetchOnWindowFocus: true, //
+    queryKey: projectKeys.userProjects(userId),
+    queryFn: () => projectsApi.getUserProjects(userId),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnMount: true, 
+    refetchOnWindowFocus: true, 
   });
 }
 
@@ -108,7 +108,7 @@ export function useChangeProjectsStatus() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       queryClient.invalidateQueries({
-        queryKey: projectKeys.currentUserProjects(),
+        queryKey: projectKeys.userProjects(),
       });
       toast.success("Успешно!");
     },
@@ -155,7 +155,7 @@ export function useKickOutUser() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: projectKeys.detailRoot() });
       queryClient.invalidateQueries({
-        queryKey: projectKeys.currentUserProjects(),
+        queryKey: projectKeys.userProjects(),
       });
       toast.info("Пользователь исключен");
     },
@@ -172,7 +172,7 @@ export function useLeavePorjectAsDevelope() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: projectKeys.detailRoot() });
       queryClient.invalidateQueries({
-        queryKey: projectKeys.currentUserProjects(),
+        queryKey: projectKeys.userProjects(),
       });
       toast.info("Вы ушли из проекта");
     },
@@ -189,7 +189,7 @@ export function useLeavePorjectAsTeamlead() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: projectKeys.detailRoot() });
       queryClient.invalidateQueries({
-        queryKey: projectKeys.currentUserProjects(),
+        queryKey: projectKeys.userProjects(),
       });
       toast.info("Вы ушли из проекта");
     },
@@ -206,7 +206,7 @@ export function UseCreateProjectLink() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       queryClient.invalidateQueries({
-        queryKey: projectKeys.currentUserProjects(),
+        queryKey: projectKeys.userProjects(),
       });
       toast.success("Успешно!");
     },
@@ -225,7 +225,7 @@ export const UseDeleteProjectLink = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       queryClient.invalidateQueries({
-        queryKey: projectKeys.currentUserProjects(),
+        queryKey: projectKeys.userProjects(),
       });
       toast.success("Ссылка успешно удалена! ");
     },

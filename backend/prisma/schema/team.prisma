@@ -1,0 +1,113 @@
+enum TeamMemberRole {
+    OWNER
+    ADMIN
+    MEMBER
+}
+
+enum TeamInviteStatus {
+    PENDING
+    ACCEPTED
+    REJECTED
+}
+
+model Team {
+    id          String   @id @default(uuid())
+    name        String
+    description String?  @db.Text
+    ownerId     String
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    owner       User             @relation("TeamOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+    members     TeamMember[]
+    invitations TeamInvitation[]
+    messages    TeamMessage[]
+
+    @@index([ownerId])
+    @@map("teams")
+}
+
+model TeamMember {
+    id       String         @id @default(cuid())
+    teamId   String
+    userId   String
+    role     TeamMemberRole @default(MEMBER)
+    joinedAt DateTime       @default(now())
+
+    team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([teamId, userId])
+    @@index([userId])
+    @@map("team_members")
+}
+
+model TeamInvitation {
+    id             String           @id @default(uuid())
+    teamId         String
+    inviterId      String
+    inviteeId      String
+    status         TeamInviteStatus @default(PENDING)
+    notificationId String?
+    message        String?          @db.Text
+    createdAt      DateTime         @default(now())
+    respondedAt    DateTime?
+
+    team    Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+    inviter User @relation("SentTeamInvitations", fields: [inviterId], references: [id], onDelete: Cascade)
+    invitee User @relation("ReceivedTeamInvitations", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+    @@unique([teamId, inviteeId])
+    @@index([inviteeId, status])
+    @@index([teamId, status])
+    @@map("team_invitations")
+}
+
+model TeamMessage {
+    id            String             @id @default(cuid())
+    teamId        String
+    authorId      String
+    text          String?            @db.Text
+    imageUrl      String?
+    imagePublicId String?
+    type          ProjectMessageType @default(TEXT)
+    createdAt     DateTime           @default(now())
+    updatedAt     DateTime           @updatedAt
+
+    team      Team                  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+    author    User                  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+    reactions TeamMessageReaction[]
+
+    replyToId String?
+    replyTo   TeamMessage?  @relation("TeamMessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+    replies   TeamMessage[] @relation("TeamMessageReplies")
+
+    isPinned Boolean   @default(false)
+    pinnedAt DateTime?
+    pinnedBy String?
+
+    fileUrl      String?
+    filePublicId String?
+    fileName     String?
+    fileSize     Int?
+    fileMimeType String?
+
+    @@index([teamId, isPinned])
+    @@index([teamId, createdAt])
+    @@map("team_messages")
+}
+
+model TeamMessageReaction {
+    id        String   @id @default(cuid())
+    messageId String
+    userId    String
+    emoji     String
+    createdAt DateTime @default(now())
+
+    message TeamMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+    user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([messageId, userId, emoji])
+    @@index([messageId])
+    @@map("team_message_reactions")
+}

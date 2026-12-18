@@ -40,12 +40,16 @@ export class ProjectController {
     return this.projectService.createProject(user.id, data);
   }
 
-  @Get('get_user_projects')
-  async useGetCurrentUserProjects(
-    @CurrentUser()
-    user: UserJwtType,
+  @Get('get_user_projects/:userId')
+  async useGetUserProjects(
+    @Param('userId') userId: string,
+    @CurrentUser() currentUser: UserJwtType,
   ) {
-    return this.projectService.getCurrentUserProjects(user.id);
+    const isValidUserId = userId && userId !== 'undefined' && userId !== 'null';
+
+    const targetUserId = isValidUserId ? userId : currentUser.id;
+
+    return this.projectService.getUserProjects(targetUserId);
   }
 
   @Patch('update_project/:projectId')
@@ -149,7 +153,9 @@ export class ProjectController {
     return await this.projectService.getDetailedProjectById(projectId);
   }
   @Get(':projectId')
-  async getProjectById(@Param('projectId') projectId: string): Promise<Project | null> {
+  async getProjectById(
+    @Param('projectId') projectId: string,
+  ): Promise<Project | null> {
     return await this.projectService.getProjectById(projectId);
   }
 }

@@ -109,10 +109,12 @@ export const IdeaProjectCard = ({
           <CardTechStackList
             techStack={project.techStack}
             emptyText={null}
+            maxVisible={100}
           />
+       
         ) : undefined
       }
-      footerStart={footerStart}
+      footerStart={<></>}
       footerFields={footerFields}
     />
   );

@@ -1,12 +1,5 @@
 "use client";
-
-import {
-  FiClock,
-  FiEdit2,
-  FiLayers,
-  FiMapPin,
-  FiTrash2,
-} from "react-icons/fi";
+import { FiClock, FiEdit2, FiLayers, FiMapPin, FiTrash2 } from "react-icons/fi";
 import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
 import {
   ProfileEntityCard,
@@ -28,7 +21,9 @@ export const ExperienceCard = ({
   onDelete,
   extraFields = [],
 }: ExperienceCardProps) => {
+
   const canManage = Boolean(onEdit || onDelete);
+
   const detailHref = experience.id
     ? `/profile/experience/${experience.id}`
     : null;
@@ -38,6 +33,7 @@ export const ExperienceCard = ({
     experience.endDate,
     experience.isCurrent,
   );
+  
   const durationLabel = calculateDuration(
     experience.startDate,
     experience.isCurrent ? undefined : experience.endDate,

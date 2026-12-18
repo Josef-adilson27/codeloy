@@ -23,7 +23,7 @@ import { toast } from "sonner";
 import {
   useCreateExperience,
   useDeleteExperience,
-  useGetExperience,
+  useGetCurrentUserExperienceList,
   useUpdateExperience,
 } from "@/api/user/user.hooks";
 import { MarkdownEditor } from "@/components/project_create/MarkdownEditor";
@@ -122,7 +122,7 @@ export const ExperienceEditorPageContainer = ({
     isLoading: isExperienceLoading,
     isError: isExperienceError,
     refetch: refetchExperience,
-  } = useGetExperience();
+  } = useGetCurrentUserExperienceList();
 
   const createExperience = useCreateExperience();
   const updateExperience = useUpdateExperience();

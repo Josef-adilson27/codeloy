@@ -1,11 +1,6 @@
 "use client";
 
-
-import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
-
-import { useAppUserData } from "@/contexts/AppUserDataContext";
-import { useProjectChatContext } from "@/contexts/ProjectChatContext";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   FiCheck,
   FiLayers,
@@ -15,12 +10,15 @@ import {
   FiX,
 } from "react-icons/fi";
 
-
-import { useAcceptCommandInvite, useRejectCommandInvite } from "@/api/comand-chat_api/command-chat.hooks";
-import { ProjectChatItem } from "./ChatSidebarItem";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { ChatSidebarItem } from "@/components/ui/chat/input/ChatSidebarItem";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
+import { useProjectChatContext } from "@/contexts/ProjectChatContext";
+import { ProjectChatItem } from "./ChatSidebarItem";
+import { useAcceptTeamInvite, useRejectTeamInvite } from "@/api/team/team.hooks";
 
 const ProjectChatSidebar = () => {
+  const router = useRouter();
   const { user } = useAppUserData();
   const {
     chatMode,
@@ -29,11 +27,11 @@ const ProjectChatSidebar = () => {
     selectedProjectId,
     isLoading,
     selectProjectById,
-    groups,
-    commandInvitations,
-    selectedGroupId,
-    isGroupsLoading,
-    selectGroupById,
+    teams,
+    teamInvitations,
+    selectedTeamId,
+    isTeamsLoading,
+    selectTeamById,
     conversations,
     selectedPeerId,
     isConversationsLoading,
@@ -41,16 +39,15 @@ const ProjectChatSidebar = () => {
     selectPeerById,
   } = useProjectChatContext();
 
-  const [createOpen, setCreateOpen] = useState(false);
-  const acceptInvite = useAcceptCommandInvite();
-  const rejectInvite = useRejectCommandInvite();
+  const acceptInvite = useAcceptTeamInvite();
+  const rejectInvite = useRejectTeamInvite();
 
   const isTeamlead = user?.role === "TEAMLEAD";
-  const pendingInvitesCount = commandInvitations.length;
+  const pendingInvitesCount = teamInvitations.length;
 
   return (
     <div className="flex flex-col border-r w-80 border-gray-700 rounded-r-2xl overflow-hidden shrink-0">
-      {/* Переключатель: Проекты / Группы / Личные */}
+      {/* Переключатель: Проекты / Команды / Личные */}
       <div className="grid grid-cols-3 gap-1 p-2 border-b border-gray-800/80 bg-gray-900/40">
         <button
           type="button"
@@ -71,21 +68,21 @@ const ProjectChatSidebar = () => {
 
         <button
           type="button"
-          onClick={() => setChatMode("groups")}
+          onClick={() => setChatMode("teams")}
           className={`
             flex items-center justify-center gap-1 py-2 px-1.5 rounded-lg
             text-xs font-medium transition cursor-pointer
             ${
-              chatMode === "groups"
+              chatMode === "teams"
                 ? "bg-blue-600/20 text-blue-200 border border-blue-500/40 shadow-sm"
                 : "text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 border border-transparent"
             }
           `}
         >
           <FiLayers className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">Группы</span>
+          <span className="truncate">Команды</span>
           {pendingInvitesCount > 0 && (
-            <span className="min-w-[16px] h-[16px] px-1 rounded-full bg-amber-500 text-[10px] font-bold text-gray-950 flex items-center justify-center">
+            <span className="min-w-[16px] h-[16px] px-1 rounded-full bg-amber-500 text-[10px] font-bold text-gray-950 flex items-center justify-center tabular-nums">
               {pendingInvitesCount > 99 ? "99+" : pendingInvitesCount}
             </span>
           )}
@@ -107,7 +104,7 @@ const ProjectChatSidebar = () => {
           <FiMessageCircle className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">Личные</span>
           {directUnreadTotal > 0 && (
-            <span className="min-w-[16px] h-[16px] px-1 rounded-full bg-blue-500 text-[10px] font-bold text-white flex items-center justify-center">
+            <span className="min-w-[16px] h-[16px] px-1 rounded-full bg-blue-500 text-[10px] font-bold text-white flex items-center justify-center tabular-nums">
               {directUnreadTotal > 99 ? "99+" : directUnreadTotal}
             </span>
           )}
@@ -137,28 +134,28 @@ const ProjectChatSidebar = () => {
           </>
         )}
 
-        {chatMode === "groups" && (
+        {chatMode === "teams" && (
           <>
             {isTeamlead && (
               <div className="p-1">
                 <button
                   type="button"
-                  onClick={() => setCreateOpen(true)}
+                  onClick={() => router.push("/profile/teams")}
                   className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium bg-blue-600/20 border border-blue-500/40 text-blue-200 hover:bg-blue-600/30 transition cursor-pointer"
                 >
                   <FiPlus className="w-3.5 h-3.5" />
-                  Создать группу
+                  <span>Создать команду</span>
                 </button>
               </div>
             )}
 
-            {/* Входящие приглашения в командные чаты */}
-            {commandInvitations.length > 0 && (
+            {/* Входящие приглашения в команды */}
+            {teamInvitations.length > 0 && (
               <div className="px-1 pt-1 pb-2 space-y-1.5 border-b border-gray-800/70">
-                <p className="text-[10px] font-medium uppercase tracking-wider text-amber-400/90 px-1">
-                  Приглашения ({commandInvitations.length})
+                <p className="text-[11px] font-medium text-amber-400/90 px-1 tabular-nums">
+                  Приглашения ({teamInvitations.length})
                 </p>
-                {commandInvitations.map((inv) => {
+                {teamInvitations.map((inv) => {
                   const isBusy =
                     acceptInvite.isPending || rejectInvite.isPending;
 
@@ -169,10 +166,10 @@ const ProjectChatSidebar = () => {
                     >
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-white truncate">
-                          {inv.group.name}
+                          {inv.team.name}
                         </p>
                         <p className="text-[11px] text-gray-400 truncate">
-                          От: {inv.sender.name}
+                          От: {inv.inviter.name}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -181,7 +178,7 @@ const ProjectChatSidebar = () => {
                           disabled={isBusy}
                           onClick={async () => {
                             const res = await acceptInvite.mutateAsync(inv.id);
-                            selectGroupById(res.groupId);
+                            selectTeamById(res.teamId);
                           }}
                           className="flex-1 flex items-center justify-center gap-1 py-1 rounded-lg text-[11px] font-medium bg-emerald-600/25 border border-emerald-500/40 text-emerald-200 hover:bg-emerald-600/35 transition disabled:opacity-50 cursor-pointer"
                         >
@@ -204,27 +201,27 @@ const ProjectChatSidebar = () => {
               </div>
             )}
 
-            {isGroupsLoading && groups.length === 0 && (
+            {isTeamsLoading && teams.length === 0 && (
               <SkeletonFactory type="chat.sidebar" count={4} />
             )}
 
-            {!isGroupsLoading && groups.length === 0 && (
+            {!isTeamsLoading && teams.length === 0 && (
               <div className="p-5 text-xs text-gray-500 text-center leading-relaxed">
                 {isTeamlead
-                  ? "Создайте первую командную группу и пригласите участников."
-                  : "Вы пока не состоите ни в одном групповом чате команды."}
+                  ? "Создайте первую команду на странице «Команды» и общайтесь с участниками здесь."
+                  : "Вы пока не состоите ни в одной команде."}
               </div>
             )}
 
-            {groups.map((group) => (
+            {teams.map((team) => (
               <ChatSidebarItem
-                key={group.id}
-                title={group.name}
-                lastMessageAuthor={group.chat.lastMessageAuthor}
-                lastMessageText={group.chat.lastMessageText}
-                lastMessageTime={group.chat.lastMessageTime}
-                isActive={selectedGroupId === group.id}
-                onClick={() => selectGroupById(group.id)}
+                key={team.id}
+                title={team.name}
+                lastMessageAuthor={team.chat.lastMessageAuthor}
+                lastMessageText={team.chat.lastMessageText}
+                lastMessageTime={team.chat.lastMessageTime}
+                isActive={selectedTeamId === team.id}
+                onClick={() => selectTeamById(team.id)}
               />
             ))}
           </>
@@ -260,8 +257,6 @@ const ProjectChatSidebar = () => {
           </>
         )}
       </div>
-
-
     </div>
   );
 };

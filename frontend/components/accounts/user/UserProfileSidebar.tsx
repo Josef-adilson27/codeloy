@@ -42,11 +42,8 @@ export const UserProfileSidebar = ({
         user={user}
         projectsCount={projectsCount}
         articlesCount={resolvedArticlesCount}
-        onArticlesClick={onArticlesClick}
-        showContactLinks
-        bottomSlot={canInvite ? <InviteUserButton userId={user.id} /> : undefined}
       />
-      {/* <ProfileTechStackCard user={user} showPlatformMeta /> */}
+      <ProfileTechStackCard user={user} />
     </div>
   );
 };

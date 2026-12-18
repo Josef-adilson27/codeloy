@@ -29,6 +29,8 @@ import { DirectChatModule } from './modules/direct-chat/direct-chat.module';
 import { IdeasModule } from './modules/ideas/ideas.module';
 import { ArticlesModule } from './modules/article/article.module';
 import { CommandChatModule } from './modules/command-chat/command-chat.module';
+import { TeamsModule } from './modules/team/team.module';
+
 
 
 const envFilePath = `.env.${process.env.NODE_ENV || 'development'}`;
@@ -85,6 +87,7 @@ const envFilePath = `.env.${process.env.NODE_ENV || 'development'}`;
     IdeasModule,
     ArticlesModule,
     CommandChatModule,
+    TeamsModule,
   ],
   controllers: [],
   providers: [],

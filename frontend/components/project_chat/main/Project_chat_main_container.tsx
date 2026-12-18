@@ -1,13 +1,14 @@
 "use client";
+
+import { TeamChatPanel } from "@/components/teams/TeamChatPanel";
+import { ChatEmptyState } from "@/components/ui/chat/empty/ChatEmptyState";
 import { useProjectChatContext } from "@/contexts/ProjectChatContext";
-import ProjectChatSidebar from "../sidebar/ProjectChatSidebar";
 import { ChatContainer } from "./ChatContainer";
 import { DirectChatContainer } from "./DirectChatContainer";
-import { CommandChatContainer } from "./CommandChatContainer";
-import { ChatEmptyState } from "@/components/ui/chat/empty/ChatEmptyState";
+import ProjectChatSidebar from "../sidebar/ProjectChatSidebar";
 
 export default function ProjectChatMainContainer() {
-  const { chatMode, selectedProjectId, selectedGroupId, selectedPeerId } =
+  const { chatMode, selectedProjectId, selectedTeam, selectedPeerId } =
     useProjectChatContext();
 
   return (
@@ -19,11 +20,15 @@ export default function ProjectChatMainContainer() {
         ) : (
           <ChatEmptyState />
         )
-      ) : chatMode === "groups" ? (
-        selectedGroupId ? (
-          <CommandChatContainer />
+      ) : chatMode === "teams" ? (
+        selectedTeam ? (
+          <TeamChatPanel team={selectedTeam} />
         ) : (
-          <ChatEmptyState />
+          <ChatEmptyState
+            title="Командные чаты"
+            subtitle="Выберите команду в списке слева или создайте новую на странице «Команды»."
+            showHints={false}
+          />
         )
       ) : selectedProjectId ? (
         <ChatContainer />

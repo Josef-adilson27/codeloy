@@ -52,7 +52,12 @@ export const TechStackTextList = ({
         title={hiddenCount > 0 ? normalized.join(", ") : undefined}
       >
         {visible.join(separator)}
-        {hiddenCount > 0 ? ` +${hiddenCount}` : ""}
+        {hiddenCount > 0 && (
+          <span className="text-gray-400 tabular-nums font-normal">
+            {" "}
+            +{hiddenCount}
+          </span>
+        )}
       </span>
     );
   }

@@ -45,7 +45,7 @@ export const projectKeys = {
     page: number = 1,
     limit: number = 10,
   ) => [...projectKeys.all(), "filtered", filters ?? {}, page, limit] as const,
-  currentUserProjects: () => ["get_user_projects"] as const,
+  userProjects: (userId?:string) => ["get_user_projects",userId] as const,
   detailRoot: () => ["project"] as const,
   detail: (id: string) => [...projectKeys.detailRoot(), id] as const,
   byId: (id: string) => ["get_project_by_Id", id] as const,
@@ -216,12 +216,28 @@ export const backendHealthKeys = {
   detailed: () => [...backendHealthKeys.all(), "detailed"] as const,
 };
 
+export const teamKeys = {
+  all: () => ["teams"] as const,
+  list: () => [...teamKeys.all(), "list"] as const,
+  detail: (teamId: string) => [...teamKeys.all(), "detail", teamId] as const,
+  invitations: () => [...teamKeys.all(), "invitations"] as const,
+  usersSearchAll: () => [...teamKeys.all(), "users"] as const,
+  usersSearch: (query: string, teamId?: string) =>
+    [...teamKeys.usersSearchAll(), query, teamId ?? null] as const,
+  messages: (teamId: string, limit?: number) =>
+    limit !== undefined
+      ? ([...teamKeys.all(), "messages", teamId, limit] as const)
+      : ([...teamKeys.all(), "messages", teamId] as const),
+  pinned: (teamId: string) => [...teamKeys.all(), "pinned", teamId] as const,
+};
+
 export const queryKeys = {
   auth: authKeys,
   user: userKeys,
   project: projectKeys,
   projectChat: projectChatKeys,
   commandChat: commandChatKeys,
+  teams: teamKeys,
   directChat: directChatKeys,
   taskboard: taskboardKeys,
   taskComments: taskCommentKeys,

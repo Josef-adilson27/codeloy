@@ -6,7 +6,7 @@ import { FiBriefcase, FiPlus } from "react-icons/fi";
 import { toast } from "sonner";
 import {
   useDeleteExperience,
-  useGetExperience,
+  useGetCurrentUserExperienceList,
 } from "@/api/user/user.hooks";
 import ModalWrapper from "@/components/modals/ModalWrapper";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
@@ -27,7 +27,7 @@ export const AccountExperiencesSection = () => {
     error,
     refetch,
     isError,
-  } = useGetExperience();
+  } = useGetCurrentUserExperienceList();
 
   const deleteExperience = useDeleteExperience();
 

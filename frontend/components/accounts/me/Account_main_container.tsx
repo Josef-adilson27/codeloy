@@ -8,7 +8,7 @@ import { useGetArticles } from "@/api/articles/articles.hooks";
 import { useGetIdeas } from "@/api/ideas/ideas.hooks";
 import { useGetUserPhotos } from "@/api/photos/photos.hooks";
 
-import { useGetExperience } from "@/api/user/user.hooks";
+import { useGetCurrentUserExperienceList } from "@/api/user/user.hooks";
 import { useGetUserVideos } from "@/api/youTube/youTube.hooks";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
@@ -25,6 +25,7 @@ import { AccountExperiencesSection } from "./AccountExperiencesSection";
 import { AccountPhotosSection } from "./AccountPhotosSection";
 import { AccountSidebar } from "./AccountSidebar";
 import { ProfileProjectsSection } from "../shared/userProjects/ProfileProjectsSection";
+import { ProfileTechStackCard } from "../shared/sidebar/ProfileTechStackCard";
 
 type AccountTabId =
   | "main"
@@ -40,7 +41,7 @@ export function AccountMainContainer() {
 
   const { user, projects = [], isFetched: isUserFetched } = useAppUserData();
 
-  const { data: experienceList = [] } = useGetExperience();
+  const { data: experienceList = [] } = useGetCurrentUserExperienceList();
   const { data: photosList = [] } = useGetUserPhotos(user.id);
   const { data: videosList = [] } = useGetUserVideos(user?.id);
 
@@ -132,7 +133,6 @@ export function AccountMainContainer() {
   return (
     <ProfileShell
       header={header}
-      videosCount={videosList.length}
       sidebar={
         <AccountSidebar
           projectsCount={totalProjectsCount}
@@ -144,7 +144,12 @@ export function AccountMainContainer() {
       activeTab={activeTab}
       onTabChange={setActiveTab}
       tabContent={tabContent}
-      videosSection={<VideosSection_shared />}
+      footerSection={
+        <>
+          <ProfileTechStackCard user={user} />
+          <VideosSection_shared />
+        </>
+      }
       tabsAriaLabel="Разделы личного кабинета"
     />
   );

@@ -133,14 +133,16 @@ class Project_api {
     });
   };
 
-  getCurrentUserProjects = (): Promise<{
+  getUserProjects = (
+    userId?: string,
+  ): Promise<{
     projects: Project[];
     detailedProjects:
       | DeveloperProjectsDetails
       | TeamleadProjectsDetails
       | MentorProjectsDetails;
   }> => {
-    return this.baseApi.request("/api/projects/get_user_projects", {
+    return this.baseApi.request(`/api/projects/get_user_projects/${userId}`, {
       method: "GET",
     });
   };
@@ -161,7 +163,6 @@ class Project_api {
       method: "DELETE",
     });
   };
-  
 }
 
 export const projectsApi = new Project_api();
