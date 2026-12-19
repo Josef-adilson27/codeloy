@@ -1,4 +1,5 @@
-import type { User, UserRole } from "@/api/auth/types";
+import type { UserRole } from "@/api/auth/types";
+import type { UserSortOrder } from "@/api/user/types";
 
 export type RatingsTabRole = Extract<UserRole, "DEVELOPER" | "TEAMLEAD" | "MENTOR">;
 
@@ -22,6 +23,8 @@ export type DeveloperLevelFilter =
   | "ARCHTECT";
 
 export type RatingsSortBy = "rating" | "projects" | "experience";
+export type RatingsSortOrder = UserSortOrder;
+export type RatingsMinExperience = "0" | "1" | "3" | "5";
 
 export const RATING_TABS: Array<{
   id: RatingsTabRole;
@@ -68,6 +71,8 @@ export const LEVEL_FILTER_OPTIONS: Array<{
   { value: "JUNIOR", label: "Junior" },
   { value: "MIDDLE", label: "Middle" },
   { value: "SENIOR", label: "Senior" },
+  { value: "LEAD", label: "Lead" },
+  { value: "ARCHTECT", label: "Architect" },
 ];
 
 export const SORT_OPTIONS: Array<{
@@ -79,179 +84,12 @@ export const SORT_OPTIONS: Array<{
   { value: "experience", label: "По опыту" },
 ];
 
-const FRONTEND_KEYWORDS = [
-  "frontend",
-  "front-end",
-  "фронтенд",
-  "верстальщик",
-  "react",
-  "next.js",
-  "nextjs",
-  "vue",
-  "nuxt",
-  "angular",
-  "svelte",
-  "tailwind",
-  "sass",
-  "scss",
-  "html",
-  "css",
-  "redux",
-  "zustand",
+export const EXPERIENCE_FILTER_OPTIONS: Array<{
+  value: RatingsMinExperience;
+  label: string;
+}> = [
+  { value: "0", label: "Любой опыт" },
+  { value: "1", label: "Опыт от 1 года" },
+  { value: "3", label: "Опыт от 3 лет" },
+  { value: "5", label: "Опыт от 5 лет" },
 ];
-
-const BACKEND_KEYWORDS = [
-  "backend",
-  "back-end",
-  "бэкенд",
-  "бэкэнд",
-  "node.js",
-  "nodejs",
-  "nestjs",
-  "express",
-  "django",
-  "fastapi",
-  "flask",
-  "spring",
-  "java",
-  "golang",
-  "go",
-  "rust",
-  "c#",
-  ".net",
-  "asp.net",
-  "php",
-  "laravel",
-  "symfony",
-  "ruby",
-  "rails",
-  "postgresql",
-  "postgres",
-  "mysql",
-  "mongodb",
-  "redis",
-  "graphql",
-  "grpc",
-  "prisma",
-];
-
-const ROLE_KEYWORDS: Record<Exclude<DeveloperSpecialtyRole, "ALL" | "FULLSTACK">, string[]> = {
-  FRONTEND: FRONTEND_KEYWORDS,
-  BACKEND: BACKEND_KEYWORDS,
-  MOBILE: [
-    "mobile",
-    "мобильн",
-    "ios",
-    "android",
-    "react native",
-    "flutter",
-    "dart",
-    "swift",
-    "kotlin",
-    "swiftui",
-  ],
-  DEVOPS: [
-    "devops",
-    "sre",
-    "cloud",
-    "инфраструктур",
-    "docker",
-    "kubernetes",
-    "k8s",
-    "terraform",
-    "ansible",
-    "ci/cd",
-    "aws",
-    "gcp",
-    "azure",
-    "linux",
-    "nginx",
-  ],
-  QA: [
-    "qa",
-    "тестиров",
-    "quality assurance",
-    "test",
-    "playwright",
-    "cypress",
-    "selenium",
-    "jest",
-    "vitest",
-    "автотест",
-  ],
-  DESIGN: [
-    "design",
-    "дизайн",
-    "ui/ux",
-    "ux/ui",
-    "product designer",
-    "ui designer",
-    "ux designer",
-    "figma",
-    "sketch",
-    "framer",
-  ],
-  DATA: [
-    "data",
-    "ml",
-    "ai",
-    "machine learning",
-    "deep learning",
-    "analytics",
-    "аналитик",
-    "data scientist",
-    "data engineer",
-    "python",
-    "pytorch",
-    "tensorflow",
-    "pandas",
-    "numpy",
-    "spark",
-    "etl",
-  ],
-};
-
-const getSearchableDeveloperText = (user: User): string => {
-  const stack = Array.isArray(user.techStack) ? user.techStack.join(" ") : "";
-  return `${user.specialization ?? ""} ${user.bio ?? ""} ${stack}`.toLowerCase();
-};
-
-const hasAnyKeyword = (text: string, keywords: string[]): boolean => {
-  return keywords.some((kw) => {
-    if (kw.length <= 2) {
-      const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return new RegExp(`(^|[^a-zа-я0-9])${escaped}([^a-zа-я0-9]|$)`, "i").test(
-        text,
-      );
-    }
-    return text.includes(kw);
-  });
-};
-
-export const matchesDeveloperRole = (
-  user: User,
-  roleFilter: DeveloperSpecialtyRole,
-): boolean => {
-  if (roleFilter === "ALL") return true;
-
-  const text = getSearchableDeveloperText(user);
-  if (!text.trim()) return false;
-
-  if (roleFilter === "FULLSTACK") {
-    if (
-      text.includes("fullstack") ||
-      text.includes("full-stack") ||
-      text.includes("full stack") ||
-      text.includes("фуллстек") ||
-      text.includes("фулстек")
-    ) {
-      return true;
-    }
-    return (
-      hasAnyKeyword(text, FRONTEND_KEYWORDS) &&
-      hasAnyKeyword(text, BACKEND_KEYWORDS)
-    );
-  }
-
-  return hasAnyKeyword(text, ROLE_KEYWORDS[roleFilter]);
-};

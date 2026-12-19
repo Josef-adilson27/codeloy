@@ -26,6 +26,7 @@ import { StarRating } from "./StarRating";
 import { UserAvatar } from "../ui/UserAvatar";
 import { PageTechStackList } from "../ui/techStackLists/PageTechStackList";
 import { TechStackTextList } from "../ui/techStackLists/TechStackTextList";
+import { MarkdownContent } from "../articles/MarkdownContent";
 
 interface IdeaDynamicPageContainerProps {
   ideaId: string;
@@ -87,6 +88,10 @@ export const IdeaDynamicPageContainer = ({
   const authorRoleLabel = getRoleText(idea.author?.role);
   const createdLabel = formatDate(idea.createdAt);
   const updatedLabel = formatDate(idea.updatedAt);
+  const trimmedDescription = idea.description?.trim() ?? "";
+  const trimmedMarkdown = idea.markdownContent?.trim() ?? "";
+  const hasSeparateMarkdown =
+    Boolean(trimmedMarkdown) && trimmedMarkdown !== trimmedDescription;
 
   const handleDelete = async () => {
     setActionError(null);
@@ -261,12 +266,33 @@ export const IdeaDynamicPageContainer = ({
           </div>
         </header>
 
-        {/* Full Description */}
-        <section aria-label="Описание идеи" className="space-y-2">
-          <h2 className="text-xs font-medium text-gray-400">Описание</h2>
-          <div className="text-[15px] sm:text-base text-gray-200 leading-relaxed whitespace-pre-line break-words">
-            {idea.description}
-          </div>
+        {/* Short Description & Markdown Body */}
+        <section aria-label="Описание идеи" className="space-y-4">
+          {hasSeparateMarkdown ? (
+            <>
+              {trimmedDescription && (
+                <div className="space-y-1.5">
+                  <h2 className="text-xs font-medium text-gray-400">
+                    Краткое описание
+                  </h2>
+                  <p className="text-[15px] sm:text-base text-gray-300 leading-relaxed whitespace-pre-line break-words">
+                    {trimmedDescription}
+                  </p>
+                </div>
+              )}
+              <div className="pt-4 border-t border-white/[0.08] space-y-2">
+                <h2 className="text-xs font-medium text-gray-400">
+                  Подробное описание
+                </h2>
+                <MarkdownContent content={trimmedMarkdown} />
+              </div>
+            </>
+          ) : (
+            <div className="space-y-2">
+              <h2 className="text-xs font-medium text-gray-400">Описание</h2>
+              <MarkdownContent content={trimmedMarkdown || trimmedDescription} />
+            </div>
+          )}
         </section>
 
         {/* All IdeaProject Fields Summary */}

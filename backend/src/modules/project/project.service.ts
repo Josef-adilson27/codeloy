@@ -50,6 +50,7 @@ export class ProjectService {
         data: {
           name: data.name,
           description: data.description,
+          markdownContent: data.markdownContent ?? '',
           techStack: data.techStack,
           status: 'ACTIVE',
           teamleadId: userId,
@@ -129,6 +130,9 @@ export class ProjectService {
       }
       if (data.description !== undefined) {
         updateData.description = data.description;
+      }
+      if (data.markdownContent !== undefined) {
+        updateData.markdownContent = data.markdownContent;
       }
       if (data.techStack !== undefined) {
         updateData.techStack = data.techStack;
@@ -343,6 +347,7 @@ export class ProjectService {
       where.OR = [
         { name: { contains: search, mode: 'insensitive' } },
         { description: { contains: search, mode: 'insensitive' } },
+        { markdownContent: { contains: search, mode: 'insensitive' } },
       ];
     }
 

@@ -43,6 +43,15 @@ export class UpdateArticleDto {
   })
   content?: string;
 
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsOptional()
+  @IsString({ message: 'Markdown-контент статьи должен быть строкой' })
+  @MinLength(20, { message: 'Статья должна содержать минимум 20 символов' })
+  @MaxLength(50000, {
+    message: 'Markdown-контент статьи не должен превышать 50 000 символов',
+  })
+  markdownContent?: string;
+
   @Transform(emptyStringToNull)
   @IsOptional()
   @ValidateIf((_obj, value) => value !== null && value !== undefined)

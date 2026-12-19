@@ -263,7 +263,9 @@ export const ArticleDynamicPageContainer = ({
         )}
 
         {/* Markdown Body */}
-        <MarkdownContent content={article.content} />
+        <MarkdownContent
+          content={article.markdownContent || article.content}
+        />
 
         {/* Tags */}
         {article.tags.length > 0 && (

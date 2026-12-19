@@ -4,11 +4,12 @@ import {
 } from "@/api/taskboard/taskboard.hooks";
 import { Task } from "@/api/taskboard/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
-import { FiUserPlus, FiX } from "react-icons/fi";
 import { toast } from "sonner";
-import TaskAssignee from "../TaskAssignee";
+
 import { TaskCardButton } from "./TaskCardButton";
 import { TaskAssigneeSelect } from "./TaskAssigneeSelect";
+import { getTaskAssignees } from "./utils";
+import TaskAssignee from "./TaskAssignee";
 
 interface TaskAssigneeControlsProps {
   task: Task;
@@ -20,26 +21,24 @@ export const TaskAssigneeControls = ({ task }: TaskAssigneeControlsProps) => {
   const assignTask = useAssignTask(task.id, task.projectId.toString());
   const unassignTask = useUnassignTask(task.id, task.projectId.toString());
 
-  // 👇 Текущий участник
   const currentParticipant = activeProject?.participants?.find(
-    (p) => p.userId === user?.id && p.status === 'ACTIVE',
+    (p) => p.userId === user?.id && p.status === "ACTIVE",
   );
 
-  const isTeamlead = currentParticipant?.role === 'TEAMLEAD';
-  const isMyTask = task.assignee?.id === user?.id;
-  const canTake = !task.assignee && !!currentParticipant;
-  const canUnassign = isMyTask;
+  const assignees = getTaskAssignees(task);
+  const isTeamlead = currentParticipant?.role === "TEAMLEAD";
+  const isMyTask = assignees.some((a) => a.user.id === user?.id);
+  const canTake = assignees.length === 0 && !!currentParticipant;
 
   if (isTeamlead) {
     return <TaskAssigneeSelect task={task} />;
   }
 
-
   if (isMyTask) {
     const handleUnassign = (e: React.MouseEvent) => {
       e.stopPropagation();
-      if (!confirm('Снять себя с этой задачи?')) return;
-      unassignTask.mutate();
+      if (!confirm("Снять себя с этой задачи?")) return;
+      unassignTask.mutate(user?.id);
     };
 
     return (
@@ -57,18 +56,18 @@ export const TaskAssigneeControls = ({ task }: TaskAssigneeControlsProps) => {
     );
   }
 
-  // Задача свободна — можно взять
+  // Задача полностью свободна (нет ни одного исполнителя) — можно взять
   if (canTake) {
     const handleTake = (e: React.MouseEvent) => {
       e.stopPropagation();
       if (!currentParticipant) {
-        toast.error('Вы не участник проекта');
+        toast.error("Вы не участник проекта");
         return;
       }
       assignTask.mutate(currentParticipant.userId, {
-        onSuccess: () => toast.success('Вы взяли задачу'),
+        onSuccess: () => toast.success("Вы взяли задачу"),
         onError: (error: Error) =>
-          toast.error(error.message || 'Ошибка взятия задачи'),
+          toast.error(error.message || "Ошибка взятия задачи"),
       });
     };
 
@@ -84,11 +83,10 @@ export const TaskAssigneeControls = ({ task }: TaskAssigneeControlsProps) => {
     );
   }
 
-  // Задача занята другим
-  if (task.assignee) {
+  // У задачи уже есть исполнитель(и) — разработчик не может присоединиться сам
+  if (assignees.length > 0) {
     return <TaskAssignee task={task} />;
   }
 
-  // Свободна, но я не участник
   return <span className="text-[11px] text-gray-500 italic">Свободна</span>;
 };

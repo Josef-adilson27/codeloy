@@ -19,8 +19,12 @@ export const ideaFormSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(10, "Опишите идею подробнее (минимум 10 символов)")
-    .max(5000, "Максимум 5000 символов"),
+    .min(10, "Кратко опишите идею (минимум 10 символов)")
+    .max(500, "Максимум 500 символов"),
+  markdownContent: z
+    .string()
+    .max(50000, "Максимум 50 000 символов")
+    .optional(),
   category: z.string().optional(),
   githubUrl: z.string().optional().refine(isValidOptionalHttpUrl, {
     message: "Укажите корректный URL (https://...)",

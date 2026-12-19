@@ -15,7 +15,6 @@ import { TaskBoardMainContainer } from "../task_board/TaskBoardMainContainer";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { useModal } from "@/contexts/ModalContext";
-import { TaskHistoryListContainer } from "../task_board/TaskHistoryListContainer";
 import ProjectOverview from "./ProjectOverview";
 import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
 
@@ -109,7 +108,6 @@ export function DashboardTeamleadMainContainer() {
 
       <LinksNav activeProject={activeProject} />
       <TaskBoardMainContainer />
-      <TaskHistoryListContainer projectId={activeProject.id} />
       <TeamSection />
     </div>
   );

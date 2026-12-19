@@ -156,6 +156,7 @@ export const ArticleCard = ({
       href={`/profile/articles/${article.id}`}
       metaItems={metaItems}
       title={article.title}
+       subtitle={article.description}
       headerAction={headerAction}
       middleSlot={
         article.tags && article.tags.length > 0 ? (

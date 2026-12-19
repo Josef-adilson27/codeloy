@@ -1,46 +1,37 @@
 import { baseApi } from "../base_api/base_api";
 import {
+  CreateRetroItemPayload,
   CreateTask,
+  RetroItem,
+  RetrospectiveResponse,
   Task,
   TaskHistoryResponse,
+  TaskStats,
+  UpdateRetroItemPayload,
   UpdateTask,
   UpdateTaskStatus,
 } from "./types";
 
 class TaskboardApi {
-  // ============================================
-  // 1. ПОЛУЧИТЬ ВСЕ ЗАДАЧИ ПРОЕКТА
-  // ============================================
   async getTasks(projectId: string): Promise<Task[]> {
     return baseApi.request<Task[]>(`/api/taskboard/${projectId}`, {
       method: "GET",
     });
   }
 
-  // ============================================
-  // 2. ПОЛУЧИТЬ ЗАДАЧИ ПО СТАТУСУ
-  // ============================================
   async getTasksByStatus(projectId: string, status: string): Promise<Task[]> {
     return baseApi.request<Task[]>(
       `/api/taskboard/${projectId}/status/${status}`,
-      {
-        method: "GET",
-      },
+      { method: "GET" },
     );
   }
 
-  // ============================================
-  // 3. ПОЛУЧИТЬ ОДНУ ЗАДАЧУ
-  // ============================================
   async getTask(taskId: string): Promise<Task> {
     return baseApi.request<Task>(`/api/taskboard/tasks/${taskId}`, {
       method: "GET",
     });
   }
 
-  // ============================================
-  // 4. СОЗДАТЬ ЗАДАЧУ
-  // ============================================
   async createTask(projectId: string, data: CreateTask): Promise<Task> {
     return baseApi.request<Task>(`/api/taskboard/${projectId}/tasks`, {
       method: "POST",
@@ -48,9 +39,6 @@ class TaskboardApi {
     });
   }
 
-  // ============================================
-  // 5. ОБНОВИТЬ ЗАДАЧУ
-  // ============================================
   async updateTask(taskId: string, data: UpdateTask): Promise<Task> {
     return baseApi.request<Task>(`/api/taskboard/tasks/${taskId}`, {
       method: "PATCH",
@@ -68,14 +56,21 @@ class TaskboardApi {
     });
   };
 
-  unassignTask = async (taskId: string): Promise<Task> => {
-    return baseApi.request<Task>(`/api/taskboard/tasks/${taskId}/assign`, {
-      method: "DELETE",
-    });
+  unassignTask = async (
+    taskId: string,
+    assigneeUserId?: string,
+  ): Promise<Task> => {
+    const query = assigneeUserId
+      ? `?assigneeUserId=${encodeURIComponent(assigneeUserId)}`
+      : "";
+    return baseApi.request<Task>(
+      `/api/taskboard/tasks/${taskId}/assign${query}`,
+      {
+        method: "DELETE",
+      },
+    );
   };
-  // ============================================
-  // 6. ИЗМЕНИТЬ СТАТУС ЗАДАЧИ
-  // ============================================
+
   async updateTaskStatus(
     taskId: string,
     data: UpdateTaskStatus,
@@ -86,31 +81,15 @@ class TaskboardApi {
     });
   }
 
-  // ============================================
-  // 7. УДАЛИТЬ ЗАДАЧУ
-  // ============================================
   async deleteTask(taskId: string): Promise<{ success: boolean }> {
     return baseApi.request<{ success: boolean }>(
       `/api/taskboard/tasks/${taskId}`,
-      {
-        method: "DELETE",
-      },
+      { method: "DELETE" },
     );
   }
 
-  // ============================================
-  // 8. ПОЛУЧИТЬ СТАТИСТИКУ
-  // ============================================
-  async getStats(projectId: string): Promise<{
-    total: number;
-    backlog: number;
-    todo: number;
-    inProgress: number;
-    review: number;
-    completed: number;
-    overdue: number;
-  }> {
-    return baseApi.request(`/api/taskboard/${projectId}/stats`, {
+  async getStats(projectId: string): Promise<TaskStats> {
+    return baseApi.request<TaskStats>(`/api/taskboard/${projectId}/stats`, {
       method: "GET",
     });
   }
@@ -119,14 +98,66 @@ class TaskboardApi {
     projectId: string,
     page = 1,
     limit = 50,
+    fieldName?: string,
+    search?: string,
   ): Promise<TaskHistoryResponse> {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
     });
+    if (fieldName && fieldName !== "ALL") params.set("fieldName", fieldName);
+    if (search?.trim()) params.set("search", search.trim());
+
     return baseApi.request<TaskHistoryResponse>(
       `/api/taskboard/${projectId}/history?${params}`,
       { method: "GET" },
+    );
+  }
+
+  async getRetrospective(
+    projectId: string,
+    weekStart?: string,
+  ): Promise<RetrospectiveResponse> {
+    const params = new URLSearchParams();
+    if (weekStart) params.set("weekStart", weekStart);
+    const qs = params.toString();
+
+    return baseApi.request<RetrospectiveResponse>(
+      `/api/taskboard/${projectId}/retrospective${qs ? `?${qs}` : ""}`,
+      { method: "GET" },
+    );
+  }
+
+  async createRetroItem(
+    projectId: string,
+    payload: CreateRetroItemPayload,
+  ): Promise<RetroItem> {
+    return baseApi.request<RetroItem>(
+      `/api/taskboard/${projectId}/retrospective`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  async updateRetroItem(
+    itemId: string,
+    payload: UpdateRetroItemPayload,
+  ): Promise<RetroItem> {
+    return baseApi.request<RetroItem>(
+      `/api/taskboard/retrospective/${itemId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  async deleteRetroItem(itemId: string): Promise<{ success: boolean }> {
+    return baseApi.request<{ success: boolean }>(
+      `/api/taskboard/retrospective/${itemId}`,
+      { method: "DELETE" },
     );
   }
 }

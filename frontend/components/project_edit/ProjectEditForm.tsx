@@ -29,6 +29,7 @@ import { DeveloperRolesCreator } from "../project_create/requireRolesCreate/Deve
 import { PrimaryButton } from "../ui/PrimaryButton";
 import { AreaIcon } from "../ui/areas/AreaIcon";
 import { PrimaryInput } from "../ui/inputs/PrimaryInput";
+import { PrimaryTextarea } from "../ui/inputs/PrimaryTextarea";
 import PrimaryComboBox  from "../ui/selects/PrimaryComboBox";
 import PrimarySearchSelect, {
   UniversalSelectOption,
@@ -39,6 +40,7 @@ import { TECHNOLOGIES_WITH_ICONS } from "../project_create/constants";
 export interface ProjectEditInitialValues {
   name?: string;
   description?: string;
+  markdownContent?: string;
   techStack?: string;
   area?: string;
   githubUrl?: string;
@@ -55,6 +57,7 @@ interface ProjectEditFormProps {
 const DEFAULT_EDIT_VALUES: Required<ProjectEditInitialValues> = {
   name: "",
   description: "",
+  markdownContent: "",
   techStack: "",
   area: "",
   githubUrl: "",
@@ -112,6 +115,8 @@ export const ProjectEditForm = ({
       name: initialValues?.name ?? DEFAULT_EDIT_VALUES.name,
       description:
         initialValues?.description ?? DEFAULT_EDIT_VALUES.description,
+      markdownContent:
+        initialValues?.markdownContent ?? DEFAULT_EDIT_VALUES.markdownContent,
       techStack: initialValues?.techStack ?? DEFAULT_EDIT_VALUES.techStack,
       area: initialValues?.area ?? DEFAULT_EDIT_VALUES.area,
       githubUrl: initialValues?.githubUrl ?? DEFAULT_EDIT_VALUES.githubUrl,
@@ -184,6 +189,7 @@ export const ProjectEditForm = ({
   const githubUrlValue = watch("githubUrl") ?? "";
   const liveUrlValue = watch("liveUrl") ?? "";
   const descriptionValue = watch("description") ?? "";
+  const markdownContentValue = watch("markdownContent") ?? "";
 
   const parsedTechTags = useMemo(
     () => parseTechTags(techStackValue),
@@ -248,8 +254,15 @@ export const ProjectEditForm = ({
       },
       {
         key: "description",
-        label: "Описание",
+        label: "Краткое описание",
         changed: descriptionValue.trim() !== resolvedInitial.description.trim(),
+      },
+      {
+        key: "markdownContent",
+        label: "Подробное описание (Markdown)",
+        changed:
+          markdownContentValue.trim() !==
+          resolvedInitial.markdownContent.trim(),
       },
       {
         key: "requiredRoles",
@@ -264,6 +277,7 @@ export const ProjectEditForm = ({
     descriptionValue,
     githubUrlValue,
     liveUrlValue,
+    markdownContentValue,
     nameValue,
     resolvedInitial,
     roles,
@@ -310,6 +324,11 @@ export const ProjectEditForm = ({
     const nextDescription = (data.description ?? "").trim();
     if (nextDescription !== resolvedInitial.description.trim()) {
       payload.description = nextDescription;
+    }
+
+    const nextMarkdownContent = (data.markdownContent ?? "").trim();
+    if (nextMarkdownContent !== resolvedInitial.markdownContent.trim()) {
+      payload.markdownContent = nextMarkdownContent;
     }
 
     if (
@@ -442,19 +461,49 @@ export const ProjectEditForm = ({
               />
             </div>
 
-            {/* Описание (Markdown) */}
+            {/* Краткое описание */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="project-edit-description"
+                  className="text-sm font-medium text-gray-300"
+                >
+                  Краткое описание
+                </label>
+                <span
+                  className={`text-[11px] tabular-nums ${
+                    descriptionValue.length > 500
+                      ? "text-rose-400"
+                      : "text-gray-500"
+                  }`}
+                >
+                  {descriptionValue.length} / 500
+                </span>
+              </div>
+              <PrimaryTextarea
+                id="project-edit-description"
+                rows={3}
+                maxLength={500}
+                required={false}
+                placeholder="Коротко опишите суть проекта для карточки и списка (1–3 предложения)..."
+                error={errors.description?.message}
+                {...register("description")}
+              />
+            </div>
+
+            {/* Подробное описание (Markdown) */}
             <Controller
-              name="description"
+              name="markdownContent"
               control={control}
               render={({ field }) => (
                 <MarkdownEditor
-                  label="Описание проекта"
+                  label="Подробное описание"
                   required={false}
                   value={field.value ?? ""}
                   onChange={field.onChange}
-                  maxLength={500}
+                  maxLength={50000}
                   placeholder="Расскажите о цели проекта, ключевых задачах, архитектуре и ожидаемом результате..."
-                  error={errors.description?.message}
+                  error={errors.markdownContent?.message}
                 />
               )}
             />

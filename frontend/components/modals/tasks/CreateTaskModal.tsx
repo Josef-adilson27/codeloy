@@ -17,8 +17,10 @@ import {
   TASK_AREA_OPTIONS,
   TASK_STATUS_OPTIONS,
   TaskArea,
+  TaskDifficulty,
   TaskPriority,
 } from "@/api/taskboard/types";
+import { difficultyConfig } from "@/components/task_board/taskCard/card.config";
 import {
   projectTaskCreateSchema,
   TaskFormDataValues,
@@ -74,6 +76,8 @@ const PRIORITIES: {
   },
 ];
 
+const DIFFICULTIES: TaskDifficulty[] = ["EASY", "MEDIUM", "HIGH", "EXPERT"];
+
 type Props = ModalPropsMap["createTask"] & { onClose: () => void };
 
 const TASK_AREA_SELECT_OPTIONS: UniversalSelectOption[] =
@@ -114,6 +118,7 @@ export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
     resolver: zodResolver(projectTaskCreateSchema),
     defaultValues: {
       priority: "MEDIUM",
+      difficulty: "MEDIUM",
       status: "TODO",
       area: initialArea,
     },
@@ -122,6 +127,7 @@ export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
   const createTask = useCreateTask(activeProject?.id ?? "");
   const isSubmitting = createTask.isPending;
   const priorityValue = watch("priority");
+  const difficultyValue = watch("difficulty");
 
   const handleFormSubmit = async (data: TaskFormDataValues) => {
     await createTask.mutateAsync({
@@ -203,6 +209,41 @@ export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
               </div>
             </div>
 
+            <div>
+              <label className="text-sm font-medium text-gray-300 mb-1.5 pl-0.5 flex items-center gap-1.5">
+                <FiLayers className="w-4 h-4 text-gray-400" />
+                <span>Сложность</span>
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {DIFFICULTIES.map((level) => {
+                  const cfg = difficultyConfig[level];
+                  const isActive = difficultyValue === level;
+                  return (
+                    <button
+                      key={level}
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() =>
+                        setValue("difficulty", level, {
+                          shouldValidate: true,
+                        })
+                      }
+                      className={`min-h-[42px] px-3 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer disabled:opacity-50 flex items-center justify-between gap-2 ${
+                        isActive
+                          ? `${cfg.bg} ${cfg.color} ${cfg.border}`
+                          : "bg-gray-800/50 text-gray-400 hover:bg-gray-800 hover:text-gray-200 border-gray-700/60"
+                      }`}
+                    >
+                      <span>{cfg.label}</span>
+                      <span className="text-xs opacity-70 tabular-nums">
+                        {cfg.points} SP
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <PrimarySelect
               data={TASK_AREA_SELECT_OPTIONS}
               value={watch()}
@@ -213,7 +254,7 @@ export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
                 });
               }}
               fieldName="area"
-              placeholder="Сортировка"
+              placeholder="Область"
               className="flex-1"
             />
             <PrimarySelect
@@ -222,7 +263,7 @@ export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
               onChange={(partial) => {
                 setValue(
                   "status",
-                  partial.area as TaskFormDataValues["status"],
+                  partial.status as TaskFormDataValues["status"],
                   {
                     shouldValidate: true,
                     shouldDirty: true,
@@ -230,7 +271,7 @@ export const CreateTaskModal = ({ defaultArea, onClose }: Props) => {
                 );
               }}
               fieldName="status"
-              placeholder="Сортировка"
+              placeholder="Статус"
               className="flex-1"
             />
           </div>

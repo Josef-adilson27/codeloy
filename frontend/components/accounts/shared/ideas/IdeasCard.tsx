@@ -62,17 +62,6 @@ export const IdeaProjectCard = ({
     </div>
   );
 
-  const footerStart = project.author?.id ? (
-    <Link
-      href={`/profile/search/user/${project.author.id}`}
-      className="group/author inline-flex min-w-0"
-    >
-      {authorContent}
-    </Link>
-  ) : (
-    authorContent
-  );
-
   const footerFields: ProfileEntityCardField[] = [
     {
       id: "rating",
@@ -103,6 +92,7 @@ export const IdeaProjectCard = ({
       href={`/profile/ideas/${project.id}`}
       metaItems={metaItems}
       title={project.title}
+      subtitle={project.description}
       headerAction={headerAction}
       middleSlot={
         project.techStack && project.techStack.length > 0 ? (
@@ -111,7 +101,6 @@ export const IdeaProjectCard = ({
             emptyText={null}
             maxVisible={100}
           />
-       
         ) : undefined
       }
       footerStart={<></>}

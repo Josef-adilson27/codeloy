@@ -4,9 +4,8 @@ import { User, UserRole } from "../auth/types";
 import { baseApi } from "../base_api/base_api";
 import { NotificationResponce } from "../notification/types";
 import {
-
   GetFilteredUsers,
-
+  GetFilteredUsersResponse,
 } from "./types";
 
 
@@ -20,15 +19,7 @@ class UsersApi {
   getUsersByFilters = async (
     filters?: GetFilteredUsers,
     signal?: AbortSignal,
-  ): Promise<{
-    users: User[];
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-    myRank?: number | null;
-    myRating?: number | null;
-  }> => {
+  ): Promise<GetFilteredUsersResponse> => {
     return this.baseApi.request("/api/users/get_users_by_filters", {
       method: "POST",
       body: JSON.stringify(filters || {}),

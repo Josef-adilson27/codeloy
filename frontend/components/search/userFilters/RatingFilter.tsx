@@ -1,6 +1,6 @@
 "use client";
-import { memo, useCallback, useMemo } from 'react';
-import { FiStar } from 'react-icons/fi';
+import { memo, useCallback, useMemo } from "react";
+import { FiStar } from "react-icons/fi";
 
 interface RatingFilterProps {
   value: number | undefined;
@@ -11,36 +11,30 @@ interface RatingFilterProps {
   label?: string;
 }
 
-export const RatingFilter = memo(({
-  value = 0,
-  onChange,
-  min = 0,
-  max = 5,
-  step = 0.5,
-  label = "Мин. рейтинг",
-}: RatingFilterProps) => {
-  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = Number(e.target.value);
-    onChange(newValue > 0 ? newValue : undefined);
-  }, [onChange]);
+export const RatingFilter = memo(
+  ({
+    value = 0,
+    onChange,
+    min = 0,
+    max = 5,
+    step = 0.5,
+    label = "",
+  }: RatingFilterProps) => {
+    const handleChange = useCallback(
+      (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newValue = Number(e.target.value);
+        onChange(newValue > 0 ? newValue : undefined);
+      },
+      [onChange],
+    );
 
-  const ticks = useMemo(
-    () => Array.from({ length: max - min + 1 }, (_, i) => min + i),
-    [min, max],
-  );
+    const ticks = useMemo(
+      () => Array.from({ length: max - min + 1 }, (_, i) => min + i),
+      [min, max],
+    );
 
-  return (
-    <div className="w-full">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <label className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-300">
-          <FiStar aria-hidden="true" className="w-4 h-4 text-gray-400 shrink-0" />
-          <span>{label}</span>
-        </label>
-        <span className="inline-flex items-center justify-center min-w-[34px] px-2 py-0.5 rounded-lg bg-gray-900/60 border border-gray-700 text-xs font-semibold text-white tabular-nums">
-          {value || 0}
-        </span>
-      </div>
-      <div className="pt-2">
+    return (
+      <div className="w-full pt-2">
         <input
           type="range"
           min={min}
@@ -59,8 +53,8 @@ export const RatingFilter = memo(({
           ))}
         </div>
       </div>
-    </div>
-  );
-});
+    );
+  },
+);
 
-RatingFilter.displayName = 'RatingFilter';
+RatingFilter.displayName = "RatingFilter";

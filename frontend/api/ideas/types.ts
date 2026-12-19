@@ -10,6 +10,7 @@ export interface IdeaProject {
   authorId: string;
   title: string;
   description: string;
+  markdownContent: string;
   githubUrl: string | null;
   liveUrl: string | null;
   category: string | null;
@@ -57,6 +58,7 @@ export interface GetIdeasResponse {
 export interface CreateIdeaDto {
   title: string;
   description: string;
+  markdownContent?: string;
   githubUrl?: string;
   liveUrl?: string;
   category?: string;
@@ -67,6 +69,7 @@ export interface CreateIdeaDto {
 export interface UpdateIdeaDto {
   title?: string;
   description?: string;
+  markdownContent?: string;
   githubUrl?: string | null;
   liveUrl?: string | null;
   category?: string | null;

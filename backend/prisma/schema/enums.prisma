@@ -49,6 +49,13 @@ enum TaskPriority {
   URGENT
 }
 
+enum TaskDifficulty {
+  EASY
+  MEDIUM
+  HIGH
+  EXPERT
+}
+
 enum Developer_UserStatus {
   ACTIVE
   KICKED_OUT

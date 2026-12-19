@@ -3,12 +3,12 @@ import {
   FiCalendar,
   FiClock,
   FiLink,
-  FiMessageSquare,
-  FiPaperclip,
 } from "react-icons/fi";
+import { useUpdateTask } from "@/api/taskboard/taskboard.hooks";
+import type { Task, TaskDifficulty } from "@/api/taskboard/types";
 import { dueToneClass } from "./constants";
+import { TaskDifficultySelect } from "./TaskDifficultySelect";
 import { formatDueDate } from "./utils";
-import { Task } from "@/api/taskboard/types";
 
 interface TaskMetaProps {
   task: Task;
@@ -16,10 +16,21 @@ interface TaskMetaProps {
 
 export const TaskMeta = ({ task }: TaskMetaProps) => {
   const due = formatDueDate(task.dueDate, task.isOverdue);
+  const updateTask = useUpdateTask(task.id, task.projectId.toString());
 
+  const handleDifficultyChange = (difficulty: TaskDifficulty) => {
+    updateTask.mutate({ difficulty });
+  };
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-[11px]">
+      {/* Сложность */}
+      <TaskDifficultySelect
+        value={task.difficulty ?? "MEDIUM"}
+        onChange={handleDifficultyChange}
+        disabled={updateTask.isPending}
+      />
+
       {/* Дедлайн */}
       {due && (
         <span

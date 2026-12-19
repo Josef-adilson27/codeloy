@@ -43,7 +43,7 @@ export type Project = {
   maxTeamCount: number; // Максимум участников
   currentTeamCount?: number; // Текущее число участников
   teamSize?: number; // Размер команды (для completed проектов)
-
+  markdownContent?: string;
   // Технический стек
   techStack: string[]; // ["React", "TypeScript", "Node.js"]
 
@@ -237,6 +237,7 @@ export type UserPosition =
 export interface ProjectCreate {
   name: string;
   description: string;
+  markdownContent?: string;
   techStack: string;
   area: string;
   githubUrl?: string;
@@ -244,7 +245,6 @@ export interface ProjectCreate {
   liveUrl?: string;
   requiredRoles: Omit<DeveloperRoleReqiuredForProject, "id">[];
 }
-
 export interface ProjectUpdateRolePayload {
   position: UserPosition | string;
   level: UserLevel;
@@ -258,6 +258,7 @@ export interface ProjectUpdate {
   name?: string;
   description?: string;
   techStack?: string | string[];
+    markdownContent?: string;
   area?: string;
   githubUrl?: string;
   liveUrl?: string;

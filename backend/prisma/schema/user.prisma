@@ -43,9 +43,10 @@ model User {
   taskCommentRead     TaskCommentRead[]
 
   //таскборд
-  taskMessage  TaskMessage[]
-  taskComments TaskComment[]
-  taskHistory  TaskHistory[]
+  taskMessage         TaskMessage[]
+  taskComments        TaskComment[]
+  taskHistory         TaskHistory[]
+  taskboardRetroItems TaskboardRetroItem[]
 
   // голосования
   votes                  Votes[]

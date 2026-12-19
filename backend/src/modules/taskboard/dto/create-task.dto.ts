@@ -1,4 +1,4 @@
-import {  TaskPriority, TaskStatus,  } from '@prisma/client';
+import { TaskDifficulty, TaskPriority, TaskStatus } from '@prisma/client';
 import { Transform } from 'class-transformer';
 import {
   IsString,
@@ -9,11 +9,11 @@ import {
   IsNumber,
   Min,
   Max,
-  IsUUID,
   IsArray,
   MinLength,
   MaxLength,
-  ArrayMinSize,
+  ArrayMaxSize,
+  IsUrl,
 } from 'class-validator';
 
 export class CreateTaskDto {
@@ -38,20 +38,37 @@ export class CreateTaskDto {
   @IsEnum(TaskPriority)
   priority?: TaskPriority;
 
+  @IsOptional()
+  @IsEnum(TaskDifficulty)
+  difficulty?: TaskDifficulty;
 
   @IsOptional()
-   @IsString()
+  @IsString()
   area?: string;
 
   @IsOptional()
+  @IsString()
   assigneeId?: string;
 
   @IsOptional()
   @IsDateString()
   dueDate?: string;
 
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1000)
+  estimatedHours?: number;
 
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsString({ each: true })
+  technologies?: string[];
 
-
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsUrl({}, { each: true })
+  links?: string[];
 }
-

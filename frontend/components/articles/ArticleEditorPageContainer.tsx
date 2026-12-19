@@ -114,7 +114,7 @@ export const ArticleEditorPageContainer = ({
     defaultValues: {
       title: "",
       description: "",
-      content: DEFAULT_ARTICLE_TEMPLATE,
+      markdownContent: DEFAULT_ARTICLE_TEMPLATE,
       category: "",
       coverUrl: "",
       isPublished: true,
@@ -124,7 +124,7 @@ export const ArticleEditorPageContainer = ({
   const watchedTitle = watch("title") ?? "";
   const watchedDescription = watch("description") ?? "";
   const watchedCoverUrl = watch("coverUrl")?.trim() ?? "";
-  const currentContent = watch("content") ?? "";
+  const currentContent = watch("markdownContent") ?? "";
   const isPublishedValue = watch("isPublished");
 
   const isPending =
@@ -139,7 +139,8 @@ export const ArticleEditorPageContainer = ({
     reset({
       title: editingArticle.title,
       description: editingArticle.description ?? "",
-      content: editingArticle.content,
+      markdownContent:
+        editingArticle.markdownContent || editingArticle.content || "",
       category: editingArticle.category ?? "",
       coverUrl: editingArticle.coverUrl ?? "",
       isPublished: editingArticle.isPublished,
@@ -272,7 +273,7 @@ export const ArticleEditorPageContainer = ({
             description: values.description?.trim()
               ? values.description.trim()
               : null,
-            content: values.content.trim(),
+            markdownContent: values.markdownContent.trim(),
             category: values.category?.trim() ? values.category.trim() : null,
             coverUrl: values.coverUrl?.trim() ? values.coverUrl.trim() : null,
             tags,
@@ -286,7 +287,7 @@ export const ArticleEditorPageContainer = ({
       const created = await createArticle.mutateAsync({
         title: values.title.trim(),
         description: values.description?.trim() || undefined,
-        content: values.content.trim(),
+        markdownContent: values.markdownContent.trim(),
         category: values.category?.trim() || undefined,
         coverUrl: values.coverUrl?.trim() || undefined,
         tags,
@@ -500,7 +501,7 @@ export const ArticleEditorPageContainer = ({
             <div data-color-mode="dark" className="rounded-xl overflow-hidden">
               <Controller
                 control={control}
-                name="content"
+                name="markdownContent"
                 render={({ field }) => (
                   <MDEditor
                     value={field.value}
@@ -527,8 +528,10 @@ export const ArticleEditorPageContainer = ({
               />
             </div>
 
-            {errors.content && (
-              <p className="text-xs text-rose-400">{errors.content.message}</p>
+            {errors.markdownContent && (
+              <p className="text-xs text-rose-400">
+                {errors.markdownContent.message}
+              </p>
             )}
           </section>
         </div>

@@ -89,14 +89,14 @@ export function useTeamleadSetRatingForDeveloper() {
   });
 }
 
-export function useGetUserProjects( userId?: string,) {
+export function useGetUserProjects(userId?: string) {
   return useQuery({
     queryKey: projectKeys.userProjects(userId),
     queryFn: () => projectsApi.getUserProjects(userId),
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
-    refetchOnMount: true, 
-    refetchOnWindowFocus: true, 
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 }
 

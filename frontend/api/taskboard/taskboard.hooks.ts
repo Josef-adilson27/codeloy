@@ -1,14 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { taskboardApi } from "./taskboard";
-import { CreateTask, Task, UpdateTask, UpdateTaskStatus } from "./types";
-import { useEffect } from "react";
+import {
+  CreateRetroItemPayload,
+  CreateTask,
+  RetrospectiveResponse,
+  Task,
+  UpdateRetroItemPayload,
+  UpdateTask,
+  UpdateTaskStatus,
+} from "./types";
 import { taskboardKeys } from "../react-query-keys";
 
-// ============================================
-// 1. СПИСОК ЗАДАЧ ПРОЕКТА
-// ============================================
 export const useTasks = (projectId: string) => {
   return useQuery({
     queryKey: taskboardKeys.tasks(projectId),
@@ -18,9 +23,6 @@ export const useTasks = (projectId: string) => {
   });
 };
 
-// ============================================
-// 2. СПИСОК ЗАДАЧ ПО СТАТУСУ
-// ============================================
 export const useTasksByStatus = (projectId: string, status: string) => {
   return useQuery({
     queryKey: taskboardKeys.tasksByStatus(projectId, status),
@@ -30,9 +32,6 @@ export const useTasksByStatus = (projectId: string, status: string) => {
   });
 };
 
-// ============================================
-// 3. КОНКРЕТНАЯ ЗАДАЧА
-// ============================================
 export const useTask = (taskId: string) => {
   return useQuery({
     queryKey: taskboardKeys.task(taskId),
@@ -42,31 +41,29 @@ export const useTask = (taskId: string) => {
   });
 };
 
-// ============================================
-// 4. СОЗДАНИЕ ЗАДАЧИ
-// ============================================
 export const useCreateTask = (projectId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (data: CreateTask) => taskboardApi.createTask(projectId, data),
     onSuccess: (newTask) => {
-      // Оптимистично добавляем в кеш
       queryClient.setQueryData<Task[]>(
         taskboardKeys.tasks(projectId),
         (old) => {
           if (!old) return [newTask];
-          if (old.some((t) => t.id === newTask.id)) return old; // ← уже есть
+          if (old.some((t) => t.id === newTask.id)) return old;
           return [...old, newTask];
         },
       );
 
-      // Обновляем статистику
       queryClient.invalidateQueries({
         queryKey: taskboardKeys.stats(projectId),
       });
+      queryClient.invalidateQueries({
+        queryKey: taskboardKeys.history(projectId),
+      });
 
-      toast.success("✅ Задача создана!");
+      toast.success("Задача создана");
     },
     onError: (error: any) => {
       toast.error(error?.message || "Не удалось создать задачу");
@@ -74,9 +71,6 @@ export const useCreateTask = (projectId: string) => {
   });
 };
 
-// ============================================
-// 5. ОБНОВЛЕНИЕ ЗАДАЧИ
-// ============================================
 export const useUpdateTask = (taskId: string, projectId: string) => {
   const queryClient = useQueryClient();
 
@@ -85,12 +79,14 @@ export const useUpdateTask = (taskId: string, projectId: string) => {
     onSuccess: (updatedTask) => {
       queryClient.setQueryData(taskboardKeys.task(taskId), updatedTask);
 
-      // Обновляем список
       queryClient.setQueryData<Task[]>(
         taskboardKeys.tasks(projectId),
         (old) => old?.map((t) => (t.id === taskId ? updatedTask : t)) || [],
       );
 
+      queryClient.invalidateQueries({
+        queryKey: taskboardKeys.stats(projectId),
+      });
       queryClient.invalidateQueries({
         queryKey: taskboardKeys.history(projectId),
       });
@@ -103,9 +99,6 @@ export const useUpdateTask = (taskId: string, projectId: string) => {
   });
 };
 
-// ============================================
-// 6. ОБНОВЛЕНИЕ СТАТУСА ЗАДАЧИ
-// ============================================
 export const useUpdateTaskStatus = (projectId: string) => {
   const queryClient = useQueryClient();
 
@@ -118,7 +111,6 @@ export const useUpdateTaskStatus = (projectId: string) => {
       data: UpdateTaskStatus;
     }) => taskboardApi.updateTaskStatus(taskId, data),
 
-    // Оптимистичное обновление
     onMutate: async ({ taskId, data }) => {
       await queryClient.cancelQueries({
         queryKey: taskboardKeys.tasks(projectId),
@@ -128,7 +120,6 @@ export const useUpdateTaskStatus = (projectId: string) => {
         taskboardKeys.tasks(projectId),
       );
 
-      // Мгновенно меняем статус
       queryClient.setQueryData<Task[]>(
         taskboardKeys.tasks(projectId),
         (old) =>
@@ -150,8 +141,6 @@ export const useUpdateTaskStatus = (projectId: string) => {
       queryClient.invalidateQueries({
         queryKey: taskboardKeys.stats(projectId),
       });
-
-      // Смена статуса — ещё одна запись в TaskHistory
       queryClient.invalidateQueries({
         queryKey: taskboardKeys.history(projectId),
       });
@@ -159,8 +148,7 @@ export const useUpdateTaskStatus = (projectId: string) => {
       toast.success("Статус обновлён");
     },
 
-    onError: (error: any, variables, context) => {
-      // Откат
+    onError: (error: any, _variables, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(
           taskboardKeys.tasks(projectId),
@@ -172,9 +160,6 @@ export const useUpdateTaskStatus = (projectId: string) => {
   });
 };
 
-// ============================================
-// НАЗНАЧЕНИЕ ИСПОЛНИТЕЛЯ
-// ============================================
 export const useAssignTask = (taskId: string, projectId: string) => {
   const queryClient = useQueryClient();
 
@@ -193,7 +178,6 @@ export const useAssignTask = (taskId: string, projectId: string) => {
       queryClient.invalidateQueries({
         queryKey: taskboardKeys.stats(projectId),
       });
-
       queryClient.invalidateQueries({
         queryKey: taskboardKeys.history(projectId),
       });
@@ -207,16 +191,14 @@ export const useAssignTask = (taskId: string, projectId: string) => {
   });
 };
 
-// ============================================
-// СНЯТИЕ ИСПОЛНИТЕЛЯ
-// ============================================
 export const useUnassignTask = (taskId: string, projectId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () => taskboardApi.unassignTask(taskId),
+    mutationFn: (assigneeUserId?: string) =>
+      taskboardApi.unassignTask(taskId, assigneeUserId),
 
-    onSuccess: (updatedTask) => {
+    onSuccess: (updatedTask, assigneeUserId) => {
       queryClient.setQueryData(taskboardKeys.task(taskId), updatedTask);
 
       queryClient.setQueryData<Task[]>(
@@ -227,12 +209,15 @@ export const useUnassignTask = (taskId: string, projectId: string) => {
       queryClient.invalidateQueries({
         queryKey: taskboardKeys.stats(projectId),
       });
-
       queryClient.invalidateQueries({
         queryKey: taskboardKeys.history(projectId),
       });
 
-      toast.success("Исполнитель снят с задачи");
+      toast.success(
+        assigneeUserId
+          ? "Исполнитель снят с задачи"
+          : "Все исполнители сняты с задачи",
+      );
     },
 
     onError: (error: any) => {
@@ -241,9 +226,6 @@ export const useUnassignTask = (taskId: string, projectId: string) => {
   });
 };
 
-// ============================================
-// 7. УДАЛЕНИЕ ЗАДАЧИ
-// ============================================
 export const useDeleteTask = (projectId: string) => {
   const queryClient = useQueryClient();
 
@@ -258,6 +240,9 @@ export const useDeleteTask = (projectId: string) => {
       queryClient.invalidateQueries({
         queryKey: taskboardKeys.stats(projectId),
       });
+      queryClient.invalidateQueries({
+        queryKey: taskboardKeys.history(projectId),
+      });
 
       toast.success("Задача удалена");
     },
@@ -267,9 +252,6 @@ export const useDeleteTask = (projectId: string) => {
   });
 };
 
-// ============================================
-// 8. СТАТИСТИКА
-// ============================================
 export const useTaskStats = (projectId: string) => {
   return useQuery({
     queryKey: taskboardKeys.stats(projectId),
@@ -279,17 +261,17 @@ export const useTaskStats = (projectId: string) => {
   });
 };
 
-// ============================================
-// 9. ИСТОРИЯ ИЗМЕНЕНИЙ ЗАДАЧ ПРОЕКТА
-// ============================================
 export const useTasksHistory = (
   projectId: string,
   page: number,
   limit: number,
+  fieldName?: string,
+  search?: string,
 ) => {
   return useQuery({
-    queryKey: taskboardKeys.history(projectId, page, limit),
-    queryFn: () => taskboardApi.getTasksHistory(projectId, page, limit),
+    queryKey: taskboardKeys.history(projectId, page, limit, fieldName, search),
+    queryFn: () =>
+      taskboardApi.getTasksHistory(projectId, page, limit, fieldName, search),
     enabled: !!projectId,
     staleTime: 30 * 1000,
     placeholderData: (prev) => prev,
@@ -297,7 +279,126 @@ export const useTasksHistory = (
 };
 
 // ============================================
-// 9. SSE-СТРИМ
+// РЕТРОСПЕКТИВА
+// ============================================
+export const useTaskRetrospective = (projectId: string, weekStart: string) => {
+  return useQuery({
+    queryKey: taskboardKeys.retrospective(projectId, weekStart),
+    queryFn: () => taskboardApi.getRetrospective(projectId, weekStart),
+    enabled: !!projectId && !!weekStart,
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useCreateRetroItem = (projectId: string, weekStart: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: CreateRetroItemPayload) =>
+      taskboardApi.createRetroItem(projectId, payload),
+    onSuccess: (created) => {
+      queryClient.setQueryData<RetrospectiveResponse>(
+        taskboardKeys.retrospective(projectId, weekStart),
+        (old) => {
+          if (!old) {
+            return {
+              weekStart,
+              items: [created],
+              availableWeeks: [{ weekStart, count: 1 }],
+            };
+          }
+          const exists = old.availableWeeks.some(
+            (w) => w.weekStart === weekStart,
+          );
+          const availableWeeks = exists
+            ? old.availableWeeks.map((w) =>
+                w.weekStart === weekStart ? { ...w, count: w.count + 1 } : w,
+              )
+            : [{ weekStart, count: 1 }, ...old.availableWeeks].sort((a, b) =>
+                b.weekStart.localeCompare(a.weekStart),
+              );
+
+          return {
+            ...old,
+            items: [...old.items, created],
+            availableWeeks,
+          };
+        },
+      );
+      toast.success("Запись добавлена");
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "Не удалось добавить запись");
+    },
+  });
+};
+
+export const useUpdateRetroItem = (projectId: string, weekStart: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      itemId,
+      payload,
+    }: {
+      itemId: string;
+      payload: UpdateRetroItemPayload;
+    }) => taskboardApi.updateRetroItem(itemId, payload),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<RetrospectiveResponse>(
+        taskboardKeys.retrospective(projectId, weekStart),
+        (old) =>
+          old
+            ? {
+                ...old,
+                items: old.items.map((item) =>
+                  item.id === updated.id ? updated : item,
+                ),
+              }
+            : old,
+      );
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "Не удалось обновить запись");
+    },
+  });
+};
+
+export const useDeleteRetroItem = (projectId: string, weekStart: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (itemId: string) => taskboardApi.deleteRetroItem(itemId),
+    onSuccess: (_, itemId) => {
+      queryClient.setQueryData<RetrospectiveResponse>(
+        taskboardKeys.retrospective(projectId, weekStart),
+        (old) => {
+          if (!old) return old;
+          const nextItems = old.items.filter((item) => item.id !== itemId);
+          const availableWeeks = old.availableWeeks
+            .map((w) =>
+              w.weekStart === weekStart
+                ? { ...w, count: Math.max(0, w.count - 1) }
+                : w,
+            )
+            .filter((w) => w.count > 0);
+          return {
+            ...old,
+            items: nextItems,
+            availableWeeks,
+          };
+        },
+      );
+      toast.success("Запись удалена");
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "Не удалось удалить запись");
+    },
+  });
+};
+
+// ============================================
+// SSE-СТРИМ
 // ============================================
 export const useTaskboardStream = (projectId: string) => {
   const queryClient = useQueryClient();
@@ -305,7 +406,7 @@ export const useTaskboardStream = (projectId: string) => {
   useEffect(() => {
     if (!projectId) return;
 
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || '';
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "";
     const eventSource = new EventSource(
       `${backendUrl}/api/taskboard/stream/${projectId}`,
       { withCredentials: true },
@@ -316,9 +417,6 @@ export const useTaskboardStream = (projectId: string) => {
         const data = JSON.parse(event.data);
 
         switch (data.type) {
-          // --------------------------------------------
-          // НАЧАЛЬНАЯ ЗАГРУЗКА
-          // --------------------------------------------
           case "INITIAL":
             queryClient.setQueryData(
               taskboardKeys.tasks(projectId),
@@ -326,30 +424,37 @@ export const useTaskboardStream = (projectId: string) => {
             );
             break;
 
-          // --------------------------------------------
-          // СОЗДАНА ЗАДАЧА
-          // --------------------------------------------
           case "TASK_CREATED":
             queryClient.setQueryData<Task[]>(
               taskboardKeys.tasks(projectId),
-              (old) => (old ? [...old, data.task] : [data.task]),
+              (old) => {
+                if (!old) return [data.task];
+                if (old.some((t) => t.id === data.task.id)) return old;
+                return [...old, data.task];
+              },
             );
+            queryClient.invalidateQueries({
+              queryKey: taskboardKeys.stats(projectId),
+            });
+            queryClient.invalidateQueries({
+              queryKey: taskboardKeys.history(projectId),
+            });
             break;
 
-          // --------------------------------------------
-          // ОБНОВЛЕНА ЗАДАЧА (полностью)
-          // --------------------------------------------
           case "TASK_UPDATED":
             queryClient.setQueryData<Task[]>(
               taskboardKeys.tasks(projectId),
               (old) =>
                 old?.map((t) => (t.id === data.task.id ? data.task : t)) || [],
             );
+            queryClient.invalidateQueries({
+              queryKey: taskboardKeys.stats(projectId),
+            });
+            queryClient.invalidateQueries({
+              queryKey: taskboardKeys.history(projectId),
+            });
             break;
 
-          // --------------------------------------------
-          // ИЗМЕНЁН СТАТУС
-          // --------------------------------------------
           case "TASK_STATUS_CHANGED":
             queryClient.setQueryData<Task[]>(
               taskboardKeys.tasks(projectId),
@@ -359,11 +464,11 @@ export const useTaskboardStream = (projectId: string) => {
             queryClient.invalidateQueries({
               queryKey: taskboardKeys.stats(projectId),
             });
+            queryClient.invalidateQueries({
+              queryKey: taskboardKeys.history(projectId),
+            });
             break;
 
-          // --------------------------------------------
-          // УДАЛЕНА ЗАДАЧА
-          // --------------------------------------------
           case "TASK_DELETED":
             queryClient.setQueryData<Task[]>(
               taskboardKeys.tasks(projectId),
@@ -372,25 +477,24 @@ export const useTaskboardStream = (projectId: string) => {
             queryClient.invalidateQueries({
               queryKey: taskboardKeys.stats(projectId),
             });
+            queryClient.invalidateQueries({
+              queryKey: taskboardKeys.history(projectId),
+            });
             break;
-          // --------------------------------------------
-          // НЕИЗВЕСТНОЕ СОБЫТИЕ
-          // --------------------------------------------
+
           default:
-            console.warn("⚠️ Unknown SSE event:", data.type);
+            break;
         }
       } catch (error) {
-        console.error("❌ Failed to parse SSE message:", error);
+        console.error("Failed to parse SSE message:", error);
       }
     };
 
-    eventSource.onerror = (error) => {
-      console.error("❌ SSE error:", error);
+    eventSource.onerror = () => {
       eventSource.close();
     };
 
     return () => {
-      console.log("🔌 SSE connection closed");
       eventSource.close();
     };
   }, [projectId, queryClient]);

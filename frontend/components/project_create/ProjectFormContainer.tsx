@@ -28,6 +28,7 @@ import { MarkdownEditor } from "./MarkdownEditor";
 import { DeveloperRolesCreator } from "./requireRolesCreate/DeveloperRolesCreator";
 import { getAreaLabel, PROJECT_AREA_OPTIONS } from "@/constants/areas";
 import { PrimaryInput } from "../ui/inputs/PrimaryInput";
+import { PrimaryTextarea } from "../ui/inputs/PrimaryTextarea";
 import PrimarySearchSelect, {
   UniversalSelectOption,
 } from "../ui/selects/PrimarySearchSelect";
@@ -38,6 +39,7 @@ import { TECHNOLOGIES_WITH_ICONS } from "./constants";
 export interface ProjectFormInitialValues {
   name: string;
   description: string;
+  markdownContent: string;
   techStack: string;
   area: string;
   githubUrl: string;
@@ -57,6 +59,7 @@ interface ProjectFormContainerProps {
 const DEFAULT_VALUES: ProjectFormInitialValues = {
   name: "",
   description: "",
+  markdownContent: "",
   techStack: "",
   area: PROJECT_AREA_OPTIONS[0].value,
   githubUrl: "",
@@ -196,6 +199,7 @@ export const ProjectFormContainer = ({
     await onSubmitProject({
       name: data.name.trim(),
       description: data.description.trim(),
+      markdownContent: (data.markdownContent ?? "").trim(),
       techStack: data.techStack.trim(),
       area: data.area.trim(),
       githubUrl: data.githubUrl.trim(),
@@ -228,7 +232,7 @@ export const ProjectFormContainer = ({
       done: githubUrlValue.trim().length > 0 && !errors.githubUrl,
     },
     {
-      label: "Описание (от 10 символов)",
+      label: "Краткое описание (от 10 символов)",
       done: descriptionValue.trim().length >= 10 && !errors.description,
     },
     {
@@ -391,19 +395,48 @@ export const ProjectFormContainer = ({
               </div>
             </div>
 
-            {/* Описание (Markdown) */}
+            {/* Краткое описание */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="project-description"
+                  className="text-sm font-medium text-gray-300"
+                >
+                  Краткое описание <span className="text-rose-400">*</span>
+                </label>
+                <span
+                  className={`text-[11px] tabular-nums ${
+                    descriptionValue.length > 500
+                      ? "text-rose-400"
+                      : "text-gray-500"
+                  }`}
+                >
+                  {descriptionValue.length} / 500
+                </span>
+              </div>
+              <PrimaryTextarea
+                id="project-description"
+                rows={3}
+                maxLength={500}
+                placeholder="Коротко опишите суть проекта для карточки и списка (1–3 предложения)..."
+                error={errors.description?.message}
+                {...register("description")}
+              />
+            </div>
+
+            {/* Подробное описание (Markdown) */}
             <Controller
-              name="description"
+              name="markdownContent"
               control={control}
               render={({ field }) => (
                 <MarkdownEditor
-                  label="Описание проекта"
-                  required
+                  label="Подробное описание"
+                  required={false}
                   value={field.value ?? ""}
                   onChange={field.onChange}
-                  maxLength={8000}
+                  maxLength={50000}
                   placeholder="Расскажите о цели проекта, ключевых задачах, архитектуре и ожидаемом результате..."
-                  error={errors.description?.message}
+                  error={errors.markdownContent?.message}
                 />
               )}
             />

@@ -5,7 +5,6 @@ import { TaskCardBody } from "./TaskCardBody";
 import { TaskTechnologies } from "./TaskTechnologies";
 import { TaskMeta } from "./TaskMeta";
 import { TaskCardFooter } from "./TaskCardFooter";
-import { useMemo } from "react";
 
 interface TaskCardProps {
   task: Task;

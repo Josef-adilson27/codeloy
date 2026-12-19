@@ -83,7 +83,8 @@ export class ArticlesService {
       authorId: article.authorId,
       title: article.title,
       description: article.description ?? null,
-      content: article.content,
+      content: article.content || article.markdownContent || '',
+      markdownContent: article.markdownContent || article.content || '',
       category: article.category ?? null,
       tags: Array.isArray(article.tags) ? article.tags : [],
       coverUrl: article.coverUrl ?? null,
@@ -147,6 +148,7 @@ export class ArticlesService {
         OR: [
           { title: { contains: needle, mode: 'insensitive' } },
           { description: { contains: needle, mode: 'insensitive' } },
+          { markdownContent: { contains: needle, mode: 'insensitive' } },
           { content: { contains: needle, mode: 'insensitive' } },
         ],
       });
@@ -303,14 +305,22 @@ export class ArticlesService {
   // 3. СОЗДАТЬ СТАТЬЮ
   // ============================================
   async createArticle(userId: string, dto: CreateArticleDto) {
-    const readTimeMinutes = this.calculateReadTime(dto.content);
+    const resolvedMarkdown = (dto.markdownContent ?? dto.content ?? '').trim();
+    if (resolvedMarkdown.length < 20) {
+      throw new BadRequestException(
+        'Статья должна содержать минимум 20 символов',
+      );
+    }
+
+    const readTimeMinutes = this.calculateReadTime(resolvedMarkdown);
 
     const created = await this.prisma.article.create({
       data: {
         authorId: userId,
         title: dto.title,
         description: dto.description ?? null,
-        content: dto.content,
+        content: resolvedMarkdown,
+        markdownContent: resolvedMarkdown,
         category: dto.category ?? null,
         tags: dto.tags ?? [],
         coverUrl: dto.coverUrl ?? null,
@@ -356,9 +366,16 @@ export class ArticlesService {
     const data: Record<string, unknown> = {};
     if (dto.title !== undefined) data.title = dto.title;
     if (dto.description !== undefined) data.description = dto.description;
-    if (dto.content !== undefined) {
-      data.content = dto.content;
-      data.readTimeMinutes = this.calculateReadTime(dto.content);
+    if (dto.markdownContent !== undefined || dto.content !== undefined) {
+      const resolvedMarkdown = (dto.markdownContent ?? dto.content ?? '').trim();
+      if (resolvedMarkdown.length < 20) {
+        throw new BadRequestException(
+          'Статья должна содержать минимум 20 символов',
+        );
+      }
+      data.content = resolvedMarkdown;
+      data.markdownContent = resolvedMarkdown;
+      data.readTimeMinutes = this.calculateReadTime(resolvedMarkdown);
     }
     if (dto.category !== undefined) data.category = dto.category;
     if (dto.tags !== undefined) data.tags = dto.tags;

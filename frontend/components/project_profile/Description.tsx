@@ -9,17 +9,24 @@ import { PageTechStackList } from "../ui/techStackLists/PageTechStackList";
 
 interface ProjectDescriptionProps {
   description?: string | null;
+  markdownContent?: string | null;
   techStack?: string[];
 }
 
 export const ProjectDescription = ({
   description,
+  markdownContent,
   techStack = [],
 }: ProjectDescriptionProps) => {
   const [expanded, setExpanded] = useState(false);
 
-  const trimmed = description?.trim() ?? "";
-  const isLong = trimmed.length > 500 || trimmed.split("\n").length > 10;
+  const trimmedDescription = description?.trim() ?? "";
+  const trimmedMarkdown = markdownContent?.trim() ?? "";
+  const hasSeparateMarkdown =
+    Boolean(trimmedMarkdown) && trimmedMarkdown !== trimmedDescription;
+  const displayMarkdown = trimmedMarkdown || trimmedDescription;
+  const isLong =
+    displayMarkdown.length > 500 || displayMarkdown.split("\n").length > 10;
 
   return (
     <section className="card-primary p-5 sm:p-6 space-y-5">
@@ -28,14 +35,20 @@ export const ProjectDescription = ({
           О проекте
         </h2>
 
-        {trimmed ? (
+        {hasSeparateMarkdown && trimmedDescription && (
+          <p className="text-sm sm:text-[15px] text-gray-300 leading-relaxed whitespace-pre-line break-words">
+            {trimmedDescription}
+          </p>
+        )}
+
+        {displayMarkdown ? (
           <>
             <div
               className={`relative ${
                 !expanded && isLong ? "max-h-[340px] overflow-hidden" : ""
-              }`}
+              } ${hasSeparateMarkdown && trimmedDescription ? "pt-3 border-t border-white/[0.06]" : ""}`}
             >
-              <MarkdownContent content={trimmed} />
+              <MarkdownContent content={displayMarkdown} />
 
               {!expanded && isLong && (
                 <div

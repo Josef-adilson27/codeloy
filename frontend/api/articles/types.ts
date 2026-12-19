@@ -11,6 +11,7 @@ export interface Article {
   title: string;
   description: string | null;
   content: string;
+  markdownContent: string;
   category: string | null;
   tags: string[];
   coverUrl: string | null;
@@ -56,7 +57,8 @@ export interface GetArticlesResponse {
 export interface CreateArticleDto {
   title: string;
   description?: string;
-  content: string;
+  content?: string;
+  markdownContent: string;
   category?: string;
   tags?: string[];
   coverUrl?: string;
@@ -67,6 +69,7 @@ export interface UpdateArticleDto {
   title?: string;
   description?: string | null;
   content?: string;
+  markdownContent?: string;
   category?: string | null;
   tags?: string[];
   coverUrl?: string | null;

@@ -21,7 +21,7 @@ export const articleFormSchema = z.object({
     .trim()
     .max(400, "Описание не должно превышать 400 символов")
     .optional(),
-  content: z
+  markdownContent: z
     .string()
     .trim()
     .min(20, "Напишите статью подробнее (минимум 20 символов)")

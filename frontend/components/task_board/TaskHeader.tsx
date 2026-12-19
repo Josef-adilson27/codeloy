@@ -1,7 +1,6 @@
 
-import { Task } from "@/types/project";
+import { Task } from "@/api/taskboard/types";
 import React from "react";
-import { FiMoreVertical } from "react-icons/fi";
 
 const TaskHeader = ({
   task,
@@ -19,10 +18,10 @@ const TaskHeader = ({
   return (
     <div className="flex items-center max-[500px]:items-start max-[500px]:flex-col justify-between gap-2 ">
       <span className="text-sm font-mono text-muted ">
-        TASK-{task.id}. type{": "}
-        <span className="text-red-500">
+        TASK-{(task as { taskNumber?: number }).taskNumber ?? task.id}. type{": "}
+        {/* <span className="text-red-500">
           {task.type.toLocaleUpperCase()}{" "}
-        </span>{" "}
+        </span>{" "} */}
       </span>
 
       <div className="flex items-center gap-2">

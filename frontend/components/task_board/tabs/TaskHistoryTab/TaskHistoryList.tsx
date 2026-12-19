@@ -1,4 +1,5 @@
-import { UserAvatar } from '../ui/UserAvatar';
+"use client"
+import { UserAvatar } from '../../../ui/UserAvatar';
 import {
   FiEdit2,
   FiUser,
@@ -9,7 +10,7 @@ import {
   FiType,
   FiActivity,
 } from 'react-icons/fi';
-import { Pagination } from '../ui/Pagination';
+import { Pagination } from '../../../ui/Pagination';
 import { TaskHistoryItem } from '@/api/taskboard/types';
 import SkeletonFactory from '@/components/skeletons/SkeletonFactory';
 import { getAreaLabel } from '@/constants/areas';
@@ -26,6 +27,7 @@ const FIELD_LABELS: Record<string, string> = {
   dueDate: 'Срок',
   area: 'Область',
   type: 'Тип',
+  estimatedHours: 'Оценка (ч)',
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -34,6 +36,15 @@ const STATUS_LABELS: Record<string, string> = {
   IN_PROGRESS: 'В работе',
   REVIEW: 'На проверке',
   COMPLETED: 'Завершено',
+  OVERDUE: 'Просрочено',
+  DEFERRED: 'Отложено',
+};
+
+const PRIORITY_LABELS: Record<string, string> = {
+  LOW: 'Низкий',
+  MEDIUM: 'Средний',
+  HIGH: 'Высокий',
+  URGENT: 'Критический',
 };
 
 // ============================================
@@ -70,7 +81,9 @@ const FIELD_COLORS: Record<string, string> = {
 const formatValue = (fieldName: string, value: string | null): string => {
   if (value === null) return '—';
   if (fieldName === 'status') return STATUS_LABELS[value] || value;
+  if (fieldName === 'priority') return PRIORITY_LABELS[value] || value;
   if (fieldName === 'area') return getAreaLabel(value, '—');
+  if (fieldName === 'estimatedHours') return `${value} ч`;
   if (fieldName === 'dueDate') {
     const date = new Date(value);
     return Number.isNaN(date.getTime())
@@ -184,9 +197,7 @@ export const TaskHistoryList = ({
                     {item.user.name}
                   </span>
 
-                  <span className="text-gray-500">
-                    {item.user.role === 'TEAMLEAD' ? 'изменил' : 'изменила'}
-                  </span>
+                  <span className="text-gray-500">обновил(а)</span>
 
                   {/* Бейдж поля */}
                   <span
@@ -202,7 +213,10 @@ export const TaskHistoryList = ({
 
                   <span className="text-gray-500">
                     у задачи{' '}
-                    <span className="font-medium text-gray-400">
+                    <span
+                      className="font-medium text-gray-300"
+                      title={item.task.title}
+                    >
                       #{item.task.taskNumber}
                     </span>
                   </span>

@@ -217,7 +217,7 @@ export const SearchMainContainer = () => {
           </div>
 
           {/* Фильтры сверху */}
-          <div className="card-primary rounded-2xl p-4 sm:p-6">
+          <div className="">
             {isUsersActive ? (
               <UserSearchFilters
                 userFilters={usersFilters}

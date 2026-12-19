@@ -1,21 +1,15 @@
+"use client";
 import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
-import { useState, type KeyboardEvent, type ReactNode } from "react";
-import { FiPlus, FiSearch, FiX } from "react-icons/fi";
+import type { ReactNode } from "react";
+import { FiSearch, FiX } from "react-icons/fi";
 
 interface FiltersLayoutProps {
-  // Поиск
   searchInput: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder: string;
   searchAriaLabel?: string;
-
-  // Селекты (комбобоксы) в первой строке
   selects: ReactNode;
-
-  // Быстрые переключатели (кнопки во второй строке)
-  toggles: ReactNode;
-
-  // Чипы (теги / стек) в третьей строке
+  toggles?: ReactNode;
   chipsLabel: string;
   presetChips: readonly string[];
   selectedChips: string[];
@@ -23,8 +17,6 @@ interface FiltersLayoutProps {
   onAddCustomChip: (chip: string) => void;
   chipInputPlaceholder: string;
   chipAddAriaLabel: string;
-
-  // Статус активных фильтров
   hasActiveFilters: boolean;
   totalItems: number;
   onClearFilters: () => void;
@@ -45,17 +37,16 @@ export const FiltersLayout = ({
   totalItems,
   onClearFilters,
 }: FiltersLayoutProps) => {
-
-
-
   const customChips = selectedChips.filter(
     (chip) => !presetChips.includes(chip),
   );
+  const showChipsRow =
+    Boolean(chipsLabel) || presetChips.length > 0 || customChips.length > 0;
 
   return (
     <div className="bg-[var(--card-primary)] border border-[var(--border-card)] rounded-2xl p-4 space-y-3">
       {/* Row 1: Search & Selects */}
-      <div className="flex flex-col md:flex-row gap-2">
+      <div className="flex flex-col lg:flex-row gap-2">
         <PrimaryInput
           type="text"
           startIcon={<FiSearch className="w-4 h-4" />}
@@ -63,56 +54,60 @@ export const FiltersLayout = ({
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
           aria-label={searchAriaLabel ?? searchPlaceholder}
-          className="w-full md:w-100 shrink-0"
+          className="w-full lg:w-80 xl:w-96 shrink-0"
         />
 
-        <div className="flex flex-1 flex-wrap sm:flex-nowrap gap-2">
+        <div className="flex flex-1 flex-wrap sm:flex-nowrap gap-2 min-w-0">
           {selects}
         </div>
       </div>
 
       {/* Row 2: Quick Toggle Filters */}
-      <div className="flex flex-wrap items-center gap-2">{toggles}</div>
+      {toggles && (
+        <div className="flex flex-wrap items-center gap-2">{toggles}</div>
+      )}
 
       {/* Row 3: Preset & Custom Chips */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-gray-500 mr-1">{chipsLabel}</span>
-          {presetChips.map((chip) => {
-            const isActive = selectedChips.includes(chip);
-            return (
+      {showChipsRow && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {chipsLabel && (
+              <span className="text-xs text-gray-500 mr-1">{chipsLabel}</span>
+            )}
+            {presetChips.map((chip) => {
+              const isActive = selectedChips.includes(chip);
+              return (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => onToggleChip(chip)}
+                  aria-pressed={isActive}
+                  className={`min-h-[30px] px-2.5 py-1 rounded-md text-xs border transition cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
+                      : "bg-black/25 border-white/10 text-gray-400 hover:text-white"
+                  }`}
+                >
+                  {chip}
+                </button>
+              );
+            })}
+
+            {customChips.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 onClick={() => onToggleChip(chip)}
-                aria-pressed={isActive}
-                className={`min-h-[30px] px-2.5 py-1 rounded-md text-xs border transition cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
-                    : "bg-black/25 border-white/10 text-gray-400 hover:text-white"
-                }`}
+                aria-pressed="true"
+                className="min-h-[30px] px-2.5 py-1 rounded-md text-xs border bg-blue-500/20 border-blue-500/40 text-blue-300 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
               >
-                {chip}
+                <span>{chip}</span>
+                <FiX className="w-3 h-3" />
               </button>
-            );
-          })}
-
-          {customChips.map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              onClick={() => onToggleChip(chip)}
-              aria-pressed="true"
-              className="min-h-[30px] px-2.5 py-1 rounded-md text-xs border bg-blue-500/20 border-blue-500/40 text-blue-300 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-            >
-              <span>{chip}</span>
-              <FiX className="w-3 h-3" />
-            </button>
-          ))}
+            ))}
+          </div>
         </div>
-
-
-      </div>
+      )}
 
       {/* Active Filter Status */}
       {hasActiveFilters && (

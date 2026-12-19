@@ -237,7 +237,7 @@ export type UniversalSelectProps =
   const isFormVariant = variant === "form";
 
   return (
-    <div className={`w-full ${className}`} ref={dropdownRef}>
+    <div className={`${className}`} ref={dropdownRef}>
       {label && (
         <label
           id={labelId}

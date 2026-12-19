@@ -45,6 +45,7 @@ export const CreateProjectContainer = () => {
     await createProject.mutateAsync({
       name: values.name,
       description: values.description,
+      markdownContent: values.markdownContent,
       techStack: values.techStack,
       area: values.area,
       githubUrl: values.githubUrl,

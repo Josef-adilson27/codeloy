@@ -3,6 +3,7 @@ import { usersApi } from "./user";
 import { User, UserRole } from "../auth/types";
 import {
   GetFilteredUsers,
+  GetFilteredUsersResponse,
 } from "./types";
 import { authKeys, userKeys } from "../react-query-keys";
 import { isApiError } from "../base_api/base_api";
@@ -18,22 +19,17 @@ export function useGetUsersByFilters(
 ) {
   const enabled = options?.enabled ?? activeTab === "users";
 
-  return useQuery<{
-    users: User[];
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-    myRank?: number | null;
-    myRating?: number | null;
-  }>({
+  return useQuery<GetFilteredUsersResponse>({
     queryKey: userKeys.filtered(filters, page, limit),
-    queryFn: () =>
-      usersApi.getUsersByFilters({
-        ...filters,
-        page,
-        limit,
-      }),
+    queryFn: ({ signal }) =>
+      usersApi.getUsersByFilters(
+        {
+          ...filters,
+          page,
+          limit,
+        },
+        signal,
+      ),
     enabled,
     placeholderData: (previousData) => previousData,
     staleTime: 5 * 60 * 1000,

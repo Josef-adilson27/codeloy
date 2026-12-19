@@ -33,7 +33,6 @@ export class TaskboardSseService implements OnModuleDestroy {
     this.logger.debug(
       `Client ${clientId} added to ${projectId}. Total: ${this.rooms.get(projectId)!.length}`,
     );
-     console.log(this.rooms);
   }
   // ============================================
   // УДАЛЕНИЕ КЛИЕНТА

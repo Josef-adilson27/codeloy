@@ -27,9 +27,14 @@ export const CreateProjectSchema = z.object({
   techStack: z.string().min(1, "Технологии не могут быть пустыми"),
 
   description: z
-    .string("Описание должно присутвовать")
-    .min(10, "Описание должно содержать минимум 10 символов")
-    .max(500, "Описание не должно превышать 500 символов"),
+    .string("Описание должно присутствовать")
+    .min(10, "Краткое описание должно содержать минимум 10 символов")
+    .max(500, "Краткое описание не должно превышать 500 символов"),
+
+  markdownContent: z
+    .string()
+    .max(50000, "Подробное описание не должно превышать 50 000 символов")
+    .optional(),
 
   liveUrl: z.string().optional(),
   requiredRoles: z
@@ -95,12 +100,16 @@ export const UpdateProjectSchema = z.object({
         const trimmed = val.trim();
         return trimmed.length === 0 || trimmed.length >= 10;
       },
-      "Описание должно содержать минимум 10 символов",
+      "Краткое описание должно содержать минимум 10 символов",
     )
     .refine(
       (val) => val.trim().length <= 500,
-      "Описание не должно превышать 500 символов",
+      "Краткое описание не должно превышать 500 символов",
     )
+    .optional(),
+  markdownContent: z
+    .string()
+    .max(50000, "Подробное описание не должно превышать 50 000 символов")
     .optional(),
   liveUrl: z
     .string()

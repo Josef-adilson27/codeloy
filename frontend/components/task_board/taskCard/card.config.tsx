@@ -1,5 +1,5 @@
 
-import { TaskStatus } from "@/api/taskboard/types";
+import { TaskDifficulty, TaskStatus } from "@/api/taskboard/types";
 import { FaArchive, FaCheckCircle, FaPlayCircle } from "react-icons/fa";
 import { FaClock } from "react-icons/fa6";
 import { FiAlertCircle, FiGitPullRequest } from "react-icons/fi";
@@ -89,5 +89,61 @@ export const priorityConfig = {
     label: "Критический",
     color: "text-red-400",
     bgColor: "bg-red-500/10",
+  },
+};
+
+// Конфигурация сложности задач
+export const difficultyConfig: Record<
+  TaskDifficulty,
+  {
+    label: string;
+    shortLabel: string;
+    color: string;
+    bg: string;
+    border: string;
+    bar: string;
+    level: number;
+    points: number;
+  }
+> = {
+  EASY: {
+    label: "Лёгкая",
+    shortLabel: "Лёгкая",
+    color: "text-emerald-300",
+    bg: "bg-emerald-500/10",
+    border: "border-emerald-500/25",
+    bar: "bg-emerald-400",
+    level: 1,
+    points: 1,
+  },
+  MEDIUM: {
+    label: "Средняя",
+    shortLabel: "Средняя",
+    color: "text-sky-300",
+    bg: "bg-sky-500/10",
+    border: "border-sky-500/25",
+    bar: "bg-sky-400",
+    level: 2,
+    points: 3,
+  },
+  HIGH: {
+    label: "Сложная",
+    shortLabel: "Сложная",
+    color: "text-amber-300",
+    bg: "bg-amber-500/10",
+    border: "border-amber-500/25",
+    bar: "bg-amber-400",
+    level: 3,
+    points: 5,
+  },
+  EXPERT: {
+    label: "Экспертная",
+    shortLabel: "Эксперт",
+    color: "text-rose-300",
+    bg: "bg-rose-500/10",
+    border: "border-rose-500/25",
+    bar: "bg-rose-400",
+    level: 4,
+    points: 8,
   },
 };

@@ -15,7 +15,9 @@ import {
   UserRole,
 } from '@prisma/client';
 import {
+  USER_SPECIALTY_OPTIONS,
   UserFiltersDto,
+  type UserSortOrder,
   type UserSpecialtyFilter,
 } from './dto/user-filters.dto';
 
@@ -242,6 +244,10 @@ export type PublicFilteredUser = Prisma.UserGetPayload<{
   select: typeof USER_PUBLIC_LIST_SELECT;
 }>;
 
+export type PublicRankedUser = PublicFilteredUser & {
+  rank: number | null;
+};
+
 const PUBLIC_USER_KEYS = Object.keys(USER_PUBLIC_LIST_SELECT) as Array<
   keyof PublicFilteredUser
 >;
@@ -256,6 +262,50 @@ const pickPublicUserFields = (
     }
   }
   return projected as PublicFilteredUser;
+};
+
+const normalizeTechToken = (value: string): string =>
+  value.trim().toLowerCase().replace(/[\s.-]+/g, '');
+
+const matchesTechFilter = (
+  userTechStack: string[] | undefined,
+  wantedTechs: string[],
+): boolean => {
+  if (!Array.isArray(userTechStack) || userTechStack.length === 0) return false;
+  const userExact = userTechStack.map((t) => String(t).trim().toLowerCase());
+  const userNormalized = userTechStack.map((t) =>
+    normalizeTechToken(String(t)),
+  );
+  return wantedTechs.some((wanted) => {
+    const exact = wanted.trim().toLowerCase();
+    const norm = normalizeTechToken(wanted);
+    if (!exact) return false;
+    return (
+      userExact.includes(exact) ||
+      (norm.length > 0 && userNormalized.includes(norm))
+    );
+  });
+};
+
+const matchesSearchQuery = (
+  user: PublicFilteredUser,
+  searchTokens: string[],
+): boolean => {
+  if (searchTokens.length === 0) return true;
+  const stackText = Array.isArray(user.techStack)
+    ? user.techStack.join(' ')
+    : '';
+  const haystack = [
+    user.name,
+    user.specialization,
+    user.location,
+    user.bio,
+    stackText,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return searchTokens.every((token) => haystack.includes(token));
 };
 
 // user/user.service.ts
@@ -362,13 +412,16 @@ export class UsersService {
     filters: UserFiltersDto,
     currentUserId?: string,
   ): Promise<{
-    users: PublicFilteredUser[];
+    users: PublicRankedUser[];
     total: number;
+    roleTotal: number;
     page: number;
     limit: number;
     totalPages: number;
     myRank: number | null;
+    myTabRank: number | null;
     myRating: number | null;
+    specialtyCounts: Record<UserSpecialtyFilter, number>;
   }> {
     const {
       search,
@@ -376,127 +429,186 @@ export class UsersService {
       role,
       level,
       sortBy = 'rating',
+      sortOrder = 'desc',
       specialty = 'ALL',
       tech,
+      onlyAvailable,
+      minExperience,
+      minProjects,
       id,
       page = 1,
       limit = 10,
     } = filters;
 
-    const currentPage = Number(page) || 1;
-    const currentLimit = Number(limit) || 10;
+    const currentPage = Math.max(1, Number(page) || 1);
+    const currentLimit = Math.min(100, Math.max(1, Number(limit) || 10));
+    const safeSortOrder: UserSortOrder = sortOrder === 'asc' ? 'asc' : 'desc';
 
-    const where: Prisma.UserWhereInput = {
+    const baseWhere: Prisma.UserWhereInput = {
       deletedAt: null,
+      status: { not: 'BLOCKED' },
+      ...(id ? { id } : {}),
+      role: role ?? { not: 'ADMIN' },
     };
 
-    if (id) {
-      where.id = id;
-    }
-
-    const normalizedSearch = typeof search === 'string' ? search.trim() : '';
-    if (normalizedSearch) {
-      where.OR = [
-        { name: { contains: normalizedSearch, mode: 'insensitive' } },
-        { specialization: { contains: normalizedSearch, mode: 'insensitive' } },
-        { location: { contains: normalizedSearch, mode: 'insensitive' } },
-      ];
-    }
-
-    if (rating && rating > 0) {
-      where.rating = { gte: rating };
-    }
-
-    if (role) {
-      where.role = role;
-    } else {
-      where.role = { not: 'ADMIN' };
-    }
-
-    if (level) {
-      where.level = level === 'LEAD' ? { in: ['LEAD', 'ARCHTECT'] } : level;
-    }
-
-    if (tech && tech.length > 0) {
-      where.techStack = { hasSome: tech };
-    }
-
-    const orderBy: Prisma.UserOrderByWithRelationInput[] =
-      sortBy === 'projects'
-        ? [
-            { completedProjectsCount: 'desc' },
-            { rating: 'desc' },
-            { experience: 'desc' },
-            { name: 'asc' },
-          ]
-        : sortBy === 'experience'
-          ? [
-              { experience: 'desc' },
-              { rating: 'desc' },
-              { completedProjectsCount: 'desc' },
-              { name: 'asc' },
-            ]
-          : [
-              { rating: 'desc' },
-              { completedProjectsCount: 'desc' },
-              { experience: 'desc' },
-              { name: 'asc' },
-            ];
+    const leaderboardOrderBy: Prisma.UserOrderByWithRelationInput[] = [
+      { rating: 'desc' },
+      { completedProjectsCount: 'desc' },
+      { experience: 'desc' },
+      { name: 'asc' },
+    ];
 
     const rankPromise = currentUserId
       ? this.getCurrentUserLeaderboardRank(currentUserId, sortBy)
       : Promise.resolve({ myRank: null, myRating: null });
 
-    if (specialty && specialty !== 'ALL') {
-      const [candidates, rankInfo] = await Promise.all([
-        this.prisma.user.findMany({
-          where,
-          select: USER_PUBLIC_LIST_SELECT,
-          orderBy,
-        }),
-        rankPromise,
-      ]);
-
-      const matched = candidates.filter((user) =>
-        matchesDeveloperSpecialty(user, specialty),
-      );
-      const total = matched.length;
-      const start = (currentPage - 1) * currentLimit;
-      const users = matched
-        .slice(start, start + currentLimit)
-        .map((user) => pickPublicUserFields(user));
-
-      return {
-        users,
-        total,
-        page: currentPage,
-        limit: currentLimit,
-        totalPages: Math.ceil(total / currentLimit),
-        ...rankInfo,
-      };
-    }
-
-    const [total, rawUsers, rankInfo] = await Promise.all([
-      this.prisma.user.count({ where }),
+    const [roleCandidates, rankInfo] = await Promise.all([
       this.prisma.user.findMany({
-        where,
+        where: baseWhere,
         select: USER_PUBLIC_LIST_SELECT,
-        orderBy,
-        skip: (currentPage - 1) * currentLimit,
-        take: currentLimit,
+        orderBy: leaderboardOrderBy,
       }),
       rankPromise,
     ]);
 
-    const users = rawUsers.map((user) => pickPublicUserFields(user));
+    // Глобальный рейтинг внутри выбранного таба/роли (всегда от лучшего рейтинга к меньшему)
+    const leaderboardSorted = [...roleCandidates].sort((a, b) => {
+      const ratingDiff = Number(b.rating ?? 0) - Number(a.rating ?? 0);
+      if (ratingDiff !== 0) return ratingDiff;
+      const projectsDiff =
+        Number(b.completedProjectsCount ?? 0) -
+        Number(a.completedProjectsCount ?? 0);
+      if (projectsDiff !== 0) return projectsDiff;
+      const expDiff = Number(b.experience ?? 0) - Number(a.experience ?? 0);
+      if (expDiff !== 0) return expDiff;
+      return String(a.name ?? '').localeCompare(String(b.name ?? ''), 'ru');
+    });
+
+    const globalRankMap = new Map<string, number>();
+    leaderboardSorted.forEach((u, index) => {
+      globalRankMap.set(u.id, index + 1);
+    });
+
+    const roleTotal = leaderboardSorted.length;
+    const myTabRank =
+      currentUserId && globalRankMap.has(currentUserId)
+        ? (globalRankMap.get(currentUserId) ?? null)
+        : null;
+
+    const normalizedSearch = typeof search === 'string' ? search.trim() : '';
+    const searchTokens = normalizedSearch
+      ? normalizedSearch.toLowerCase().split(/\s+/).filter(Boolean)
+      : [];
+
+    const wantedTechs = Array.isArray(tech)
+      ? tech.map((t) => t.trim()).filter(Boolean)
+      : [];
+
+    // Фильтрация по всем критериям, кроме специализации (чтобы вернуть актуальные счётчики по направлениям)
+    const nonSpecialtyFiltered = leaderboardSorted.filter((user) => {
+      if (typeof rating === 'number' && rating > 0) {
+        if (Number(user.rating ?? 0) < rating) return false;
+      }
+
+      if (level) {
+        const userLevel = String(user.level ?? '').toUpperCase();
+        if (level === 'LEAD') {
+          if (userLevel !== 'LEAD' && userLevel !== 'ARCHTECT') return false;
+        } else if (userLevel !== level) {
+          return false;
+        }
+      }
+
+      if (onlyAvailable === true && Boolean(user.isBusy)) {
+        return false;
+      }
+
+      if (typeof minExperience === 'number' && minExperience > 0) {
+        if (Number(user.experience ?? 0) < minExperience) return false;
+      }
+
+      if (typeof minProjects === 'number' && minProjects > 0) {
+        if (Number(user.completedProjectsCount ?? 0) < minProjects) {
+          return false;
+        }
+      }
+
+      if (wantedTechs.length > 0 && !matchesTechFilter(user.techStack, wantedTechs)) {
+        return false;
+      }
+
+      if (searchTokens.length > 0 && !matchesSearchQuery(user, searchTokens)) {
+        return false;
+      }
+
+      return true;
+    });
+
+    const specialtyCounts = {} as Record<UserSpecialtyFilter, number>;
+    for (const spec of USER_SPECIALTY_OPTIONS) {
+      specialtyCounts[spec] =
+        spec === 'ALL'
+          ? nonSpecialtyFiltered.length
+          : nonSpecialtyFiltered.filter((u) => matchesDeveloperSpecialty(u, spec))
+              .length;
+    }
+
+    const matched =
+      specialty && specialty !== 'ALL'
+        ? nonSpecialtyFiltered.filter((u) =>
+            matchesDeveloperSpecialty(u, specialty),
+          )
+        : nonSpecialtyFiltered;
+
+    const dirMultiplier = safeSortOrder === 'desc' ? -1 : 1;
+    const sorted = [...matched].sort((a, b) => {
+      if (sortBy === 'projects') {
+        const diff =
+          (Number(a.completedProjectsCount ?? 0) -
+            Number(b.completedProjectsCount ?? 0)) *
+          dirMultiplier;
+        if (diff !== 0) return diff;
+      } else if (sortBy === 'experience') {
+        const diff =
+          (Number(a.experience ?? 0) - Number(b.experience ?? 0)) *
+          dirMultiplier;
+        if (diff !== 0) return diff;
+      } else {
+        const diff =
+          (Number(a.rating ?? 0) - Number(b.rating ?? 0)) * dirMultiplier;
+        if (diff !== 0) return diff;
+      }
+
+      const ratingDiff = Number(b.rating ?? 0) - Number(a.rating ?? 0);
+      if (ratingDiff !== 0) return ratingDiff;
+      const projectsDiff =
+        Number(b.completedProjectsCount ?? 0) -
+        Number(a.completedProjectsCount ?? 0);
+      if (projectsDiff !== 0) return projectsDiff;
+      const expDiff = Number(b.experience ?? 0) - Number(a.experience ?? 0);
+      if (expDiff !== 0) return expDiff;
+      return String(a.name ?? '').localeCompare(String(b.name ?? ''), 'ru');
+    });
+
+    const total = sorted.length;
+    const start = (currentPage - 1) * currentLimit;
+    const users: PublicRankedUser[] = sorted
+      .slice(start, start + currentLimit)
+      .map((user) => ({
+        ...pickPublicUserFields(user),
+        rank: globalRankMap.get(user.id) ?? null,
+      }));
 
     return {
       users,
       total,
+      roleTotal,
       page: currentPage,
       limit: currentLimit,
-      totalPages: Math.ceil(total / currentLimit),
+      totalPages: total === 0 ? 0 : Math.ceil(total / currentLimit),
       ...rankInfo,
+      myTabRank,
+      specialtyCounts,
     };
   }
 

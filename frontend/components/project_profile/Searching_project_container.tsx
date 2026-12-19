@@ -60,6 +60,7 @@ export const SearchingProjectContainer = ({
 
       <ProjectDescription
         description={project.description}
+        markdownContent={project.markdownContent}
         techStack={project.techStack ?? []}
       />
 

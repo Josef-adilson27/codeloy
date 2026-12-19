@@ -1,5 +1,6 @@
 import {
   TaskArea,
+  TaskDifficulty,
   TaskPriority,
   TaskStatus,
 } from "@/api/taskboard/types";
@@ -21,6 +22,13 @@ const TaskPriorityEnum = z.enum([
   "HIGH",
   "URGENT",
 ]) satisfies z.ZodType<TaskPriority>;
+
+const TaskDifficultyEnum = z.enum([
+  "EASY",
+  "MEDIUM",
+  "HIGH",
+  "EXPERT",
+]) satisfies z.ZodType<TaskDifficulty>;
 
 const TaskAreaEnum = z.enum([
   "ALL",
@@ -52,6 +60,8 @@ export const projectTaskCreateSchema = z.object({
     .max(500, "Описание не должно превышать 500 символов"),
 
   priority: TaskPriorityEnum,
+
+  difficulty: TaskDifficultyEnum,
 
   status: TaskStatusEnum,
 

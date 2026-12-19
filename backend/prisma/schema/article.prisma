@@ -4,8 +4,9 @@ model Article {
   author          User             @relation("UserArticles", fields: [authorId], references: [id], onDelete: Cascade)
 
   title           String
-  description         String?          @db.Text
+  description     String?          @db.Text
   content         String           @db.Text
+  markdownContent String           @default("") @db.Text
   category        String?
   tags            String[]         @default([])
   coverUrl        String?

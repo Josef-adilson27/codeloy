@@ -105,10 +105,28 @@ export const taskboardKeys = {
   task: (taskId: string) => [...taskboardKeys.all(), "task", taskId] as const,
   stats: (projectId: string) =>
     [...taskboardKeys.all(), "stats", projectId] as const,
-  history: (projectId: string, page?: number, limit?: number) =>
+  history: (
+    projectId: string,
+    page?: number,
+    limit?: number,
+    fieldName?: string,
+    search?: string,
+  ) =>
     page !== undefined && limit !== undefined
-      ? ([...taskboardKeys.all(), "history", projectId, page, limit] as const)
+      ? ([
+          ...taskboardKeys.all(),
+          "history",
+          projectId,
+          page,
+          limit,
+          fieldName ?? "ALL",
+          search ?? "",
+        ] as const)
       : ([...taskboardKeys.all(), "history", projectId] as const),
+  retrospective: (projectId: string, weekStart?: string) =>
+    weekStart !== undefined
+      ? ([...taskboardKeys.all(), "retrospective", projectId, weekStart] as const)
+      : ([...taskboardKeys.all(), "retrospective", projectId] as const),
 };
 
 export const taskCommentKeys = {
@@ -118,7 +136,6 @@ export const taskCommentKeys = {
   unread: (projectId: string) =>
     [...taskCommentKeys.unreadAll(), projectId] as const,
 };
-
 export const joinRequestKeys = {
   all: () => ["join_requests"] as const,
   single: () => ["join_request"] as const,

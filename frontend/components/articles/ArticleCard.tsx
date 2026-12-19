@@ -20,6 +20,7 @@ import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { formatDate } from "@/helpers/helpers";
 import { UserAvatar } from "../ui/UserAvatar";
 import CardTagsList from "../ui/tagLists/CardTagsList";
+import { stripMarkdownPreview } from "./constants";
 
 
 interface ArticleCardProps {
@@ -154,7 +155,10 @@ export const ArticleCard = ({
             </h3>
           </Link>
           <p className="text-sm text-gray-300 leading-[1.375rem] line-clamp-3 h-[4.125rem] break-words">
-            {article.description}
+            {article.description ||
+              stripMarkdownPreview(
+                article.markdownContent || article.content || "",
+              )}
           </p>
         </div>
 

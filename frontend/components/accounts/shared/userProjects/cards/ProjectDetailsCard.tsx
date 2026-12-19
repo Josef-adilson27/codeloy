@@ -170,7 +170,11 @@ export const ProjectDetailsCard = ({ project }: ProjectDetailsCardProps) => {
       headerAction={headerAction}
       middleSlot={
         techStack.length > 0 ? (
-          <CardTechStackList techStack={techStack}  maxVisible={100} emptyText={null} />
+          <CardTechStackList
+            techStack={techStack}
+            maxVisible={100}
+            emptyText={null}
+          />
         ) : undefined
       }
       footerFields={footerFields}

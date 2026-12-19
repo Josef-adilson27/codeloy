@@ -71,6 +71,7 @@ export class IdeasService {
       authorId: idea.authorId,
       title: idea.title,
       description: idea.description,
+      markdownContent: idea.markdownContent ?? '',
       githubUrl: idea.githubUrl ?? null,
       liveUrl: idea.liveUrl ?? null,
       category: idea.category ?? null,
@@ -115,6 +116,7 @@ export class IdeasService {
       where.OR = [
         { title: { contains: search, mode: 'insensitive' } },
         { description: { contains: search, mode: 'insensitive' } },
+        { markdownContent: { contains: search, mode: 'insensitive' } },
       ];
     }
 
@@ -244,6 +246,7 @@ export class IdeasService {
         authorId: userId,
         title: dto.title,
         description: dto.description,
+        markdownContent: dto.markdownContent ?? '',
         githubUrl: dto.githubUrl ?? null,
         liveUrl: dto.liveUrl ?? null,
         category: dto.category ?? null,
@@ -286,6 +289,9 @@ export class IdeasService {
     const data: Record<string, unknown> = {};
     if (dto.title !== undefined) data.title = dto.title;
     if (dto.description !== undefined) data.description = dto.description;
+    if (dto.markdownContent !== undefined) {
+      data.markdownContent = dto.markdownContent;
+    }
     if (dto.githubUrl !== undefined) data.githubUrl = dto.githubUrl;
     if (dto.liveUrl !== undefined) data.liveUrl = dto.liveUrl;
 

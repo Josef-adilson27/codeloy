@@ -31,6 +31,7 @@ import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { IDEA_CATEGORIES, IDEA_TECH_PRESETS, pluralizeRu } from "./constants";
 import { ideaFormSchema, IdeaFormValues } from "@/schemas/ideaFormSchema";
 import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
+import { MarkdownEditor } from "../project_create/MarkdownEditor";
 
 const IDEA_CATEGORY_OPTIONS = [
   { value: "", label: "Без категории" },
@@ -90,6 +91,7 @@ export const IdeaEditorPageContainer = ({
     defaultValues: {
       title: "",
       description: "",
+      markdownContent: "",
       category: "",
       githubUrl: "",
       liveUrl: "",
@@ -114,6 +116,7 @@ export const IdeaEditorPageContainer = ({
     reset({
       title: editingIdea.title,
       description: editingIdea.description,
+      markdownContent: editingIdea.markdownContent ?? "",
       category: editingIdea.category ?? "",
       githubUrl: editingIdea.githubUrl ?? "",
       liveUrl: editingIdea.liveUrl ?? "",
@@ -234,6 +237,7 @@ export const IdeaEditorPageContainer = ({
           data: {
             title: values.title.trim(),
             description: values.description.trim(),
+            markdownContent: values.markdownContent?.trim() ?? "",
             category: values.category?.trim() ? values.category.trim() : null,
             githubUrl: values.githubUrl?.trim() ? values.githubUrl.trim() : null,
             liveUrl: values.liveUrl?.trim() ? values.liveUrl.trim() : null,
@@ -247,6 +251,7 @@ export const IdeaEditorPageContainer = ({
       const created = await createIdea.mutateAsync({
         title: values.title.trim(),
         description: values.description.trim(),
+        markdownContent: values.markdownContent?.trim() ?? "",
         category: values.category?.trim() || undefined,
         githubUrl: values.githubUrl?.trim() || undefined,
         liveUrl: values.liveUrl?.trim() || undefined,
@@ -377,7 +382,7 @@ export const IdeaEditorPageContainer = ({
                   htmlFor="idea-description"
                   className="text-xs font-medium text-gray-300"
                 >
-                  Описание концепции <span className="text-rose-400">*</span>
+                  Краткое описание <span className="text-rose-400">*</span>
                 </label>
                 <span
                   className={`text-xs tabular-nums ${
@@ -392,20 +397,38 @@ export const IdeaEditorPageContainer = ({
 
               <PrimaryTextarea
                 id="idea-description"
-                rows={9}
+                rows={3}
                 maxLength={500}
                 disabled={isPending}
                 aria-invalid={Boolean(errors.description)}
                 error={errors.description?.message}
-                placeholder="Расскажите, какую задачу решает проект, для кого он предназначен, что уже реализовано и какие фичи планируются..."
+                placeholder="Коротко сформулируйте суть идеи для карточки и списка (1–3 предложения)..."
                 {...register("description")}
-                className="w-full rounded-xl bg-black/30 border border-white/10 px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/60 disabled:opacity-60 transition resize-y min-h-[220px] leading-relaxed"
+                className="w-full rounded-xl bg-black/30 border border-white/10 px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/60 disabled:opacity-60 transition resize-y min-h-[96px] leading-relaxed"
               />
               <p className="text-xs text-gray-500">
-                Подробное описание помогает участникам понять замысел и
-                оставить конструктивный фидбек.
+                Короткий анонс отображается в карточках и в шапке страницы идеи.
               </p>
             </div>
+          </section>
+
+          {/* Detailed Markdown Content Card */}
+          <section className="rounded-2xl bg-[var(--card-primary)] border border-[var(--border-card)] p-5 sm:p-6">
+            <Controller
+              control={control}
+              name="markdownContent"
+              render={({ field }) => (
+                <MarkdownEditor
+                  label="Подробное описание"
+                  required={false}
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  maxLength={50000}
+                  placeholder="Подробно распишите проблему, решение, архитектуру, MVP и планы развития в формате Markdown..."
+                  error={errors.markdownContent?.message}
+                />
+              )}
+            />
           </section>
 
           {/* Project Links Card */}

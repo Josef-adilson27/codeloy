@@ -29,6 +29,14 @@ export class CreateIdeaDto {
   @MaxLength(500, { message: 'Описание не должно превышать 500 символов' })
   description: string;
 
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsOptional()
+  @IsString({ message: 'Markdown-контент должен быть строкой' })
+  @MaxLength(50000, {
+    message: 'Markdown-контент не должен превышать 50 000 символов',
+  })
+  markdownContent?: string;
+
   @Transform(emptyStringToUndefined)
   @IsOptional()
   @IsUrl(

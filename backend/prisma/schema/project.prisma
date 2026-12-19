@@ -3,6 +3,7 @@ model Project {
     lastTaskNumber   Int                  @default(0) // для номеров задач
     name             String
     description      String               @db.Text
+    markdownContent  String               @default("") @db.Text
     techStack        String[]             @default([])
     maxTeamCount     Int                  @default(10)
     currentTeamCount Int                  @default(0)
@@ -21,6 +22,7 @@ model Project {
     tasksCompleted           Int                        @default(0)
     progress                 Float                      @default(0)
     tasks                    Task[]
+    taskboardRetroItems      TaskboardRetroItem[]
     links                    Link[]
     requiredRoles            ProjectRequiredRole[]
     // requirements    Json[]
