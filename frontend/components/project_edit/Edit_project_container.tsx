@@ -43,6 +43,7 @@ export const EditProjectContainer = ({
       name: projectData.name ?? "",
       description: projectData.description ?? "",
       markdownContent: projectData.markdownContent ?? "",
+      adrContent: projectData.adrContent ?? "",
       techStack: normalizeTechStack(projectData.techStack),
       area: resolveAreaValue(projectData.area, ""),
       githubUrl: projectData.githubUrl ?? "",
@@ -59,6 +60,9 @@ export const EditProjectContainer = ({
     if (values.description !== undefined) payload.description = values.description;
     if (values.markdownContent !== undefined) {
       payload.markdownContent = values.markdownContent;
+    }
+    if (values.adrContent !== undefined) {
+      payload.adrContent = values.adrContent;
     }
     if (values.techStack !== undefined) payload.techStack = values.techStack;
     if (values.area !== undefined) payload.area = values.area;

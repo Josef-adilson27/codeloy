@@ -4,12 +4,13 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import {
   FiArrowLeft,
   FiCheck,
+  FiCode,
   FiColumns,
   FiEdit3,
   FiEye,
@@ -17,9 +18,7 @@ import {
   FiImage,
   FiLoader,
   FiLock,
-  FiPlus,
   FiTrash2,
-  FiX,
 } from "react-icons/fi";
 import {
   useCreateArticle,
@@ -37,13 +36,14 @@ import {
   articleFormSchema,
   type ArticleFormValues,
 } from "@/schemas/article.schema";
+import { TECHNOLOGIES_WITH_ICONS } from "@/components/project_create/constants";
 import {
   ARTICLE_CATEGORIES,
-  ARTICLE_TAG_PRESETS,
   DEFAULT_ARTICLE_TEMPLATE,
   pluralizeRu,
 } from "./constants";
 import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
+import PrimarySearchSelect from "../ui/selects/PrimarySearchSelect";
 
 const ARTICLE_CATEGORY_OPTIONS = [
   { value: "", label: "Без категории" },
@@ -93,7 +93,6 @@ export const ArticleEditorPageContainer = ({
   const deleteArticle = useDeleteArticle();
 
   const [tags, setTags] = useState<string[]>([]);
-  const [tagInput, setTagInput] = useState("");
   const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -146,7 +145,6 @@ export const ArticleEditorPageContainer = ({
       isPublished: editingArticle.isPublished,
     });
     setTags(editingArticle.tags ?? []);
-    setTagInput("");
     setFailedPreviewUrl(null);
   }, [isEditMode, editingArticle, reset]);
 
@@ -220,35 +218,9 @@ export const ArticleEditorPageContainer = ({
     isValidHttpUrl(watchedCoverUrl) &&
     !previewError;
 
-  const toggleTag = (tag: string) => {
+  const handleTagsChange = (values?: string[]) => {
     if (isPending) return;
-    setTags((prev) =>
-      prev.includes(tag)
-        ? prev.filter((item) => item !== tag)
-        : prev.length < 10
-          ? [...prev, tag]
-          : prev,
-    );
-  };
-
-  const addCustomTag = () => {
-    if (isPending) return;
-    const trimmed = tagInput.trim();
-    if (!trimmed) return;
-    const exists = tags.some(
-      (item) => item.toLowerCase() === trimmed.toLowerCase(),
-    );
-    if (!exists && tags.length < 10) {
-      setTags((prev) => [...prev, trimmed]);
-    }
-    setTagInput("");
-  };
-
-  const handleTagInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      addCustomTag();
-    }
+    setTags((values ?? []).slice(0, 10));
   };
 
   const handleDelete = async () => {
@@ -681,7 +653,7 @@ export const ArticleEditorPageContainer = ({
             </div>
 
             {/* Tags */}
-            <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
+            <div className="space-y-2 pt-2 border-t border-white/[0.08]">
               <label className="block text-xs font-medium text-gray-300">
                 Теги{" "}
                 <span className="text-gray-500 font-normal tabular-nums">
@@ -689,70 +661,22 @@ export const ArticleEditorPageContainer = ({
                 </span>
               </label>
 
-              <div className="flex flex-wrap gap-1.5">
-                {ARTICLE_TAG_PRESETS.map((tag) => {
-                  const active = tags.includes(tag);
-                  return (
-                    <button
-                      key={tag}
-                      type="button"
-                      disabled={isPending || (!active && tags.length >= 10)}
-                      aria-pressed={active}
-                      onClick={() => toggleTag(tag)}
-                      className={`min-h-[32px] px-2.5 py-1 rounded-lg text-xs border transition whitespace-nowrap cursor-pointer disabled:opacity-50 ${
-                        active
-                          ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
-                          : "bg-white/[0.03] border-white/10 text-gray-400 hover:text-white"
-                      }`}
-                    >
-                      {tag}
-                    </button>
-                  );
-                })}
-
-                {tags
-                  .filter(
-                    (t) =>
-                      !(ARTICLE_TAG_PRESETS as readonly string[]).includes(t),
-                  )
-                  .map((custom) => (
-                    <button
-                      key={custom}
-                      type="button"
-                      disabled={isPending}
-                      aria-pressed="true"
-                      onClick={() => toggleTag(custom)}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg text-xs border bg-blue-500/20 border-blue-500/40 text-blue-300 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-50"
-                    >
-                      <span>{custom}</span>
-                      <FiX className="w-3 h-3" />
-                    </button>
-                  ))}
-              </div>
-
-              <div className="flex items-start gap-2">
-                <div className="flex-1 min-w-0">
-                  <PrimaryInput
-                    type="text"
-                    disabled={isPending || tags.length >= 10}
-                    value={tagInput}
-                    onChange={(e) => setTagInput(e.target.value)}
-                    onKeyDown={handleTagInputKeyDown}
-                    aria-label="Свой тег"
-                    placeholder="Свой тег (Enter)..."
-                    className="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/60 disabled:opacity-50 transition"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={addCustomTag}
-                  disabled={isPending || !tagInput.trim() || tags.length >= 10}
-                  aria-label="Добавить тег"
-                  className="min-w-[36px] min-h-[34px] px-2.5 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-gray-300 disabled:opacity-30 cursor-pointer flex items-center justify-center shrink-0"
-                >
-                  <FiPlus className="w-4 h-4" />
-                </button>
-              </div>
+              <PrimarySearchSelect
+                multiple
+                searchable
+                caseInsensitive
+                disabled={isPending}
+                selectedTechsSize={10}
+                labelIcon={<FiCode className="w-4 h-4" />}
+                options={TECHNOLOGIES_WITH_ICONS}
+                value={tags}
+                onChange={handleTagsChange}
+                placeholder="Выберите теги..."
+                allOptionLabel="Сбросить все"
+                searchPlaceholder="Найти тег..."
+                emptyText="Теги не найдены"
+                variant="form"
+              />
             </div>
 
             {/* Delete Section (Edit Mode) */}

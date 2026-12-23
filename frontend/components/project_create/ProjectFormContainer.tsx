@@ -10,6 +10,7 @@ import {
   FiArrowLeft,
   FiCheckCircle,
   FiCode,
+  FiFileText,
   FiLayers,
   FiSave,
   FiUsers,
@@ -40,6 +41,7 @@ export interface ProjectFormInitialValues {
   name: string;
   description: string;
   markdownContent: string;
+  adrContent: string;
   techStack: string;
   area: string;
   githubUrl: string;
@@ -60,6 +62,7 @@ const DEFAULT_VALUES: ProjectFormInitialValues = {
   name: "",
   description: "",
   markdownContent: "",
+  adrContent: "",
   techStack: "",
   area: PROJECT_AREA_OPTIONS[0].value,
   githubUrl: "",
@@ -200,6 +203,7 @@ export const ProjectFormContainer = ({
       name: data.name.trim(),
       description: data.description.trim(),
       markdownContent: (data.markdownContent ?? "").trim(),
+      adrContent: (data.adrContent ?? "").trim(),
       techStack: data.techStack.trim(),
       area: data.area.trim(),
       githubUrl: data.githubUrl.trim(),
@@ -465,6 +469,33 @@ export const ProjectFormContainer = ({
                 <span>{errors.requiredRoles.message}</span>
               </div>
             )}
+          </section>
+
+          {/* ADR (Architecture Decision Record) */}
+          <section className="card-primary p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-3.5">
+              <h2 className="text-base font-semibold text-white flex items-center gap-2">
+                <FiFileText className="w-4 h-4 text-blue-400" />
+                ADR (Architecture Decision Record)
+              </h2>
+              <span className="text-xs text-gray-500">необязательно</span>
+            </div>
+
+            <Controller
+              name="adrContent"
+              control={control}
+              render={({ field }) => (
+                <MarkdownEditor
+                  label="Архитектурные решения (Markdown)"
+                  required={false}
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  maxLength={50000}
+                  placeholder={`# ADR-001: Выбор архитектуры\n\n## Контекст\nОпишите задачу и ограничения...\n\n## Решение\nКакое решение принято и почему...\n\n## Последствия\nПлюсы, минусы и компромиссы...`}
+                  error={errors.adrContent?.message}
+                />
+              )}
+            />
           </section>
         </div>
 

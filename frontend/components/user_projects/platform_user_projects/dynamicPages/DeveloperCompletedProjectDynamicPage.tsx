@@ -13,8 +13,9 @@ import {
   FiTrendingUp,
   FiUsers,
 } from "react-icons/fi";
-import { DEVELOPER_USER_STATUS_META, getDeveloperAverageScore } from "../../utils";
-import { CompletedProjectHero, EmptyFeedbackNotice, MetricTile, ProjectSection, TextNoteBlock } from "../CompleteProjectShared";
+
+import { CompletedProjectHero, EmptyFeedbackNotice, MetricTile, ProjectSection, TextNoteBlock } from "../PlatformProjectShared";
+import { DEVELOPER_USER_STATUS_META, getDeveloperAverageScore } from "@/components/accounts/shared/utils";
 
 
 const ScoreBar = ({ label, value }: { label: string; value: number }) => {

@@ -36,7 +36,7 @@
     "components/accounts/overview/Example.jsx",
     "next-env.d.ts",
     ".next/types/**/*.ts"
-, "components/accounts/shared/userProjects"  ],
+, "components/accounts/shared/projects"  ],
   "exclude": [
     "node_modules"
   ],

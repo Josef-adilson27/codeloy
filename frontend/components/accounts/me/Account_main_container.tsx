@@ -8,6 +8,7 @@ import { useGetArticles } from "@/api/articles/articles.hooks";
 import { useGetIdeas } from "@/api/ideas/ideas.hooks";
 import { useGetUserPhotos } from "@/api/photos/photos.hooks";
 
+
 import { useGetCurrentUserExperienceList } from "@/api/user/user.hooks";
 import { useGetUserVideos } from "@/api/youTube/youTube.hooks";
 import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
@@ -24,8 +25,11 @@ import { AccountEducationSection } from "./AccountEducationSection";
 import { AccountExperiencesSection } from "./AccountExperiencesSection";
 import { AccountPhotosSection } from "./AccountPhotosSection";
 import { AccountSidebar } from "./AccountSidebar";
-import { ProfileProjectsSection } from "../shared/userProjects/ProfileProjectsSection";
+import { PlatformProjectsList } from "../shared/projects/platform_user_projects/PlatformProjectsSection";
+
 import { ProfileTechStackCard } from "../shared/sidebar/ProfileTechStackCard";
+import { useGetUserPersonalProjects } from "@/api/personalProjects/personal-projects.hooks";
+import { PersonalProjectsSection } from "@/components/accounts/shared/projects/personal_user_projects/PersonalProjectsSection";
 
 type AccountTabId =
   | "main"
@@ -53,12 +57,18 @@ export function AccountMainContainer() {
     { authorId: user.id, limit: 1 },
     { enabled: Boolean(user?.id) },
   );
+  const { data: personalProjectsData = [] } = useGetUserPersonalProjects(
+    user.id,
+    { enabled: Boolean(user?.id) },
+  );
 
   if (!isUserFetched) {
     return <SkeletonFactory type="account.user" />;
   }
 
-  const totalProjectsCount = Array.isArray(projects) ? projects.length : 0;
+  const totalProjectsCount =
+    (Array.isArray(projects) ? projects.length : 0) +
+    personalProjectsData.length;
   const articlesCount =
     userArticlesData?.total ?? user.articles?.length ?? user.articlesCount ?? 0;
   const ideasCount = userIdeasData?.total ?? user.ideaProjects?.length ?? 0;
@@ -122,7 +132,12 @@ export function AccountMainContainer() {
     <>
       {activeTab === "main" && <AccountAboutSection />}
       {activeTab === "experience" && <AccountExperiencesSection />}
-      {activeTab === "projects" && <ProfileProjectsSection />}
+      {activeTab === "projects" && (
+        <div className="space-y-6">
+          <PlatformProjectsList />
+          <PersonalProjectsSection />
+        </div>
+      )}
       {activeTab === "articles" && <ArticlesSection />}
       {activeTab === "photos" && <AccountPhotosSection />}
       {activeTab === "education" && <AccountEducationSection />}

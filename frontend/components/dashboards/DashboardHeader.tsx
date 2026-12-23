@@ -15,30 +15,42 @@ import { safeHttpHref } from "../accounts/shared/utils";
 
 import { PageTechStackList } from "../ui/techStackLists/PageTechStackList";
 import { MarkdownContent } from "../articles/MarkdownContent";
+
 import { ActionButtons } from "./ActionButtons";
+import { seedBreadcrumbsOrigin } from "../ui/Breadcrumbs";
 
 export const DashboardHeader = ({ project }: { project: Project | null }) => {
-  const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
-  const descriptionPanelId = useId();
-
   if (!project) {
     return null;
   }
   const statusLabel = project.status.toLowerCase();
-  const trimmedDescription = project.description?.trim() ?? "";
-  const trimmedMarkdown = project.markdownContent?.trim() ?? "";
-  const hasSeparateMarkdown =
-    Boolean(trimmedMarkdown) && trimmedMarkdown !== trimmedDescription;
-  const displayMarkdown = trimmedMarkdown || trimmedDescription;
+
   const liveHref = safeHttpHref(project.liveUrl);
+
+  const handleOpenProjectPage = () => {
+    seedBreadcrumbsOrigin({
+      key: "/profile/dashboard",
+      href: "/profile",
+      label: "Дашборд",
+      isLink: true,
+    });
+  };
 
   return (
     <div className="flex-1 min-w-0 space-y-3.5  card-primary">
       <div className="flex justify-between">
         <div className="flex  gap-3">
-          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white break-words min-w-0">
-            {project.name}
-          </h1>
+          <Link
+            href={`/profile/search/project/${project.id}`}
+            onClick={handleOpenProjectPage}
+            className="inline-flex items-center gap-2 group min-w-0"
+            title="Открыть страницу проекта"
+          >
+            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white group-hover:text-blue-400 transition-colors break-words min-w-0">
+              {project.name}
+            </h1>
+            <FiExternalLink className="w-4 h-4 md:w-5 md:h-5 text-gray-500 group-hover:text-blue-400 transition-colors shrink-0" />
+          </Link>
 
           <div className="flex flex-wrap items-center gap-2 lg:shrink-0 pt-1">
             <div

@@ -12,6 +12,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   user: "Пользователь",
   project: "Проект",
   projects: "Проекты",
+  personal_projects: "Личные проекты",
   completed_project: "Завершённый проект",
   completed_projects: "Завершённые проекты",
   create_project: "Создать проект",
@@ -24,6 +25,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   edit: "Редактировать",
   articles: "Статьи",
   chat: "Чат",
+  teams: "Команды",
   ideas: "Идеи",
   join_requests: "Заявки на вступление",
   marks: "Оценки",
@@ -59,8 +61,10 @@ const DYNAMIC_SEGMENTS = new Set([
  */
 const HUB_ROUTES = new Set([
   "/profile/account",
+  "/profile/dashboard",
   "/profile/search",
   "/profile/chat",
+  "/profile/teams",
   "/profile/ratings",
   "/profile/polygon",
   "/profile/votes",
@@ -220,6 +224,13 @@ const saveStoredTrail = (store: TrailStore) => {
   }
 };
 
+export const seedBreadcrumbsOrigin = (entry: TrailEntry) => {
+  saveStoredTrail({
+    keys: new Set([entry.key]),
+    entries: { [entry.key]: entry },
+  });
+};
+
 const buildStructuralCrumbs = ({
   pathname,
   homeUrl,
@@ -330,7 +341,9 @@ const buildStructuralCrumbs = ({
     if (
       (prevSegment === "articles" ||
         prevSegment === "ideas" ||
-        prevSegment === "votes") &&
+        prevSegment === "votes" ||
+        prevSegment === "teams" ||
+        prevSegment === "personal_projects") &&
       !isKnownStaticSegment(segment)
     ) {
       const defaultLabel =
@@ -338,7 +351,11 @@ const buildStructuralCrumbs = ({
           ? "Статья"
           : prevSegment === "ideas"
             ? "Идея"
-            : "Заявка";
+            : prevSegment === "teams"
+              ? "Команда"
+              : prevSegment === "personal_projects"
+                ? "Проект"
+                : "Заявка";
       breadcrumbs.push({
         path: segmentPath,
         label: labels[segmentPath] || defaultLabel,

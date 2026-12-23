@@ -4,6 +4,7 @@ model Project {
     name             String
     description      String               @db.Text
     markdownContent  String               @default("") @db.Text
+    adrContent       String               @default("") @db.Text
     techStack        String[]             @default([])
     maxTeamCount     Int                  @default(10)
     currentTeamCount Int                  @default(0)

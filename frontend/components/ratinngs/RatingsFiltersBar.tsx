@@ -1,13 +1,11 @@
 "use client";
-import { FiArrowDown, FiArrowUp, FiCheckCircle } from "react-icons/fi";
-import { SEARCH_TECH_FILTERS } from "@/constants/technologies";
+import { FiArrowDown, FiArrowUp, FiCode } from "react-icons/fi";
+import { TECHNOLOGIES_WITH_ICONS } from "@/components/project_create/constants";
 import {
-  DEVELOPER_ROLE_FILTERS,
   EXPERIENCE_FILTER_OPTIONS,
   LEVEL_FILTER_OPTIONS,
   SORT_OPTIONS,
   type DeveloperLevelFilter,
-  type DeveloperSpecialtyRole,
   type RatingsMinExperience,
   type RatingsSortBy,
   type RatingsSortOrder,
@@ -16,6 +14,7 @@ import {
 import { FiltersLayout } from "../common/layouts/FiltersLayout";
 
 import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
+import PrimarySearchSelect from "../ui/selects/PrimarySearchSelect";
 
 interface RatingsFiltersBarProps {
   activeTab: RatingsTabRole;
@@ -39,8 +38,6 @@ interface RatingsFiltersBarProps {
   totalItems?: number;
 }
 
-const RATINGS_TECH_PRESETS = SEARCH_TECH_FILTERS.slice(0, 12);
-
 export const RatingsFiltersBar = ({
   activeTab,
   searchQuery,
@@ -59,6 +56,23 @@ export const RatingsFiltersBar = ({
   onResetFilters,
   totalItems = 0,
 }: RatingsFiltersBarProps) => {
+  const handleTechChange = (next?: string[]) => {
+    const nextList = next ?? [];
+    const nextKeys = new Set(nextList.map((v) => v.trim().toLowerCase()));
+    const prevKeys = new Set(selectedTechs.map((v) => v.trim().toLowerCase()));
+
+    for (const item of selectedTechs) {
+      if (!nextKeys.has(item.trim().toLowerCase())) {
+        onToggleTech(item);
+      }
+    }
+    for (const item of nextList) {
+      if (!prevKeys.has(item.trim().toLowerCase())) {
+        onToggleTech(item);
+      }
+    }
+  };
+
   return (
     <FiltersLayout
       searchInput={searchQuery}
@@ -107,37 +121,33 @@ export const RatingsFiltersBar = ({
               className="flex-1 min-w-[135px]"
             />
           )}
-          <button
-            type="button"
-            onClick={onSortOrderToggle}
-            aria-label={
-              sortOrder === "desc"
-                ? "Сначала выше (по убыванию)"
-                : "Сначала ниже (по возрастанию)"
-            }
-            title={
-              sortOrder === "desc"
-                ? "По убыванию (нажмите для изменения)"
-                : "По возрастанию (нажмите для изменения)"
-            }
-            className="h-[42px] w-[42px] shrink-0 flex items-center justify-center rounded-xl border border-gray-700 bg-gray-900/60 text-gray-300 hover:text-white hover:bg-gray-800/60 hover:border-gray-600 transition cursor-pointer"
-          >
-            {sortOrder === "desc" ? (
-              <FiArrowDown className="w-4 h-4 text-blue-400" />
-            ) : (
-              <FiArrowUp className="w-4 h-4 text-blue-400" />
-            )}
-          </button>
+
+          <PrimarySearchSelect
+            multiple
+            searchable
+            caseInsensitive
+            labelIcon={<FiCode className="w-4 h-4" />}
+            options={TECHNOLOGIES_WITH_ICONS}
+            value={selectedTechs}
+            onChange={handleTechChange}
+            placeholder="Все технологии"
+            allOptionLabel="Все технологии"
+            searchPlaceholder="Найти технологию..."
+            emptyText="Технологии не найдены"
+            className="flex-1 min-w-[160px]"
+          />
+
+   
         </>
       }
       toggles={<></>}
-      chipsLabel="Стек:"
-      presetChips={RATINGS_TECH_PRESETS}
-      selectedChips={selectedTechs}
-      onToggleChip={onToggleTech}
-      onAddCustomChip={onToggleTech}
-      chipInputPlaceholder="Добавить технологию..."
-      chipAddAriaLabel="Добавить фильтр по технологии"
+      chipsLabel=""
+      presetChips={[]}
+      selectedChips={[]}
+      onToggleChip={() => {}}
+      onAddCustomChip={() => {}}
+      chipInputPlaceholder=""
+      chipAddAriaLabel=""
       hasActiveFilters={hasActiveFilters}
       totalItems={totalItems}
       onClearFilters={onResetFilters}

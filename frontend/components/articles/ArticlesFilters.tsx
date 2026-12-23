@@ -1,21 +1,12 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
-import {
-  FiArrowDown,
-  FiArrowUp,
-  FiFileText,
-  FiLoader,
-  FiPlus,
-  FiSearch,
-  FiUser,
-  FiX,
-} from "react-icons/fi";
+import { FiCode, FiFileText, FiUser } from "react-icons/fi";
 import type { ArticleSortField, ArticleSortOrder } from "@/api/articles/types";
+import { TECHNOLOGIES_WITH_ICONS } from "@/components/project_create/constants";
 
-import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
-import { ARTICLE_CATEGORIES, ARTICLE_TAG_PRESETS } from "./constants";
+import { ARTICLE_CATEGORIES } from "./constants";
 import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
+import PrimarySearchSelect from "../ui/selects/PrimarySearchSelect";
 
 import { FilterToggleButton } from "../common/layouts/FilterToggleButton";
 import { FiltersLayout } from "../common/layouts/FiltersLayout";
@@ -70,7 +61,6 @@ export const ArticlesFilters = ({
   onSortByChange,
   tags,
   onToggleTag,
-  onAddCustomTag,
   onlyMine,
   onToggleOnlyMine,
   onlyDrafts,
@@ -78,62 +68,95 @@ export const ArticlesFilters = ({
   hasActiveFilters,
   totalItems,
   onClearFilters,
-}: ArticlesFiltersProps) => (
-  <FiltersLayout
-    searchInput={searchInput}
-    onSearchChange={onSearchChange}
-    searchPlaceholder="Поиск по заголовку, анонсу или тексту статьи..."
-    searchAriaLabel="Поиск по статьям"
-    selects={
-      <>
-        <PrimaryComboBox
-          label=""
-          data={ARTICLE_CATEGORY_OPTIONS}
-          value={{ category }}
-          onChange={(patch) => onCategoryChange(patch.category ?? "")}
-          fieldName="category"
-          placeholder="Все категории"
-          className="flex-1"
-        />
-        <PrimaryComboBox
-          label=""
-          data={ARTICLE_SORT_OPTIONS}
-          value={{ sortBy }}
-          onChange={(patch) => {
-            if (patch.sortBy) onSortByChange(patch.sortBy);
-          }}
-          fieldName="sortBy"
-          placeholder="Сортировка"
-          className="flex-1"
-        />
-      </>
+}: ArticlesFiltersProps) => {
+  const handleTagsChange = (next?: string[]) => {
+    const nextList = next ?? [];
+    const nextKeys = new Set(nextList.map((v) => v.trim().toLowerCase()));
+    const prevKeys = new Set(tags.map((v) => v.trim().toLowerCase()));
+
+    for (const item of tags) {
+      if (!nextKeys.has(item.trim().toLowerCase())) {
+        onToggleTag(item);
+      }
     }
-    toggles={
-      <>
-        <FilterToggleButton
-          active={onlyMine}
-          onClick={onToggleOnlyMine}
-          icon={<FiUser className="w-3.5 h-3.5" />}
-          label="Мои статьи"
-        />
-        <FilterToggleButton
-          active={onlyDrafts}
-          onClick={onToggleOnlyDrafts}
-          icon={<FiFileText className="w-3.5 h-3.5" />}
-          label="Черновики"
-          variant="amber"
-        />
-      </>
+    for (const item of nextList) {
+      if (!prevKeys.has(item.trim().toLowerCase())) {
+        onToggleTag(item);
+      }
     }
-    chipsLabel="Теги:"
-    presetChips={ARTICLE_TAG_PRESETS}
-    selectedChips={tags}
-    onToggleChip={onToggleTag}
-    onAddCustomChip={onAddCustomTag}
-    chipInputPlaceholder="Фильтр по тегу..."
-    chipAddAriaLabel="Добавить фильтр по тегу"
-    hasActiveFilters={hasActiveFilters}
-    totalItems={totalItems}
-    onClearFilters={onClearFilters}
-  />
-);
+  };
+
+  return (
+    <FiltersLayout
+      searchInput={searchInput}
+      onSearchChange={onSearchChange}
+      searchPlaceholder="Поиск по заголовку, анонсу или тексту статьи..."
+      searchAriaLabel="Поиск по статьям"
+      selects={
+        <>
+          <PrimaryComboBox
+            label=""
+            data={ARTICLE_CATEGORY_OPTIONS}
+            value={{ category }}
+            onChange={(patch) => onCategoryChange(patch.category ?? "")}
+            fieldName="category"
+            placeholder="Все категории"
+            className="flex-1 min-w-[140px]"
+          />
+          <PrimaryComboBox
+            label=""
+            data={ARTICLE_SORT_OPTIONS}
+            value={{ sortBy }}
+            onChange={(patch) => {
+              if (patch.sortBy) onSortByChange(patch.sortBy);
+            }}
+            fieldName="sortBy"
+            placeholder="Сортировка"
+            className="flex-1 min-w-[140px]"
+          />
+          <PrimarySearchSelect
+            multiple
+            searchable
+            caseInsensitive
+            labelIcon={<FiCode className="w-4 h-4" />}
+            options={TECHNOLOGIES_WITH_ICONS}
+            value={tags}
+            onChange={handleTagsChange}
+            placeholder="Все теги"
+            allOptionLabel="Все теги"
+            searchPlaceholder="Найти тег..."
+            emptyText="Теги не найдены"
+            className="flex-1 min-w-[160px]"
+          />
+        </>
+      }
+      toggles={
+        <>
+          <FilterToggleButton
+            active={onlyMine}
+            onClick={onToggleOnlyMine}
+            icon={<FiUser className="w-3.5 h-3.5" />}
+            label="Мои статьи"
+          />
+          <FilterToggleButton
+            active={onlyDrafts}
+            onClick={onToggleOnlyDrafts}
+            icon={<FiFileText className="w-3.5 h-3.5" />}
+            label="Черновики"
+            variant="amber"
+          />
+        </>
+      }
+      chipsLabel=""
+      presetChips={[]}
+      selectedChips={[]}
+      onToggleChip={() => {}}
+      onAddCustomChip={() => {}}
+      chipInputPlaceholder=""
+      chipAddAriaLabel=""
+      hasActiveFilters={hasActiveFilters}
+      totalItems={totalItems}
+      onClearFilters={onClearFilters}
+    />
+  );
+};

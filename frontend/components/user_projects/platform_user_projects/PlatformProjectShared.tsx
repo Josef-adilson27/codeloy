@@ -13,9 +13,9 @@ import {
   FiStar,
   FiUsers,
 } from "react-icons/fi";
-import { formatRuDate, safeHttpHref, STATUS_META } from "../utils";
 import { PageTechStackList } from "@/components/ui/techStackLists/PageTechStackList";
 import { UserAvatar } from "@/components/ui/UserAvatar";
+import { formatRuDate, safeHttpHref, STATUS_META } from "@/components/accounts/shared/utils";
 
 interface StatusTag {
   label: string;

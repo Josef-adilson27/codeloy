@@ -74,15 +74,7 @@ export const ProjectHeader = ({
 
 
         <div className="flex flex-wrap items-center gap-2">
-          {isParticipant && (
-            <Link
-              href="/profile/chat"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-200 bg-gray-900/70 border border-gray-800 hover:border-gray-700 hover:text-white transition-colors whitespace-nowrap"
-            >
-              <FiMessageSquare className="w-4 h-4 text-gray-400" />
-              <span>Чат проекта</span>
-            </Link>
-          )}
+
           {isTeamlead && (
             <Link
               href={`/profile/edit_project/${project.id}`}

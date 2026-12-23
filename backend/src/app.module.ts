@@ -30,7 +30,7 @@ import { IdeasModule } from './modules/ideas/ideas.module';
 import { ArticlesModule } from './modules/article/article.module';
 import { CommandChatModule } from './modules/command-chat/command-chat.module';
 import { TeamsModule } from './modules/team/team.module';
-
+import { PersonalProjectsModule } from './modules/personal-project/personal-project.module';
 
 
 const envFilePath = `.env.${process.env.NODE_ENV || 'development'}`;
@@ -88,6 +88,7 @@ const envFilePath = `.env.${process.env.NODE_ENV || 'development'}`;
     ArticlesModule,
     CommandChatModule,
     TeamsModule,
+    PersonalProjectsModule,
   ],
   controllers: [],
   providers: [],

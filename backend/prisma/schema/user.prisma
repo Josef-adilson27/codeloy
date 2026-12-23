@@ -78,6 +78,9 @@ model User {
   ideaProjects        IdeaProject[]        @relation("UserIdeaProjects")
   ideaProjectRatings  IdeaProjectRating[]  @relation("UserIdeaProjectRatings")
   ideaProjectComments IdeaProjectComment[] @relation("UserIdeaProjectComments")
+  
+  // Личные проекты
+  personalProjects    PersonalProject[]    @relation("UserPersonalProjects")
 
   // Статьи
   articles            Article[]            @relation("UserArticles")

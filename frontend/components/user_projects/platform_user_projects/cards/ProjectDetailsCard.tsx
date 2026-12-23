@@ -12,13 +12,12 @@ import {
   FiStar,
   FiList,
 } from "react-icons/fi";
-import { formatRuDate, safeHttpHref, STATUS_META } from "../../utils";
+
 import { Project } from "@/api/project/types";
-import {
-  ProfileEntityCard,
-  ProfileEntityCardField,
-} from "../../layout/ProfileEntityCard";
+
 import CardTechStackList from "@/components/ui/techStackLists/CardTechStackList";
+import { formatRuDate, safeHttpHref, STATUS_META } from "@/components/accounts/shared/utils";
+import { ProfileEntityCard, ProfileEntityCardField } from "@/components/accounts/shared/layout/ProfileEntityCard";
 
 const getStatusBadge = (status?: string | null) => ({
   label: STATUS_META[status ?? ""]?.label ?? status ?? "Неизвестно",
@@ -38,25 +37,25 @@ export const ProjectDetailsCard = ({ project }: ProjectDetailsCardProps) => {
   const isCompleted = project.status === "COMPLETED";
   const statusBadge = getStatusBadge(project.status);
 
-  // 👇 Технологии
+  //  Технологии
   const techStack = project.techStack ?? [];
 
-  // 👇 Ссылки
+  //  Ссылки
   const githubHref = safeHttpHref(project.githubUrl);
   const liveHref = safeHttpHref(project.liveUrl);
 
-  // 👇 Даты
+  //  Даты
   const startDate = formatRuDate(project.startedAt ?? project.createdAt);
   const completedDate = formatRuDate(project.completedAt);
 
-  // 👇 Участники
+  // Участники
   const teamSize =
     project.currentTeamCount ??
     project.participants?.length ??
     project.teamSize ??
     0;
 
-  // 👇 Meta-строка (период + статус)
+  //  Meta-строка (период + статус)
   const metaItems = [
     startDate && (
       <span key="start" className="inline-flex items-center gap-1">
@@ -75,9 +74,10 @@ export const ProjectDetailsCard = ({ project }: ProjectDetailsCardProps) => {
     ),
   ];
   const detailHref = project.id
-    ? `account/completed_project/${project.id}`
+    ? `platform_projects/${project.id}`
     : null;
-  // 👇 Ссылки в headerAction
+    
+  //  Ссылки в headerAction
   const headerAction =
     githubHref || liveHref ? (
       <div className="flex items-center gap-1.5">

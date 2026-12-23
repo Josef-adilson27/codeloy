@@ -3,25 +3,23 @@ import {
   DeveloperProjectsDetails,
   TeamleadProjectsDetails,
 } from "@/api/auth/types";
-import {
-  useGetDetailedProjectById,
-  useGetProjectById,
-} from "@/api/project/project.hooks";
-import { useGetUserById } from "@/api/user/user.hooks";
-import { DeveloperCompletedProjectDynamicPage } from "@/components/accounts/shared/userProjects/DeveloperCompletedProjectDynamicPage";
-import { TeamleadCompletedProjectDynamicPage } from "@/components/accounts/shared/userProjects/TeamleadCompletedProjectDynamicPage";
-import { ProjectDetailSkeleton } from "@/components/skeletons/ProjectDetailSkeleton";
-
+import { useGetDetailedProjectById } from "@/api/project/project.hooks";
+import SkeletonFactory from "@/components/skeletons/SkeletonFactory";
+import { DeveloperCompletedProjectDynamicPage } from "@/components/user_projects/platform_user_projects/dynamicPages/DeveloperCompletedProjectDynamicPage";
+import { TeamleadCompletedProjectDynamicPage } from "@/components/user_projects/platform_user_projects/dynamicPages/TeamleadCompletedProjectDynamicPage";
+import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { useParams } from "next/navigation";
 
 const Page = () => {
+  
+  const { user, isFetched } = useAppUserData();
   const params = useParams();
-  const id = params?.id as string;
+  const projectId = params?.id as string;
 
-  const { data: project, isLoading, isFetched } = useGetDetailedProjectById(id);
+  const { data: project, isLoading } = useGetDetailedProjectById(projectId);
 
   if (!isFetched || isLoading) {
-    return <ProjectDetailSkeleton />;
+    return <SkeletonFactory type="project.page" />;
   }
 
   if (!project) {
@@ -32,7 +30,7 @@ const Page = () => {
     );
   }
 
-  if (project.type === "DEVELOPER") {
+  if (user.role === "DEVELOPER") {
     return (
       <DeveloperCompletedProjectDynamicPage
         developerProjectsDetails={project.details as DeveloperProjectsDetails}
@@ -41,7 +39,7 @@ const Page = () => {
     );
   }
 
-  if (project.type === "TEAMLEAD") {
+  if (user.role === "TEAMLEAD") {
     return (
       <TeamleadCompletedProjectDynamicPage
         data={project.details as TeamleadProjectsDetails}

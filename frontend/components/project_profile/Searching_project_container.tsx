@@ -6,6 +6,7 @@ import { ProjectDescription } from "./Description";
 import { TeamSection } from "./teamSection/TeamSection";
 import { ProjectRolesView } from "./requiredRoles/RequiredRolesList";
 import { ProjectStats } from "./ProjectStats";
+import { ProjectAdrSection } from "./ProjectAdrSection";
 
 interface SearchingProjectContainerProps {
   project: Project;
@@ -74,6 +75,8 @@ export const SearchingProjectContainer = ({
       />
 
       <TeamSection participants={resolvedParticipants} />
+
+      <ProjectAdrSection adrContent={project.adrContent} />
     </div>
   );
 };

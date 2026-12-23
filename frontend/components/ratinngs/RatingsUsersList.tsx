@@ -8,7 +8,7 @@ import { usePagination } from "@/hooks/usePagination";
 import { ErrorDisplay } from "../common/ErrorDisplay";
 import UsersRatingPageSkeleton from "../skeletons/UsersRatingPageSkeleton";
 import { Pagination } from "../ui/Pagination";
-import UserProfileLink from "../ui/UserProfileLink";
+
 import { RatingPodiumCard } from "../search/lists/RatingPodiumCard";
 import { UserCard } from "../search/lists/UserCard";
 import { RatingsFiltersBar } from "./RatingsFiltersBar";
@@ -20,6 +20,7 @@ import {
   type RatingsSortOrder,
   type RatingsTabRole,
 } from "./types";
+import Link from "next/link";
 
 interface RatingsUsersListProps {
   activeTab: RatingsTabRole;
@@ -283,13 +284,13 @@ export const RatingsUsersList = ({ activeTab }: RatingsUsersListProps) => {
             {showPodium && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {podiumUsers.map((user, idx) => (
-                  <UserProfileLink key={user.id} userId={user.id}>
+                  <Link key={user.id} href={`/profile/search/user/${user.id}`}>
                     <RatingPodiumCard
                       user={user}
                       rank={user.rank ?? idx + 1}
                       sortBy={sortBy}
                     />
-                  </UserProfileLink>
+                  </Link>
                 ))}
               </div>
             )}
@@ -297,9 +298,9 @@ export const RatingsUsersList = ({ activeTab }: RatingsUsersListProps) => {
             {listUsers.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {listUsers.map((user) => (
-                  <UserProfileLink key={user.id} userId={user.id}>
+                  <Link key={user.id} href={`/profile/search/user/${user.id}`}>
                     <UserCard user={user} rank={user.rank ?? undefined} />
-                  </UserProfileLink>
+                  </Link>
                 ))}
               </div>
             )}

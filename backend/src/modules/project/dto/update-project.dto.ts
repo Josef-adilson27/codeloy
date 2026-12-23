@@ -40,6 +40,14 @@ export class UpdateProjectDto {
   })
   markdownContent?: string;
 
+  @trimString()
+  @IsOptional()
+  @IsString({ message: 'ADR должен быть строкой' })
+  @MaxLength(50000, {
+    message: 'ADR не должен превышать 50 000 символов',
+  })
+  adrContent?: string;
+
   @StringToArrayWithCapitalize()
   @IsOptional()
   @IsArray({ message: 'Технологии должны быть массивом' })

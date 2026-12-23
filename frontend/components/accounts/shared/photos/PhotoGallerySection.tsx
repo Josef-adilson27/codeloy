@@ -8,6 +8,7 @@ import { ProfileErrorState } from "../layout/ProfileErrorState";
 import { ProfileSection } from "../layout/ProfileSection";
 import { SharedPhotoGrid } from "./SharedPhotoGrid";
 import { SelectedPhotoModal } from "./selectedPhotoModal/SelectedPhotoModal";
+import Image from "next/image";
 
 interface PhotoGallerySectionProps {
   photos: PhotoResponse[];
@@ -60,7 +61,7 @@ export const PhotoGallerySection = ({
         ) : (
           <div
             ref={scrollContainerRef}
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-h-[600px] overflow-y-auto p-0.5 custom-scroll"
+            className="grid grid-cols-2 sm:grid-cols-1 lg:grid-cols-7 gap-3 overflow-y-auto p-0.5 custom-scroll"
           >
             {uploadSlot}
             {photos.map((photo) => (

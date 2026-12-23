@@ -53,7 +53,10 @@ export const projectKeys = {
   personalAll: () => ["personal_projects"] as const,
   personalByUser: (userId: string) =>
     [...projectKeys.personalAll(), "user", userId] as const,
+  personalDetail: (id: string) =>
+    [...projectKeys.personalAll(), "detail", id] as const,
 };
+
 
 export const projectChatKeys = {
   all: () => ["chats"] as const,

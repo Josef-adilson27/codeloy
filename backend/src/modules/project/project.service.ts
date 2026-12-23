@@ -51,6 +51,7 @@ export class ProjectService {
           name: data.name,
           description: data.description,
           markdownContent: data.markdownContent ?? '',
+          adrContent: data.adrContent ?? '',
           techStack: data.techStack,
           status: 'ACTIVE',
           teamleadId: userId,
@@ -133,6 +134,9 @@ export class ProjectService {
       }
       if (data.markdownContent !== undefined) {
         updateData.markdownContent = data.markdownContent;
+      }
+      if (data.adrContent !== undefined) {
+        updateData.adrContent = data.adrContent;
       }
       if (data.techStack !== undefined) {
         updateData.techStack = data.techStack;

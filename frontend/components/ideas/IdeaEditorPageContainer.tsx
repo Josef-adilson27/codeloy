@@ -2,18 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import {
   FiArrowLeft,
   FiCheck,
+  FiCode,
   FiExternalLink,
   FiGithub,
   FiLoader,
-  FiPlus,
   FiTrash2,
-  FiX,
 } from "react-icons/fi";
 import {
   useCreateIdea,
@@ -28,9 +27,11 @@ import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
 import { PrimaryTextarea } from "@/components/ui/inputs/PrimaryTextarea";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 
-import { IDEA_CATEGORIES, IDEA_TECH_PRESETS, pluralizeRu } from "./constants";
+import { TECHNOLOGIES_WITH_ICONS } from "@/components/project_create/constants";
+import { IDEA_CATEGORIES, pluralizeRu } from "./constants";
 import { ideaFormSchema, IdeaFormValues } from "@/schemas/ideaFormSchema";
 import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
+import PrimarySearchSelect from "../ui/selects/PrimarySearchSelect";
 import { MarkdownEditor } from "../project_create/MarkdownEditor";
 
 const IDEA_CATEGORY_OPTIONS = [
@@ -74,7 +75,6 @@ export const IdeaEditorPageContainer = ({
   const deleteIdea = useDeleteIdea();
 
   const [techStack, setTechStack] = useState<string[]>([]);
-  const [techInput, setTechInput] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -122,7 +122,6 @@ export const IdeaEditorPageContainer = ({
       liveUrl: editingIdea.liveUrl ?? "",
     });
     setTechStack(editingIdea.techStack ?? []);
-    setTechInput("");
   }, [isEditMode, editingIdea, reset]);
 
   if (isEditMode && (isIdeaLoading || !isUserFetched)) {
@@ -186,35 +185,9 @@ export const IdeaEditorPageContainer = ({
       ? `/profile/ideas/${editingIdea.id}`
       : "/profile/ideas";
 
-  const toggleTech = (tech: string) => {
+  const handleTechStackChange = (values?: string[]) => {
     if (isPending) return;
-    setTechStack((prev) =>
-      prev.includes(tech)
-        ? prev.filter((item) => item !== tech)
-        : prev.length < 15
-          ? [...prev, tech]
-          : prev,
-    );
-  };
-
-  const addCustomTech = () => {
-    if (isPending) return;
-    const trimmed = techInput.trim();
-    if (!trimmed) return;
-    const exists = techStack.some(
-      (item) => item.toLowerCase() === trimmed.toLowerCase(),
-    );
-    if (!exists && techStack.length < 15) {
-      setTechStack((prev) => [...prev, trimmed]);
-    }
-    setTechInput("");
-  };
-
-  const handleTechInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      addCustomTech();
-    }
+    setTechStack((values ?? []).slice(0, 15));
   };
 
   const handleDelete = async () => {
@@ -583,7 +556,7 @@ export const IdeaEditorPageContainer = ({
             </div>
 
             {/* Tech Stack */}
-            <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
+            <div className="space-y-2 pt-2 border-t border-white/[0.08]">
               <label className="block text-xs font-medium text-gray-300">
                 Стек технологий{" "}
                 <span className="text-gray-500 font-normal tabular-nums">
@@ -591,72 +564,22 @@ export const IdeaEditorPageContainer = ({
                 </span>
               </label>
 
-              <div className="flex flex-wrap gap-1.5">
-                {IDEA_TECH_PRESETS.map((tech) => {
-                  const active = techStack.includes(tech);
-                  return (
-                    <button
-                      key={tech}
-                      type="button"
-                      disabled={isPending || (!active && techStack.length >= 15)}
-                      aria-pressed={active}
-                      onClick={() => toggleTech(tech)}
-                      className={`min-h-[32px] px-2.5 py-1 rounded-lg text-xs border transition whitespace-nowrap cursor-pointer disabled:opacity-50 ${
-                        active
-                          ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
-                          : "bg-white/[0.03] border-white/10 text-gray-400 hover:text-white"
-                      }`}
-                    >
-                      {tech}
-                    </button>
-                  );
-                })}
-
-                {techStack
-                  .filter(
-                    (t) =>
-                      !(IDEA_TECH_PRESETS as readonly string[]).includes(t),
-                  )
-                  .map((custom) => (
-                    <button
-                      key={custom}
-                      type="button"
-                      disabled={isPending}
-                      aria-pressed="true"
-                      onClick={() => toggleTech(custom)}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg text-xs border bg-blue-500/20 border-blue-500/40 text-blue-300 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-50"
-                    >
-                      <span>{custom}</span>
-                      <FiX className="w-3 h-3" />
-                    </button>
-                  ))}
-              </div>
-
-              <div className="flex items-start gap-2">
-                <div className="flex-1 min-w-0">
-                  <PrimaryInput
-                    type="text"
-                    disabled={isPending || techStack.length >= 15}
-                    value={techInput}
-                    onChange={(e) => setTechInput(e.target.value)}
-                    onKeyDown={handleTechInputKeyDown}
-                    aria-label="Своя технология"
-                    placeholder="Своя технология (Enter)..."
-                    className="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/60 disabled:opacity-50 transition"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={addCustomTech}
-                  disabled={
-                    isPending || !techInput.trim() || techStack.length >= 15
-                  }
-                  aria-label="Добавить технологию"
-                  className="min-w-[36px] min-h-[34px] px-2.5 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-gray-300 disabled:opacity-30 cursor-pointer flex items-center justify-center shrink-0"
-                >
-                  <FiPlus className="w-4 h-4" />
-                </button>
-              </div>
+              <PrimarySearchSelect
+                multiple
+                searchable
+                caseInsensitive
+                disabled={isPending}
+                selectedTechsSize={10}
+                labelIcon={<FiCode className="w-4 h-4" />}
+                options={TECHNOLOGIES_WITH_ICONS}
+                value={techStack}
+                onChange={handleTechStackChange}
+                placeholder="Выберите технологии..."
+                allOptionLabel="Сбросить все"
+                searchPlaceholder="Поиск технологии..."
+                emptyText="Технология не найдена"
+                variant="form"
+              />
             </div>
 
             {/* Delete Section (Edit Mode) */}

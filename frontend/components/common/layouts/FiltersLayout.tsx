@@ -46,7 +46,7 @@ export const FiltersLayout = ({
   return (
     <div className="bg-[var(--card-primary)] border border-[var(--border-card)] rounded-2xl p-4 space-y-3">
       {/* Row 1: Search & Selects */}
-      <div className="flex flex-col lg:flex-row gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 min-w-0">
         <PrimaryInput
           type="text"
           startIcon={<FiSearch className="w-4 h-4" />}
@@ -54,12 +54,10 @@ export const FiltersLayout = ({
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
           aria-label={searchAriaLabel ?? searchPlaceholder}
-          className="w-full lg:w-80 xl:w-96 shrink-0"
+          className="flex-1"
         />
 
-        <div className="flex flex-1 flex-wrap sm:flex-nowrap gap-2 min-w-0">
-          {selects}
-        </div>
+        {selects}
       </div>
 
       {/* Row 2: Quick Toggle Filters */}

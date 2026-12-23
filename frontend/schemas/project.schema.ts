@@ -36,6 +36,11 @@ export const CreateProjectSchema = z.object({
     .max(50000, "Подробное описание не должно превышать 50 000 символов")
     .optional(),
 
+  adrContent: z
+    .string()
+    .max(50000, "ADR не должен превышать 50 000 символов")
+    .optional(),
+
   liveUrl: z.string().optional(),
   requiredRoles: z
     .array(RoleSchema)
@@ -110,6 +115,10 @@ export const UpdateProjectSchema = z.object({
   markdownContent: z
     .string()
     .max(50000, "Подробное описание не должно превышать 50 000 символов")
+    .optional(),
+  adrContent: z
+    .string()
+    .max(50000, "ADR не должен превышать 50 000 символов")
     .optional(),
   liveUrl: z
     .string()

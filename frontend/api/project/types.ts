@@ -32,7 +32,9 @@ export type Project = {
   // Основная информация
   id: string; // Унифицированный ID (string/number)
   name: string; // Название проекта
-  description: string; // Описание проекта
+  description: string; // Краткое описание проекта
+  markdownContent?: string; // Подробное описание в Markdown
+  adrContent?: string; // Architecture Decision Record (ADR) в Markdown
   // Участники и роли
   mentorId?: number | null; // Ментор проекта (наблюдатель)
   teamleadId?: string; // Тимлид проекта (Prisma field)
@@ -43,7 +45,7 @@ export type Project = {
   maxTeamCount: number; // Максимум участников
   currentTeamCount?: number; // Текущее число участников
   teamSize?: number; // Размер команды (для completed проектов)
-  markdownContent?: string;
+
   // Технический стек
   techStack: string[]; // ["React", "TypeScript", "Node.js"]
 
@@ -238,6 +240,7 @@ export interface ProjectCreate {
   name: string;
   description: string;
   markdownContent?: string;
+  adrContent?: string;
   techStack: string;
   area: string;
   githubUrl?: string;
@@ -245,6 +248,7 @@ export interface ProjectCreate {
   liveUrl?: string;
   requiredRoles: Omit<DeveloperRoleReqiuredForProject, "id">[];
 }
+
 export interface ProjectUpdateRolePayload {
   position: UserPosition | string;
   level: UserLevel;
@@ -257,8 +261,9 @@ export interface ProjectUpdateRolePayload {
 export interface ProjectUpdate {
   name?: string;
   description?: string;
+  markdownContent?: string;
+  adrContent?: string;
   techStack?: string | string[];
-    markdownContent?: string;
   area?: string;
   githubUrl?: string;
   liveUrl?: string;
@@ -304,16 +309,6 @@ export interface DeveloperRating {
   teamleadReview: string;
 }
 
-
-export interface PersonalProjectResponse {
-  id: string;
-  name: string;
-  liveLink?: string;
-  githubLink?: string;
-  description: string | null;
-  createdAt: string;
-  updatedAt?: string;
-}
 
 
 

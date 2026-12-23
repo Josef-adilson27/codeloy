@@ -77,12 +77,15 @@ export const SearchMainContainer = () => {
     error: usersError,
   } = useGetUsersByFilters(activeTab, usersFilters, usersPage, usersLimit);
 
-  const {
-    data: adminsData,
-    isLoading: isAdminsLoading,
-  } = useGetUsersByFilters(activeTab, ADMIN_USERS_FILTERS, 1, 50, {
-    enabled: activeTab === "users",
-  });
+  const { data: adminsData, isLoading: isAdminsLoading } = useGetUsersByFilters(
+    activeTab,
+    ADMIN_USERS_FILTERS,
+    1,
+    50,
+    {
+      enabled: activeTab === "users",
+    },
+  );
 
   const {
     data: projectsData,
@@ -121,7 +124,7 @@ export const SearchMainContainer = () => {
   const isUsersActive = activeTab === "users";
   const isProjectsActive = activeTab === "projects";
 
-  const [isExpanded, setIsExpanded] = useState(false);
+
 
   const isLoading = isUsersActive ? isUsersLoading : isProjectsLoading;
   const isFetching = isUsersActive ? isUsersFetching : isProjectsFetching;
@@ -172,9 +175,12 @@ export const SearchMainContainer = () => {
     <div className="w-full mx-auto pb-8">
       {/* Заголовок */}
       <div className="mb-5">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white">Поиск и рейтинг</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-white">
+          Поиск и рейтинг
+        </h1>
         <p className="text-sm sm:text-base text-gray-400 mt-1">
-          Рейтинг разработчиков, поиск специалистов и проектов для совместной работы
+          Рейтинг разработчиков, поиск специалистов и проектов для совместной
+          работы
         </p>
       </div>
       <div className="pb-3 md:hidden">
@@ -222,19 +228,15 @@ export const SearchMainContainer = () => {
               <UserSearchFilters
                 userFilters={usersFilters}
                 onFiltersChange={handleUsersFiltersChange}
-                isUsersLoading={isUsersLoading}
                 onClear={clearUsersFilters}
-                isExpanded={isExpanded}
-                setIsExpanded={setIsExpanded}
+     
               />
             ) : (
               <ProjectSearchFilters
                 projectsFilters={projectsFilters}
                 onFiltersChange={handleProjectsFiltersChange}
                 onClear={clearProjectsFilters}
-                isProjectsLoading={isProjectsLoading}
-                isExpanded={isExpanded}
-                setIsExpanded={setIsExpanded}
+             
               />
             )}
           </div>

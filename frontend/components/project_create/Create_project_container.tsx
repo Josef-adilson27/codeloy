@@ -46,6 +46,7 @@ export const CreateProjectContainer = () => {
       name: values.name,
       description: values.description,
       markdownContent: values.markdownContent,
+      adrContent: values.adrContent,
       techStack: values.techStack,
       area: values.area,
       githubUrl: values.githubUrl,

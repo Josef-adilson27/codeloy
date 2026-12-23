@@ -19,20 +19,13 @@ import { TECHNOLOGIES_WITH_ICONS } from "@/components/project_create/constants";
 
 interface ProjectSearchFiltersProps {
   projectsFilters: GetFilteredProjects;
-  isProjectsLoading: boolean;
+
   onFiltersChange: (filters: GetFilteredProjects) => void;
   onClear: () => void;
-  isExpanded: boolean;
-  setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
+
+
 }
 
-const ALL_TECH_OPTIONS: UniversalSelectOption[] = PROJECT_TECH_FILTERS.map(
-  (tech) => ({
-    value: tech,
-    label: tech,
-    icon: <TechIcon tech={tech} size={16} />,
-  }),
-);
 
 const PROJECT_STATUS_OPTIONS: Option[] = [
   {
@@ -60,11 +53,11 @@ const PROJECT_STATUS_OPTIONS: Option[] = [
 export const ProjectSearchFilters = memo(
   ({
     projectsFilters,
-    isProjectsLoading,
+
     onFiltersChange,
     onClear,
-    isExpanded,
-    setIsExpanded,
+
+    
   }: ProjectSearchFiltersProps) => {
     const [local, setLocal] = useState<GetFilteredProjects>(projectsFilters);
 
@@ -76,12 +69,6 @@ export const ProjectSearchFilters = memo(
       setLocal((prev) => ({ ...prev, ...patch }));
     }, []);
 
-    const handleApply = useCallback(() => {
-      onFiltersChange({
-        ...local,
-        search: local.search?.trim() || undefined,
-      });
-    }, [local, onFiltersChange]);
 
     const handleClear = useCallback(() => {
       setLocal({
@@ -147,7 +134,7 @@ export const ProjectSearchFilters = memo(
 
     return (
       <div className="rounded-xl flex flex-col gap-5">
-        <div className={isExpanded ? "block" : "hidden md:block"}>
+        <div className="block" >
           <FiltersLayout
             searchInput={local.search ?? ""}
             onSearchChange={(search) =>

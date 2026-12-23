@@ -9,19 +9,19 @@ import { useGetIdeas } from "@/api/ideas/ideas.hooks";
 import { User } from "@/api/auth/types";
 import { getRoleText } from "@/helpers/helpers";
 import { useRoleProjects } from "@/hooks/useRoleProjects";
-
 import { ProfileShell } from "../shared/layout/ProfileShell";
 import { ProfileTabItem } from "../shared/layout/ProfileTabsNav";
-
 import { UserAboutSection } from "./UserAboutSection";
 import { UserEducationSection } from "./UserEducationSection";
 import { UserExperiencesSection } from "./UserExperiencesSection";
 import { UserPhotosSection } from "./UserPhotosSection";
 import { ArticlesSection } from "../shared/articles/ArticlesSection";
 import { IdeasSection } from "../shared/ideas/IdeasSection";
-import { ProfileProjectsSection } from "../shared/userProjects/ProfileProjectsSection";
+import { PlatformProjectsList } from "../shared/projects/platform_user_projects/PlatformProjectsSection";
 import { VideosSection_shared } from "../shared/videos/VideosSection_shared";
 import { UserProfileSidebar } from "./UserProfileSidebar";
+import { useGetUserPersonalProjects } from "@/api/personalProjects/personal-projects.hooks";
+import { PersonalProjectsSection } from "@/components/accounts/shared/projects/personal_user_projects/PersonalProjectsSection";
 
 type PublicProfileTabId =
   | "main"
@@ -39,7 +39,6 @@ export function UserProfileMainContainer({ user }: { user: User }) {
 
   const experienceList = user.userExperience ?? [];
   const photosList = user.photos ?? [];
-  const videosList = user.userYoutubeVideo ?? [];
   const personalProjectsList = user.personalProjects ?? [];
 
   const { data: articlesData } = useGetArticles(
@@ -52,8 +51,14 @@ export function UserProfileMainContainer({ user }: { user: User }) {
     { enabled: Boolean(user?.id) },
   );
 
+  const { data: fetchedPersonalProjects } = useGetUserPersonalProjects(
+    user.id,
+    { enabled: Boolean(user?.id) },
+  );
+
   const totalProjectsCount =
-    detailedProjects.length + personalProjectsList.length;
+    detailedProjects.length +
+    (fetchedPersonalProjects?.length ?? personalProjectsList.length);
   const articlesCount = articlesData?.total ?? user.articlesCount ?? 0;
   const ideasCount = ideasData?.total ?? user.ideaProjects?.length ?? 0;
 
@@ -115,7 +120,12 @@ export function UserProfileMainContainer({ user }: { user: User }) {
   const tabContent = (
     <>
       {activeTab === "main" && <UserAboutSection user={user} />}
-      {activeTab === "projects" && <ProfileProjectsSection user={user} />}
+      {activeTab === "projects" && (
+        <div className="space-y-6">
+          <PlatformProjectsList user={user} />
+          <PersonalProjectsSection user={user} />
+        </div>
+      )}
       {activeTab === "articles" && <ArticlesSection user={user} />}
       {activeTab === "ideas" && <IdeasSection user={user} />}
       {activeTab === "experience" && <UserExperiencesSection user={user} />}
@@ -127,7 +137,6 @@ export function UserProfileMainContainer({ user }: { user: User }) {
   return (
     <ProfileShell
       header={header}
-      videosCount={videosList.length}
       sidebar={
         <UserProfileSidebar
           user={user}
@@ -140,7 +149,7 @@ export function UserProfileMainContainer({ user }: { user: User }) {
       activeTab={activeTab}
       onTabChange={setActiveTab}
       tabContent={tabContent}
-      videosSection={<VideosSection_shared user={user} />}
+      footerSection={<VideosSection_shared user={user} />}
       tabsAriaLabel="Разделы профиля пользователя"
     />
   );

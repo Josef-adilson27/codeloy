@@ -1,30 +1,24 @@
 "use client";
-import {
-  DeveloperProjectsDetails,
-  TeamleadProjectsDetails,
-  User,
-} from "@/api/auth/types";
+import { User } from "@/api/auth/types";
 import { useAppUserData } from "@/contexts/AppUserDataContext";
 import { LuFolderGit } from "react-icons/lu";
-
 import { usePagination } from "@/hooks/usePagination";
 import { useEffect } from "react";
-import { ProfileSection } from "../layout/ProfileSection";
-import { ProfileEmptyState } from "../layout/ProfileEmptyState";
 import { FiGitPullRequest } from "react-icons/fi";
-import {
-  ProjectDetailsCard,
-} from "./cards/ProjectDetailsCard";
+
 import { Pagination } from "@/components/ui/Pagination";
 import { Project } from "@/api/project/types";
 import { useGetUserProjects } from "@/api/project/project.hooks";
+import { ProjectDetailsCard } from "./cards/ProjectDetailsCard";
+import { ProfileSection } from "@/components/accounts/shared/layout/ProfileSection";
+import { ProfileEmptyState } from "@/components/accounts/shared/layout/ProfileEmptyState";
 
-export const ProfileProjectsSection = ({ user }: { user?: User }) => {
-
+export const PlatformProjectsList = ({ user }: { user?: User }) => {
+  
   const { user: currentUser } = useAppUserData();
   const targetUser = user ?? currentUser;
   const { data } = useGetUserProjects(targetUser.id);
-  const detailedProjects =  data?.projects || []
+  const detailedProjects = data?.projects || [];
 
   const { page, limit, totalPages, goToPage, setTotalItems, resetPage } =
     usePagination({ initialLimit: 2 });
@@ -58,7 +52,6 @@ export const ProfileProjectsSection = ({ user }: { user?: User }) => {
               <ProjectDetailsCard key={project.id} project={project} />
             ))}
           </div>
-
           {totalPages > 1 && (
             <div className="pt-2 flex justify-center">
               <Pagination

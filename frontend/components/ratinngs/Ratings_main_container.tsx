@@ -42,4 +42,4 @@ export const RatingsMainContainer = () => {
       <RatingsUsersList activeTab={activeTab} />
     </div>
   );
-}
+};

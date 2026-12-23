@@ -1,16 +1,17 @@
 "use client";
 
 import { memo } from "react";
-import { FiAward, FiStar, FiUsers } from "react-icons/fi";
+import { FiUsers } from "react-icons/fi";
 import { LuShieldCheck } from "react-icons/lu";
 import EmptyState from "../EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { User } from "@/api/auth/types";
 import { UserSortBy } from "@/api/user/types";
-import UserProfileLink from "@/components/ui/UserProfileLink";
+
 import { UserCard } from "./UserCard";
-import { RatingPodiumCard } from "./RatingPodiumCard";
+
 import { AdminCard } from "./AdminCard";
+import Link from "next/link";
 
 interface UsersSearchingListProps {
   users: User[];
@@ -29,12 +30,6 @@ interface UsersSearchingListProps {
   myRating?: number | null;
   disabled?: boolean;
 }
-
-const SORT_TABS: { value: UserSortBy; label: string }[] = [
-  { value: "rating", label: "По рейтингу" },
-  { value: "projects", label: "По проектам" },
-  { value: "experience", label: "По опыту" },
-];
 
 export const UsersSearchingList = memo(
   ({
@@ -81,9 +76,12 @@ export const UsersSearchingList = memo(
               {users.length > 0 && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   {users.map((user, index) => (
-                    <UserProfileLink key={user.id} userId={user.id}>
+                    <Link
+                      key={user.id}
+                      href={`/profile/search/user/${user.id}`}
+                    >
                       <UserCard user={user} rank={1 + index} />
-                    </UserProfileLink>
+                    </Link>
                   ))}
                 </div>
               )}

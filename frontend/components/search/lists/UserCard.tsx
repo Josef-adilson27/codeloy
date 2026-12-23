@@ -23,14 +23,6 @@ const LEVEL_LABELS: Record<string, string> = {
   ARCHTECT: "Architect",
 };
 
-const getUserInitials = (name?: string): string => {
-  const trimmed = name?.trim();
-  if (!trimmed) return "П";
-  const parts = trimmed.split(/\s+/).filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
-};
-
 const formatExperience = (years: number): string => {
   const mod10 = years % 10;
   const mod100 = years % 100;
@@ -49,13 +41,6 @@ const formatProjectsCount = (count: number): string => {
     return `${count} проекта`;
   }
   return `${count} проектов`;
-};
-
-const getRankTone = (rank: number): string => {
-  if (rank === 1) return "text-yellow-300";
-  if (rank === 2) return "text-slate-200";
-  if (rank === 3) return "text-[#e59258]";
-  return "text-gray-500";
 };
 
 export const UserCard = memo(
@@ -96,9 +81,7 @@ export const UserCard = memo(
               <div
                 className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-600/30 to-indigo-600/30 text-blue-200 font-semibold text-sm sm:text-base select-none"
                 aria-hidden="true"
-              >
-                {getUserInitials(user.name)}
-              </div>
+              ></div>
             )}
           </div>
         </div>

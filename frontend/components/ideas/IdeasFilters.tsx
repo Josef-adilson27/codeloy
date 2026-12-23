@@ -1,22 +1,12 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
-import {
-  FiArrowDown,
-  FiArrowUp,
-  FiExternalLink,
-  FiGithub,
-  FiLoader,
-  FiPlus,
-  FiSearch,
-  FiUser,
-  FiX,
-} from "react-icons/fi";
+import { FiCode, FiExternalLink, FiGithub, FiUser } from "react-icons/fi";
 import type { IdeaSortField, IdeaSortOrder } from "@/api/ideas/types";
+import { TECHNOLOGIES_WITH_ICONS } from "@/components/project_create/constants";
 
-import { PrimaryInput } from "@/components/ui/inputs/PrimaryInput";
-import { IDEA_CATEGORIES, IDEA_TECH_PRESETS } from "./constants";
+import { IDEA_CATEGORIES } from "./constants";
 import PrimaryComboBox from "../ui/selects/PrimaryComboBox";
+import PrimarySearchSelect from "../ui/selects/PrimarySearchSelect";
 
 import { FilterToggleButton } from "../common/layouts/FilterToggleButton";
 import { FiltersLayout } from "../common/layouts/FiltersLayout";
@@ -86,7 +76,6 @@ export const IdeasFilters = ({
   onSortByChange,
   techStack,
   onToggleTech,
-  onAddCustomTech,
   onlyMine,
   onToggleOnlyMine,
   hasGithub,
@@ -96,73 +85,108 @@ export const IdeasFilters = ({
   hasActiveFilters,
   totalItems,
   onClearFilters,
-}: IdeasFiltersProps) => (
-  <FiltersLayout
-    searchInput={searchInput}
-    onSearchChange={onSearchChange}
-    searchPlaceholder="Поиск по названию или описанию..."
-    searchAriaLabel="Поиск по идеям"
-    selects={
-      <>
-        <PrimaryComboBox
-          data={IDEA_CATEGORY_OPTIONS}
-          value={{ category }}
-          onChange={(patch) => onCategoryChange(patch.category ?? "")}
-          fieldName="category"
-          placeholder="Все категории"
-          className="flex-1"
-        />
-        <PrimaryComboBox
-          data={IDEA_RATING_OPTIONS}
-          value={{ minRating: String(minRating) }}
-          onChange={(patch) => onMinRatingChange(Number(patch.minRating ?? 0))}
-          fieldName="minRating"
-          placeholder="Любой рейтинг"
-          className="flex-1"
-        />
-        <PrimaryComboBox
-          data={IDEA_SORT_OPTIONS}
-          value={{ sortBy }}
-          onChange={(patch) => {
-            if (patch.sortBy) onSortByChange(patch.sortBy);
-          }}
-          fieldName="sortBy"
-          placeholder="Сортировка"
-          className="flex-1"
-        />
-      </>
+}: IdeasFiltersProps) => {
+  const handleTechChange = (next?: string[]) => {
+    const nextList = next ?? [];
+    const nextKeys = new Set(nextList.map((v) => v.trim().toLowerCase()));
+    const prevKeys = new Set(techStack.map((v) => v.trim().toLowerCase()));
+
+    for (const item of techStack) {
+      if (!nextKeys.has(item.trim().toLowerCase())) {
+        onToggleTech(item);
+      }
     }
-    toggles={
-      <>
-        <FilterToggleButton
-          active={onlyMine}
-          onClick={onToggleOnlyMine}
-          icon={<FiUser className="w-3.5 h-3.5" />}
-          label="Мои идеи"
-        />
-        <FilterToggleButton
-          active={hasGithub}
-          onClick={onToggleHasGithub}
-          icon={<FiGithub className="w-3.5 h-3.5" />}
-          label="Есть GitHub"
-        />
-        <FilterToggleButton
-          active={hasLiveUrl}
-          onClick={onToggleHasLiveUrl}
-          icon={<FiExternalLink className="w-3.5 h-3.5" />}
-          label="Есть Live Demo"
-        />
-      </>
+    for (const item of nextList) {
+      if (!prevKeys.has(item.trim().toLowerCase())) {
+        onToggleTech(item);
+      }
     }
-    chipsLabel="Стек:"
-    presetChips={IDEA_TECH_PRESETS}
-    selectedChips={techStack}
-    onToggleChip={onToggleTech}
-    onAddCustomChip={onAddCustomTech}
-    chipInputPlaceholder="Фильтр по технологии..."
-    chipAddAriaLabel="Добавить фильтр по технологии"
-    hasActiveFilters={hasActiveFilters}
-    totalItems={totalItems}
-    onClearFilters={onClearFilters}
-  />
-);
+  };
+
+  return (
+    <FiltersLayout
+      searchInput={searchInput}
+      onSearchChange={onSearchChange}
+      searchPlaceholder="Поиск по названию или описанию..."
+      searchAriaLabel="Поиск по идеям"
+      selects={
+        <>
+          <PrimaryComboBox
+            data={IDEA_CATEGORY_OPTIONS}
+            value={{ category }}
+            onChange={(patch) => onCategoryChange(patch.category ?? "")}
+            fieldName="category"
+            placeholder="Все категории"
+            className="flex-1 min-w-[135px]"
+          />
+          <PrimaryComboBox
+            data={IDEA_RATING_OPTIONS}
+            value={{ minRating: String(minRating) }}
+            onChange={(patch) =>
+              onMinRatingChange(Number(patch.minRating ?? 0))
+            }
+            fieldName="minRating"
+            placeholder="Любой рейтинг"
+            className="flex-1 min-w-[135px]"
+          />
+          <PrimaryComboBox
+            data={IDEA_SORT_OPTIONS}
+            value={{ sortBy }}
+            onChange={(patch) => {
+              if (patch.sortBy) onSortByChange(patch.sortBy);
+            }}
+            fieldName="sortBy"
+            placeholder="Сортировка"
+            className="flex-1 min-w-[125px]"
+          />
+          <PrimarySearchSelect
+            multiple
+            searchable
+            caseInsensitive
+            labelIcon={<FiCode className="w-4 h-4" />}
+            options={TECHNOLOGIES_WITH_ICONS}
+            value={techStack}
+            onChange={handleTechChange}
+            placeholder="Все технологии"
+            allOptionLabel="Все технологии"
+            searchPlaceholder="Найти технологию..."
+            emptyText="Технологии не найдены"
+            className="flex-1 min-w-[160px]"
+          />
+        </>
+      }
+      toggles={
+        <>
+          <FilterToggleButton
+            active={onlyMine}
+            onClick={onToggleOnlyMine}
+            icon={<FiUser className="w-3.5 h-3.5" />}
+            label="Мои идеи"
+          />
+          <FilterToggleButton
+            active={hasGithub}
+            onClick={onToggleHasGithub}
+            icon={<FiGithub className="w-3.5 h-3.5" />}
+            label="Есть GitHub"
+          />
+          <FilterToggleButton
+            active={hasLiveUrl}
+            onClick={onToggleHasLiveUrl}
+            icon={<FiExternalLink className="w-3.5 h-3.5" />}
+            label="Есть Live Demo"
+          />
+        </>
+      }
+      chipsLabel=""
+      presetChips={[]}
+      selectedChips={[]}
+      onToggleChip={() => {}}
+      onAddCustomChip={() => {}}
+      chipInputPlaceholder=""
+      chipAddAriaLabel=""
+      hasActiveFilters={hasActiveFilters}
+      totalItems={totalItems}
+      onClearFilters={onClearFilters}
+    />
+  );
+};

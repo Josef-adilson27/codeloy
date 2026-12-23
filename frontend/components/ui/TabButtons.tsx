@@ -9,7 +9,7 @@ interface TabButtonProps {
   iconPosition?: "left" | "right";
   className?: string;
   size?: "sm" | "md" | "lg";
-  theme?: "gray" | "blue" | "green" | "red" | "purple" | "orange";
+  theme?: "gray" | "blue" | "green" | "red";
 }
 
 export const TabButtons = ({
@@ -29,32 +29,24 @@ export const TabButtons = ({
     lg: "px-5 py-2.5 text-base",
   };
 
-  const themes = {
-    gray: {
-      active: "bg-gray-800 text-white shadow-lg shadow-gray-900/20 hover:bg-gray-700 hover:shadow-gray-800/20",
-      inactive: "bg-transparent text-gray-400 hover:text-white hover:bg-gray-800/50",
-    },
-    blue: {
-      active: "bg-blue-600 text-white shadow-lg shadow-blue-600/20 hover:bg-blue-500 hover:shadow-blue-500/20",
-      inactive: "bg-transparent text-blue-400 hover:text-blue-300 hover:bg-blue-600/20",
-    },
-    green: {
-      active: "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-500 hover:shadow-emerald-500/20",
-      inactive: "bg-transparent text-emerald-400 hover:text-emerald-300 hover:bg-emerald-600/20",
-    },
-    red: {
-      active: "bg-red-600 text-white shadow-lg shadow-red-600/20 hover:bg-red-500 hover:shadow-red-500/20",
-      inactive: "bg-transparent text-red-400 hover:text-red-300 hover:bg-red-600/20",
-    },
-    purple: {
-      active: "bg-purple-600 text-white shadow-lg shadow-purple-600/20 hover:bg-purple-500 hover:shadow-purple-500/20",
-      inactive: "bg-transparent text-purple-400 hover:text-purple-300 hover:bg-purple-600/20",
-    },
-    orange: {
-      active: "bg-orange-600 text-white shadow-lg shadow-orange-600/20 hover:bg-orange-500 hover:shadow-orange-500/20",
-      inactive: "bg-transparent text-orange-400 hover:text-orange-300 hover:bg-orange-600/20",
-    },
-  };
+const themes = {
+  gray: {
+    active: "bg-gray-800 text-white hover:bg-gray-700",
+    inactive: "bg-gray-800/10 text-white hover:text-gray-300 hover:bg-gray-800/20",
+  },
+  blue: {
+    active: "bg-blue-600 text-white hover:bg-blue-500",
+    inactive: "bg-blue-600/10 text-white hover:text-blue-300 hover:bg-blue-600/20",
+  },
+  green: {
+    active: "bg-emerald-600 text-white hover:bg-emerald-500",
+    inactive: "bg-emerald-600/10 text-white hover:text-emerald-300 hover:bg-emerald-600/20",
+  },
+  red: {
+    active: "bg-red-600 text-white hover:bg-red-500",
+    inactive: "bg-red-600/10 text-white hover:text-red-300 hover:bg-red-600/20",
+  },
+};
 
   const currentTheme = themes[theme] || themes.gray;
   const activeStyles = active ? currentTheme.active : currentTheme.inactive;

@@ -9,6 +9,7 @@ interface RatingFilterProps {
   max?: number;
   step?: number;
   label?: string;
+    className?: string;
 }
 
 export const RatingFilter = memo(
@@ -19,6 +20,7 @@ export const RatingFilter = memo(
     max = 5,
     step = 0.5,
     label = "",
+      className
   }: RatingFilterProps) => {
     const handleChange = useCallback(
       (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,7 +36,7 @@ export const RatingFilter = memo(
     );
 
     return (
-      <div className="w-full pt-2">
+      <div className={`${className} w-full pt-2`}>
         <input
           type="range"
           min={min}

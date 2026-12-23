@@ -1,4 +1,3 @@
-// dto/create-project.dto.ts
 import {
   IsString,
   IsNotEmpty,
@@ -45,6 +44,14 @@ export class CreateProjectDto {
     message: 'Markdown-контент не должен превышать 50 000 символов',
   })
   markdownContent?: string;
+
+  @trimString()
+  @IsOptional()
+  @IsString({ message: 'ADR должен быть строкой' })
+  @MaxLength(50000, {
+    message: 'ADR не должен превышать 50 000 символов',
+  })
+  adrContent?: string;
 
   @StringToArrayWithCapitalize()
   @IsArray({ message: 'Технологии должны быть массивом' })

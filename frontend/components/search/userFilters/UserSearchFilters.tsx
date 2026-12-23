@@ -34,11 +34,8 @@ import { FiltersLayout } from "@/components/common/layouts/FiltersLayout";
 
 interface UserSearchFiltersProps {
   userFilters: GetFilteredUsers;
-  isUsersLoading: boolean;
   onFiltersChange: (filters: GetFilteredUsers) => void;
   onClear: () => void;
-  isExpanded: boolean;
-  setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const USER_ROLE_OPTIONS: Option[] = [
@@ -108,11 +105,9 @@ const SPECIALTY_OPTIONS: Option[] = USER_SPECIALTY_OPTIONS.map((opt) => ({
 export const UserSearchFilters = memo(
   ({
     userFilters,
-    isUsersLoading,
+
     onFiltersChange,
     onClear,
-    isExpanded,
-    setIsExpanded,
   }: UserSearchFiltersProps) => {
     const [local, setLocal] = useState<GetFilteredUsers>(userFilters);
 
@@ -183,6 +178,7 @@ export const UserSearchFilters = memo(
               sortBy: (patch.sortBy as UserSortBy | undefined) ?? "rating",
             })
           }
+          className="flex-1"
           placeholder="По рейтингу"
         />
 
@@ -199,6 +195,7 @@ export const UserSearchFilters = memo(
                   : (patch.specialty as UserSpecialtyFilter | undefined),
             })
           }
+            className="flex-1"
           placeholder="Все направления"
         />
 
@@ -215,6 +212,7 @@ export const UserSearchFilters = memo(
                   : undefined,
             })
           }
+            className="flex-1"
           placeholder="Все уровни"
         />
 
@@ -231,6 +229,7 @@ export const UserSearchFilters = memo(
                   : undefined,
             })
           }
+            className="flex-1"
           placeholder="Все роли"
         />
 
@@ -245,17 +244,20 @@ export const UserSearchFilters = memo(
           allOptionLabel="Все технологии"
           searchPlaceholder="Найти технологию..."
           emptyText="Технологии не найдены"
+            className="flex-1"
         />
+
         <RatingFilter
           value={local.rating}
           onChange={(rating) => updateLocal({ rating })}
+          className="flex-1"
         />
       </>
     );
 
     return (
       <div className="rounded-xl flex flex-col gap-5">
-        <div className={isExpanded ? "block" : "hidden md:block"}>
+        <div className="block">
           <FiltersLayout
             searchInput={local.search ?? ""}
             onSearchChange={(search) =>

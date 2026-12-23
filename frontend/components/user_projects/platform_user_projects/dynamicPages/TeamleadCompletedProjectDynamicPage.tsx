@@ -17,16 +17,9 @@ import {
   FiTrendingUp,
   FiUsers,
 } from "react-icons/fi";
-import { CompletedProjectHero, EmptyFeedbackNotice, MetricTile, ProjectSection, ReviewItemCard, TextNoteBlock } from "../CompleteProjectShared";
-import { formatRuDate } from "../../utils";
+import { CompletedProjectHero, EmptyFeedbackNotice, MetricTile, ProjectSection, ReviewItemCard, TextNoteBlock } from "../PlatformProjectShared";
+import { formatRuDate } from "@/components/accounts/shared/utils";
 
-
-
-const LEVEL_LABELS: Record<string, string> = {
-  JUNIOR: "Junior",
-  MIDDLE: "Middle",
-  SENIOR: "Senior",
-};
 
 const hasReviewContent = (
   review?: Partial<Reviewer> | Record<string, unknown> | null,
@@ -141,14 +134,6 @@ export const TeamleadCompletedProjectDynamicPage = ({
     project?.description;
   const techStack = data.project?.techStack ?? project?.techStack ?? [];
 
-  const rawLevel = (
-
-    data.project?.level ??
-    project?.level ??
-    ""
-  ).toUpperCase();
-  const levelLabel = LEVEL_LABELS[rawLevel] || (rawLevel || null);
-
   const teamSize =
     data.teamlead_ProjectTeamSize ||
     data.project?.currentTeamCount ||
@@ -257,7 +242,7 @@ export const TeamleadCompletedProjectDynamicPage = ({
         description={description}
         status={data.teamlead_ProjectStatus}
         roleLabel="Тимлид проекта"
-        levelLabel={levelLabel}
+       
         teamSize={teamSize}
         createdAt={
           data.teamlead_ProjectStartedAt ??
